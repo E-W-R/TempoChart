@@ -1,0 +1,377 @@
+{
+  "table_id": "18100205",
+  "built_at": "2026-11-21T02:54:41+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 120,
+    "n_series_eligible": 120,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "18100205",
+    "title": "New housing price index, monthly",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "New housing price indexes",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Index, 201612=100",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Index, 201612=100",
+    "n_series": 120,
+    "n_combinations": 120,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 45.8,
+      "series_years": {
+        "min": 9.9,
+        "p25": 40.8,
+        "median": 45.8,
+        "p75": 45.8,
+        "max": 45.8
+      },
+      "series_periods": {
+        "min": 119,
+        "p25": 490,
+        "median": 550,
+        "p75": 550,
+        "max": 550
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 40,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          },
+          {
+            "name": "Atlantic Region",
+            "depth": 1
+          },
+          {
+            "name": "Newfoundland and Labrador",
+            "depth": 2
+          },
+          {
+            "name": "St. John's, Newfoundland and Labrador",
+            "depth": 3
+          },
+          {
+            "name": "Prince Edward Island",
+            "depth": 2,
+            "history_years": 32
+          },
+          {
+            "name": "Charlottetown, Prince Edward Island",
+            "depth": 3,
+            "history_years": 32
+          },
+          {
+            "name": "Nova Scotia",
+            "depth": 2
+          },
+          {
+            "name": "Halifax, Nova Scotia",
+            "depth": 3
+          },
+          {
+            "name": "New Brunswick",
+            "depth": 2
+          },
+          {
+            "name": "Saint John, Fredericton, and Moncton, New Brunswick",
+            "depth": 3
+          },
+          {
+            "name": "Quebec",
+            "depth": 1
+          },
+          {
+            "name": "Québec, Quebec",
+            "depth": 2
+          },
+          {
+            "name": "Sherbrooke, Quebec",
+            "depth": 2,
+            "history_years": 10
+          },
+          {
+            "name": "Trois-Rivières, Quebec",
+            "depth": 2,
+            "history_years": 10
+          },
+          {
+            "name": "Montréal, Quebec",
+            "depth": 2
+          },
+          {
+            "name": "Ottawa-Gatineau, Quebec part, Ontario/Quebec",
+            "depth": 2,
+            "history_years": 10
+          },
+          {
+            "name": "Ontario",
+            "depth": 1
+          },
+          {
+            "name": "Ottawa-Gatineau, Ontario part, Ontario/Quebec",
+            "depth": 2
+          },
+          {
+            "name": "Oshawa, Ontario",
+            "depth": 2,
+            "history_years": 10
+          },
+          {
+            "name": "Toronto, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "Hamilton, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "St. Catharines-Niagara, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "Kitchener-Cambridge-Waterloo, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "Guelph, Ontario",
+            "depth": 2,
+            "history_years": 10
+          },
+          {
+            "name": "London, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "Windsor, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "Greater Sudbury, Ontario",
+            "depth": 2
+          },
+          {
+            "name": "Prairie Region",
+            "depth": 1
+          },
+          {
+            "name": "Manitoba",
+            "depth": 2
+          },
+          {
+            "name": "Winnipeg, Manitoba",
+            "depth": 3
+          },
+          {
+            "name": "Saskatchewan",
+            "depth": 2
+          },
+          {
+            "name": "Regina, Saskatchewan",
+            "depth": 3
+          },
+          {
+            "name": "Saskatoon, Saskatchewan",
+            "depth": 3
+          },
+          {
+            "name": "Alberta",
+            "depth": 2
+          },
+          {
+            "name": "Calgary, Alberta",
+            "depth": 3
+          },
+          {
+            "name": "Edmonton, Alberta",
+            "depth": 3
+          },
+          {
+            "name": "British Columbia",
+            "depth": 1
+          },
+          {
+            "name": "Kelowna, British Columbia",
+            "depth": 2,
+            "history_years": 10
+          },
+          {
+            "name": "Vancouver, British Columbia",
+            "depth": 2
+          },
+          {
+            "name": "Victoria, British Columbia",
+            "depth": 2
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "New housing price indexes",
+        "n_members": 3,
+        "members": [
+          {
+            "name": "Total (house and land)",
+            "depth": 0
+          },
+          {
+            "name": "House only",
+            "depth": 1
+          },
+          {
+            "name": "Land only",
+            "depth": 1
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    111955442,
+    111955443,
+    111955444,
+    111955445,
+    111955446,
+    111955447,
+    111955448,
+    111955449,
+    111955450,
+    111955451,
+    111955452,
+    111955453,
+    111955454,
+    111955455,
+    111955456,
+    111955457,
+    111955458,
+    111955459,
+    111955460,
+    111955461,
+    111955462,
+    111955463,
+    111955464,
+    111955465,
+    111955466,
+    111955467,
+    111955468,
+    111955469,
+    111955470,
+    111955471,
+    111955472,
+    111955473,
+    111955474,
+    111955475,
+    111955476,
+    111955477,
+    111955478,
+    111955479,
+    111955480,
+    111955481,
+    111955482,
+    111955483,
+    111955484,
+    111955485,
+    111955486,
+    111955487,
+    111955488,
+    111955489,
+    111955490,
+    111955491,
+    111955492,
+    111955493,
+    111955494,
+    111955495,
+    111955496,
+    111955497,
+    111955498,
+    111955499,
+    111955500,
+    111955501,
+    111955502,
+    111955503,
+    111955504,
+    111955505,
+    111955506,
+    111955507,
+    111955508,
+    111955509,
+    111955510,
+    111955511,
+    111955512,
+    111955513,
+    111955514,
+    111955515,
+    111955516,
+    111955517,
+    111955518,
+    111955519,
+    111955520,
+    111955521,
+    111955522,
+    111955523,
+    111955524,
+    111955525,
+    111955526,
+    111955527,
+    111955528,
+    111955529,
+    111955530,
+    111955531,
+    111955532,
+    111955533,
+    111955534,
+    111955535,
+    111955536,
+    111955537,
+    111955538,
+    111955539,
+    111955540,
+    111955541,
+    111955542,
+    111955543,
+    111955544,
+    111955545,
+    111955546,
+    111955547,
+    111955548,
+    111955549,
+    111955550,
+    111955551,
+    111955552,
+    111955553,
+    111955554,
+    111955555,
+    111955556,
+    111955557,
+    111955558,
+    111955559,
+    111955560,
+    111955561
+  ]
+}

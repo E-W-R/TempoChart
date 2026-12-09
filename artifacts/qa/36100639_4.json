@@ -1,0 +1,163 @@
+{
+  "chart_id": "36100639_4",
+  "table_id": "36100639",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "7839de39da3e39a03858bb6cf2ccc2c1abea13a89108e78ce49d132c65064ff9",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "range",
+    "not_applicable",
+    "comparison",
+    "either_or",
+    "negated",
+    "ratio",
+    "extreme_of_calculation",
+    "conditional",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "36100639_4_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many billions of dollars did the combined total of the four loan types change from the first month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many billions of dollars did the combined total of the four loan types change from the first month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index() / 1000\n    return float(t.iloc[-1] - t.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=25, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=25, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "36100639_4_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "In the most recent month shown, what is the difference in outstanding loans between the thickest and the thinnest of the four bands?",
+      "stem": "In the most recent month shown, what is the difference in outstanding loans between the thickest and the thinnest of the four bands?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1000\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1000)\n"
+    },
+    {
+      "id": "36100639_4_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the outstanding amount of auto loans at chartered banks in the most recent month shown?",
+      "stem": "What was the outstanding amount of auto loans at chartered banks in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "36100639_4_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: outstanding Credit cards loans alone were above ${t:,.0f} billion in the most recent month shown.",
+      "stem": "True or false: outstanding Credit cards loans alone were above ${t:,.0f} billion in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    return float(d.set_index(\"Credit liabilities of households\")[\"VALUE\"][\"Credit cards\"] / 1000)\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.85, 0.92, 1.08, 1.15], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "36100639_4_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the first month shown and the most recent month, which changed by more billions of dollars in absolute terms: Credit cards or Lines of credit?",
+      "stem": "Between the first month shown and the most recent month, which changed by more billions of dollars in absolute terms: Credit cards or Lines of credit?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"VALUE\").sort_index()\n    c = (p.iloc[-1] - p.iloc[0]).abs()\n    if c[\"Credit cards\"] == c[\"Lines of credit\"]:\n        return None\n    return \"Credit cards\" if c[\"Credit cards\"] > c[\"Lines of credit\"] else \"Lines of credit\"\n"
+    },
+    {
+      "id": "36100639_4_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that Credit cards did not make up a larger share of the four types' combined total in the most recent month shown than in the first month shown?",
+      "stem": "Is it true that Credit cards did not make up a larger share of the four types' combined total in the most recent month shown than in the first month shown?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"VALUE\").sort_index()\n    s = p[\"Credit cards\"] / p.sum(axis=1)\n    return \"Yes\" if s.iloc[-1] <= s.iloc[0] else \"No\"\n"
+    },
+    {
+      "id": "36100639_4_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the right-hand edge of the chart, what percentage of the four types' combined total did Lines of credit account for in the most recent month shown?",
+      "stem": "Based on the right-hand edge of the chart, what percentage of the four types' combined total did Lines of credit account for in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"Credit liabilities of households\")[\"VALUE\"]\n    return float(v[\"Lines of credit\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "36100639_4_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which loan type had the highest percentage growth from the first month shown to the most recent month (or the smallest percentage decline, if all of them fell)?",
+      "stem": "Which loan type had the highest percentage growth from the first month shown to the most recent month (or the smallest percentage decline, if all of them fell)?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"VALUE\").sort_index()\n    g = (p.iloc[-1] / p.iloc[0]).sort_values(ascending=False)\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "36100639_4_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "relative",
+      "text": "If Other personal loans rose by 25% from their level in the most recent month shown while the other three types stayed the same, what would the combined total of the four types be?",
+      "stem": "If Other personal loans rose by 25% from their level in the most recent month shown while the other three types stayed the same, what would the combined total of the four types be?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"Credit liabilities of households\")[\"VALUE\"] / 1000\n    return float(v.sum() + 0.25 * v[\"Other personal loans\"])\n"
+    },
+    {
+      "id": "36100639_4_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Consider the thickness of the Credit cards band from the first month shown to the most recent month. How far above its lowest level over that window did Credit cards stand in the most recent month?\nA) Less than 20% above\nB) 20% to 40% above\nC) More than 40% and up to 60% above\nD) More than 60% above",
+      "stem": "Consider the thickness of the Credit cards band from the first month shown to the most recent month. How far above its lowest level over that window did Credit cards stand in the most recent month?",
+      "options": {
+        "A": "Less than 20% above",
+        "B": "20% to 40% above",
+        "C": "More than 40% and up to 60% above",
+        "D": "More than 60% above"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Credit cards\")].sort_values(\"period_start\")[\"VALUE\"]\n    g = (s.iloc[-1] / s.min() - 1) * 100\n    if g < 20:\n        return \"A\"\n    if g <= 40:\n        return \"B\"\n    return \"C\" if g <= 60 else \"D\"\n"
+    }
+  ]
+}

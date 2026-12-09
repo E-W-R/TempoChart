@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_5",
+  "table_id": "18100004",
+  "chart_type": "histogram",
+  "time_mode": "latest_period",
+  "chart_sha256": "a7f988385c2858ddbc0c246374bef675123e0200df3d72eb17658a2c8f33cdb6",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "not_applicable",
+    "comparison",
+    "rank",
+    "range",
+    "extreme_of_calculation",
+    "either_or",
+    "conditional",
+    "ratio",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_5_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "province–component pairs",
+      "scoring": "span",
+      "text": "What is the difference in the number of province–component pairs between the longest and the shortest bar shown in the chart?",
+      "stem": "What is the difference in the number of province–component pairs between the longest and the shortest bar shown in the chart?",
+      "options": null,
+      "code": "def _bins(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _bins(data)\n    c = c[c > 0]\n    return float(c.max() - c.min())\n\n\ndef span(data):\n    return float(_bins(data)[1].max())\n"
+    },
+    {
+      "id": "18100004_5_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the Shelter index for Ontario in the chart?",
+      "stem": "What is the Shelter index for Ontario in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100004_5_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: more province–component pairs fall in the bins above the {e:g} index mark than in the bins below it.",
+      "stem": "True or false: more province–component pairs fall in the bins above the {e:g} index mark than in the bins below it.",
+      "options": null,
+      "code": "def _bins(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef fill(data):\n    edges, c = _bins(data)\n    cand = []\n    for i in range(1, len(c)):\n        d = abs(int(c[i:].sum()) - int(c[:i].sum()))\n        if d >= 4:\n            cand.append((d, float(edges[i])))\n    cand = [e for _, e in sorted(cand)[:2]]\n    return {\"e\": choose(data, cand, salt=\"q3\")}\n\n\ndef answer(data):\n    edges, c = _bins(data)\n    e = fill(data)[\"e\"]\n    above = c[edges[:-1] >= e].sum()\n    below = c[edges[:-1] < e].sum()\n    return \"True\" if above > below else \"False\"\n"
+    },
+    {
+      "id": "18100004_5_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "With the bars ordered from longest to shortest, how many province–component pairs does the third-longest bar represent?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "With the bars ordered from longest to shortest, how many province–component pairs does the third-longest bar represent?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    c = np.histogram(v, bins=edges)[0]\n    return numeric_options(data, int(sorted(c, reverse=True)[2]), step=2, salt=\"q4\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_5_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Consider only the bars that are at least half as long as the longest bar. How many index points separate the lower edge of the lowest-index one from the upper edge of the highest-index one?",
+      "stem": "Consider only the bars that are at least half as long as the longest bar. How many index points separate the lower edge of the lowest-index one from the upper edge of the highest-index one?",
+      "options": null,
+      "code": "def _bins(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    edges, c = _bins(data)\n    idx = np.where(2 * c >= c.max())[0]\n    return float(edges[idx[-1] + 1] - edges[idx[0]])\n\n\ndef span(data):\n    edges, _ = _bins(data)\n    return float(edges[-1] - edges[0])\n"
+    },
+    {
+      "id": "18100004_5_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Each index level listed below is a boundary between two neighbouring bins in the chart. At which of them is the difference in count between the bin just below and the bin just above the largest (an empty bin counts as zero)?\nA) {o0:g}\nB) {o1:g}\nC) {o2:g}\nD) {o3:g}",
+      "stem": "Each index level listed below is a boundary between two neighbouring bins in the chart. At which of them is the difference in count between the bin just below and the bin just above the largest (an empty bin counts as zero)?",
+      "options": {
+        "A": "{o0:g}",
+        "B": "{o1:g}",
+        "C": "{o2:g}",
+        "D": "{o3:g}"
+      },
+      "code": "def _pick(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    c = np.histogram(v, bins=edges)[0]\n    jumps = sorted([(abs(int(c[i]) - int(c[i - 1])), float(edges[i])) for i in range(1, len(c))], reverse=True)\n    for lead in (2, 1):\n        for i in range(len(jumps) - 3):\n            if jumps[i][0] - jumps[i + 1][0] >= lead:\n                return sorted(e for _, e in jumps[i:i + 4]), jumps[i][1]\n    return None\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    p = _pick(data)\n    if p is None:\n        return None\n    return \"ABCD\"[p[0].index(p[1])]\n"
+    },
+    {
+      "id": "18100004_5_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Adding up the counts on each side of the longest bar, which hold more province–component pairs: the lower-index bins or the higher-index bins?",
+      "stem": "Adding up the counts on each side of the longest bar, which hold more province–component pairs: the lower-index bins or the higher-index bins?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    c = np.histogram(v, bins=edges)[0]\n    signs = {int(np.sign(int(c[i + 1:].sum()) - int(c[:i].sum()))) for i in np.where(c == c.max())[0]}\n    if len(signs) != 1 or 0 in signs:\n        return None\n    return \"the higher-index bins\" if 1 in signs else \"the lower-index bins\"\n"
+    },
+    {
+      "id": "18100004_5_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the longest bar lost {d:.0f} province–component pairs and every other bar stayed the same, would it still be longer than the bar that is currently fourth-longest?",
+      "stem": "If the longest bar lost {d:.0f} province–component pairs and every other bar stayed the same, would it still be longer than the bar that is currently fourth-longest?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    c = sorted(np.histogram(v, bins=edges)[0], reverse=True)\n    return int(c[0]) - int(c[3])\n\n\ndef fill(data):\n    g = _gap(data)\n    cand = [g + x for x in (-3, -2, 2, 3) if g + x >= 1]\n    return {\"d\": choose(data, cand, salt=\"q8\")}\n\n\ndef answer(data):\n    return \"Yes\" if _gap(data) > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "18100004_5_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of all the province–component pairs in the chart do the three longest bars account for together?",
+      "stem": "What percentage of all the province–component pairs in the chart do the three longest bars account for together?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    c = np.sort(np.histogram(v, bins=edges)[0])\n    return float(c[-3:].sum() / c.sum() * 100)\n"
+    },
+    {
+      "id": "18100004_5_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "province–component pairs",
+      "scoring": "relative",
+      "text": "How many province–component pairs belong to neither the two lowest-index bars nor the two highest-index bars shown in the chart?",
+      "stem": "How many province–component pairs belong to neither the two lowest-index bars nor the two highest-index bars shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    best = None\n    for k in range(-3, 5):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            first = int(np.floor(lo / step))\n            last = max(int(np.ceil(hi / step)), first + 1)\n            n = last - first\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < abs(best[0] - 9)):\n                best = (n, np.round(np.arange(first, last + 1) * step, 6))\n    edges = np.floor(lo) - 4 + np.arange(9.0) if best is None else best[1]\n    c = np.histogram(v, bins=edges)[0]\n    c = c[c > 0]\n    if len(c) < 5:\n        return None\n    return float(c[2:-2].sum())\n"
+    }
+  ]
+}

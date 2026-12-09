@@ -1,0 +1,163 @@
+{
+  "chart_id": "24100050_7",
+  "table_id": "24100050",
+  "chart_type": "rose",
+  "time_mode": "latest_period",
+  "chart_sha256": "eec58e7965231f4e042371335ceb46540532a0fd075dfc0a8c4138ef13b372fc",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "conditional",
+    "ratio",
+    "negated",
+    "comparison",
+    "either_or",
+    "ratio",
+    "range",
+    "rank",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "24100050_7_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of visitors entering Ontario from Australasia in the month shown?",
+      "stem": "What was the number of visitors entering Ontario from Australasia in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "24100050_7_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the region with the third-highest number of visitors in the chart had received {d:,.0f} more visitors, would it have exceeded the region with the highest number?",
+      "stem": "If the region with the third-highest number of visitors in the chart had received {d:,.0f} more visitors, would it have exceeded the region with the highest number?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    return float(v.iloc[0] - v.iloc[2]), float(v.iloc[0])\n\n\ndef fill(data):\n    g, top = _gap(data)\n    cands = [g + k * top for k in (-0.12, -0.07, 0.07, 0.12)]\n    cands = [c for c in cands if c > 0.03 * top]\n    return {\"d\": round(choose(data, cands, salt=\"q2\"), -2)}\n\n\ndef answer(data):\n    g, _ = _gap(data)\n    return \"Yes\" if fill(data)[\"d\"] > g else \"No\"\n"
+    },
+    {
+      "id": "24100050_7_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the combined visitors from the four Asian regions in the chart came from Southern Asia?",
+      "stem": "What percentage of the combined visitors from the four Asian regions in the chart came from Southern Asia?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    asia = v[[\"Southern Asia\", \"Northeast Asia\", \"Southeast Asia\", \"Middle East\"]]\n    return float(asia[\"Southern Asia\"] / asia.sum() * 100)\n"
+    },
+    {
+      "id": "24100050_7_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that none of the European regions in the chart had more visitors than Southern Asia?",
+      "stem": "Is it true that none of the European regions in the chart had more visitors than Southern Asia?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    eu = v[[\"Western Europe\", \"Northern Europe\", \"Southern Europe\", \"Central/Eastern Europe\"]].max()\n    if eu == v[\"Southern Asia\"]:\n        return None\n    return \"No\" if eu > v[\"Southern Asia\"] else \"Yes\"\n"
+    },
+    {
+      "id": "24100050_7_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "visitors",
+      "scoring": "span",
+      "text": "Compared with each other, by how many visitors do Northeast Asia and South America differ in the chart?",
+      "stem": "Compared with each other, by how many visitors do Northeast Asia and South America differ in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    return float(abs(v[\"Northeast Asia\"] - v[\"South America\"]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "24100050_7_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which pair of regions accounts for more visitors in the chart: \"South America and the Caribbean combined\" or \"Southern Europe and Central/Eastern Europe combined\"?",
+      "stem": "Which pair of regions accounts for more visitors in the chart: \"South America and the Caribbean combined\" or \"Southern Europe and Central/Eastern Europe combined\"?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    a = v[\"South America\"] + v[\"Caribbean\"]\n    b = v[\"Southern Europe\"] + v[\"Central/Eastern Europe\"]\n    if a == b:\n        return None\n    if a > b:\n        return \"South America and the Caribbean combined\"\n    return \"Southern Europe and Central/Eastern Europe combined\"\n"
+    },
+    {
+      "id": "24100050_7_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the chart, Western Europe's number of visitors is about how many times Northeast Asia's?\nA) {o0:.2f} times\nB) {o1:.2f} times\nC) {o2:.2f} times\nD) {o3:.2f} times",
+      "stem": "Based on the chart, Western Europe's number of visitors is about how many times Northeast Asia's?",
+      "options": {
+        "A": "{o0:.2f} times",
+        "B": "{o1:.2f} times",
+        "C": "{o2:.2f} times",
+        "D": "{o3:.2f} times"
+      },
+      "code": "def _opts(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    r = float(v[\"Western Europe\"] / v[\"Northeast Asia\"])\n    return numeric_options(data, r, step=max(round(0.15 * r, 2), 0.02), salt=\"q7\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "24100050_7_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "visitors",
+      "scoring": "span",
+      "text": "Focusing on the four European regions, what is the difference between the highest and the lowest number of visitors in the chart?",
+      "stem": "Focusing on the four European regions, what is the difference between the highest and the lowest number of visitors in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    eu = v[[\"Western Europe\", \"Northern Europe\", \"Southern Europe\", \"Central/Eastern Europe\"]]\n    return float(eu.max() - eu.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "24100050_7_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the four regions listed below, which one has the third-highest number of visitors in the chart?\nA) Northern Europe\nB) Southern Asia\nC) Western Europe\nD) Northeast Asia",
+      "stem": "Among the four regions listed below, which one has the third-highest number of visitors in the chart?",
+      "options": {
+        "A": "Northern Europe",
+        "B": "Southern Asia",
+        "C": "Western Europe",
+        "D": "Northeast Asia"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    names = [\"Northern Europe\", \"Southern Asia\", \"Western Europe\", \"Northeast Asia\"]\n    s = v[names].sort_values(ascending=False)\n    if s.iloc[2] in (s.iloc[1], s.iloc[3]):\n        return None\n    return \"ABCD\"[names.index(s.index[2])]\n"
+    },
+    {
+      "id": "24100050_7_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "visitors",
+      "scoring": "relative",
+      "text": "For each of the three groups in the legend, take the average number of visitors per region shown in that group. How large is the highest of these three averages?",
+      "stem": "For each of the three groups in the legend, take the average number of visitors per region shown in that group. How large is the highest of these three averages?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    groups = [\n        [\"Western Europe\", \"Northern Europe\", \"Southern Europe\", \"Central/Eastern Europe\"],\n        [\"Southern Asia\", \"Northeast Asia\", \"Southeast Asia\", \"Middle East\"],\n        [\"South America\", \"Caribbean\"],\n    ]\n    return float(max(v[g].mean() for g in groups))\n"
+    }
+  ]
+}

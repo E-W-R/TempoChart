@@ -1,0 +1,163 @@
+{
+  "chart_id": "24100050_2",
+  "table_id": "24100050",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "8345ca054f464fe7a4e822c8c6085c67c0034c84e34ffdb3f6ffaad6afa5584d",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "trend",
+    "extreme_of_calculation",
+    "trend",
+    "conditional",
+    "not_applicable",
+    "either_or",
+    "rank",
+    "range",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "24100050_2_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Counting only the years before the most recent one, in how many of the years shown was the number of visitors who were United States residents not higher than in the most recent year shown?",
+      "stem": "Counting only the years before the most recent one, in how many of the years shown was the number of visitors who were United States residents not higher than in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    us = \"United States of America residents entering Canada\"\n    s = data[data[\"Country of residence\"].eq(us)].sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    return float((s[:-1] <= s[-1]).sum())\n"
+    },
+    {
+      "id": "24100050_2_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: from the previous year shown to the most recent one, the number of United States residents moved to a level that is more than {p:.0f}% of its previous-year value.",
+      "stem": "True or false: from the previous year shown to the most recent one, the number of United States residents moved to a level that is more than {p:.0f}% of its previous-year value.",
+      "options": null,
+      "code": "def _pct(data):\n    us = \"United States of America residents entering Canada\"\n    s = data[data[\"Country of residence\"].eq(us)].sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    return 100 * s[-1] / s[-2]\n\n\ndef fill(data):\n    return {\"p\": int(round(_pct(data) + choose(data, [-8, -5, 5, 8], salt=\"q2\")))}\n\n\ndef answer(data):\n    return \"True\" if _pct(data) > fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "24100050_2_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the last 4 years shown, in which one did residents of other countries make up the largest share of all visitors?\nA) The most recent year shown\nB) One year before the most recent\nC) Two years before the most recent\nD) Three years before the most recent",
+      "stem": "Focusing on the last 4 years shown, in which one did residents of other countries make up the largest share of all visitors?",
+      "options": {
+        "A": "The most recent year shown",
+        "B": "One year before the most recent",
+        "C": "Two years before the most recent",
+        "D": "Three years before the most recent"
+      },
+      "code": "def answer(data):\n    us = \"United States of America residents entering Canada\"\n    p = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    share = (1 - p[us] / p.sum(axis=1)).to_numpy()[-4:][::-1]\n    order = np.sort(share)\n    if order[-1] == order[-2]:\n        return None\n    return \"ABCD\"[int(np.argmax(share))]\n"
+    },
+    {
+      "id": "24100050_2_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By approximately how much did the total number of visitors (both groups stacked) change from the first year shown to the most recent one?\nA) {o0:+.1f}M\nB) {o1:+.1f}M\nC) {o2:+.1f}M\nD) {o3:+.1f}M",
+      "stem": "By approximately how much did the total number of visitors (both groups stacked) change from the first year shown to the most recent one?",
+      "options": {
+        "A": "{o0:+.1f}M",
+        "B": "{o1:+.1f}M",
+        "C": "{o2:+.1f}M",
+        "D": "{o3:+.1f}M"
+      },
+      "code": "def _opts(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index() / 1e6\n    step = max(0.1, round(0.1 * float(t.max()), 1))\n    return numeric_options(data, float(t.iloc[-1] - t.iloc[0]), step=step, salt=\"q4\", ndigits=1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(float(o), 1) + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCD\"[k]\n"
+    },
+    {
+      "id": "24100050_2_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the number of United States residents fell by {p:.0f}% from its most recent level while the number of residents of other countries stayed the same, would United States residents still outnumber residents of other countries?",
+      "stem": "If the number of United States residents fell by {p:.0f}% from its most recent level while the number of residents of other countries stayed the same, would United States residents still outnumber residents of other countries?",
+      "options": null,
+      "code": "def _latest(data):\n    us = \"United States of America residents entering Canada\"\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Country of residence\")[\"VALUE\"]\n    return float(d[us]), float(d.drop(us).iloc[0])\n\n\ndef fill(data):\n    u, o = _latest(data)\n    p = 100 * (1 - o / u) + choose(data, [-10, -6, 6, 10], salt=\"q5\")\n    return {\"p\": int(min(95, max(5, round(p))))}\n\n\ndef answer(data):\n    u, o = _latest(data)\n    return \"Yes\" if u * (1 - fill(data)[\"p\"] / 100) > o else \"No\"\n"
+    },
+    {
+      "id": "24100050_2_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of visitors who were residents of Europe in the most recent year shown?",
+      "stem": "What was the number of visitors who were residents of Europe in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "24100050_2_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the most recent year shown with the year before it, which group's number of visitors changed more in percentage terms, regardless of direction: \"United States residents\" or \"Residents of other countries\"?",
+      "stem": "Comparing the most recent year shown with the year before it, which group's number of visitors changed more in percentage terms, regardless of direction: \"United States residents\" or \"Residents of other countries\"?",
+      "options": null,
+      "code": "def answer(data):\n    us = \"United States of America residents entering Canada\"\n    p = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    c = (p.iloc[-1] / p.iloc[-2] - 1).abs()\n    u, o = c[us], c.drop(us).iloc[0]\n    if u == o:\n        return None\n    return \"United States residents\" if u > o else \"Residents of other countries\"\n"
+    },
+    {
+      "id": "24100050_2_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest (1 = highest), what rank does the most recent year hold for the total number of visitors among the last 10 years shown?",
+      "stem": "Counting from the highest (1 = highest), what rank does the most recent year hold for the total number of visitors among the last 10 years shown?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().to_numpy()[-10:]\n    if (t[:-1] == t[-1]).any():\n        return None\n    return float((t > t[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "24100050_2_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of visitors",
+      "scoring": "span",
+      "text": "Over the last 6 years shown, ending with the most recent one, how far apart were the highest and lowest numbers of residents of other countries, in millions of visitors?",
+      "stem": "Over the last 6 years shown, ending with the most recent one, how far apart were the highest and lowest numbers of residents of other countries, in millions of visitors?",
+      "options": null,
+      "code": "def answer(data):\n    us = \"United States of America residents entering Canada\"\n    s = data[data[\"Country of residence\"].ne(us)].sort_values(\"period_start\")[\"VALUE\"].iloc[-6:]\n    return float((s.max() - s.min()) / 1e6)\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1e6)\n"
+    },
+    {
+      "id": "24100050_2_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The number of residents of other countries in the most recent year shown is how many times its value in the first year shown?",
+      "stem": "The number of residents of other countries in the most recent year shown is how many times its value in the first year shown?",
+      "options": null,
+      "code": "def answer(data):\n    us = \"United States of America residents entering Canada\"\n    s = data[data[\"Country of residence\"].ne(us)].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.iloc[0])\n"
+    }
+  ]
+}

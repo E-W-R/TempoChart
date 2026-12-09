@@ -1,0 +1,162 @@
+{
+  "chart_id": "18100266_5",
+  "table_id": "18100266",
+  "chart_type": "diverging_bar",
+  "time_mode": "two_period",
+  "chart_sha256": "b680f7c872b13add0715a6490b01277408d1184feee871659cde504d881602a6",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "rank",
+    "conditional",
+    "extreme_of_calculation",
+    "ratio",
+    "either_or",
+    "comparison",
+    "trend",
+    "range",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100266_5_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the price index level of Coffee and tea in the most recent month shown?",
+      "stem": "What was the price index level of Coffee and tea in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100266_5_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "With the nine products ordered from the highest to the lowest percentage change (counting signs) from a year earlier to the most recent month shown, where does Cheese and cheese products fall?\nA) In the top three\nB) Fourth to sixth\nC) In the bottom three",
+      "stem": "With the nine products ordered from the highest to the lowest percentage change (counting signs) from a year earlier to the most recent month shown, where does Cheese and cheese products fall?",
+      "options": {
+        "A": "In the top three",
+        "B": "Fourth to sixth",
+        "C": "In the bottom three"
+      },
+      "code": "def _change(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n\n\ndef answer(data):\n    c = _change(data)\n    v = c[\"Cheese and cheese products [17313]\"]\n    if (c == v).sum() > 1:\n        return None\n    rank = int((c > v).sum()) + 1\n    return \"A\" if rank <= 3 else \"B\" if rank <= 6 else \"C\"\n"
+    },
+    {
+      "id": "18100266_5_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the product with the lowest percentage change in the most recent month shown had a change {d:d} percentage points higher, would it be above the product that is now in the middle (fifth-highest) of the nine?",
+      "stem": "If the product with the lowest percentage change in the most recent month shown had a change {d:d} percentage points higher, would it be above the product that is now in the middle (fifth-highest) of the nine?",
+      "options": null,
+      "code": "def _change(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n\n\ndef _gap(data):\n    c = _change(data).sort_values()\n    return float(c.iloc[4] - c.iloc[0])\n\n\ndef fill(data):\n    c = _change(data)\n    s = float(max(c.max(), 0) - min(c.min(), 0))\n    g = _gap(data)\n    hi = max(1.5, 0.15 * s)\n    cands = [d for d in range(1, int(g + hi) + 2) if 0.05 * s <= abs(d - g) <= hi]\n    return {\"d\": int(choose(data, cands, salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "18100266_5_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Taking the simple average of the nine percentage changes from a year earlier to the most recent month shown, which product's change lies closest to that average?",
+      "stem": "Taking the simple average of the nine percentage changes from a year earlier to the most recent month shown, which product's change lies closest to that average?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    d = (c - c.mean()).abs().sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "18100266_5_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Ignoring signs, the longest bar for the most recent month shown is how many times the length of the second-longest bar?",
+      "stem": "Ignoring signs, the longest bar for the most recent month shown is how many times the length of the second-longest bar?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).abs().sort_values(ascending=False)\n    if c.iloc[1] == 0:\n        return None\n    return float(c.iloc[0] / c.iloc[1])\n"
+    },
+    {
+      "id": "18100266_5_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which had the larger percentage price change in either direction from a year earlier to the most recent month shown: Animal feed or Beer?",
+      "stem": "Which had the larger percentage price change in either direction from a year earlier to the most recent month shown: Animal feed or Beer?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).abs()\n    a, b = c[\"Animal feed [181]\"], c[\"Beer [21111]\"]\n    if a == b:\n        return None\n    return \"Animal feed\" if a > b else \"Beer\"\n"
+    },
+    {
+      "id": "18100266_5_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the percentage change for Soft drinks, bottled water and ice in the most recent month shown was higher than {t:+d}%.",
+      "stem": "True or false: the percentage change for Soft drinks, bottled water and ice in the most recent month shown was higher than {t:+d}%.",
+      "options": null,
+      "code": "def _change(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n\n\ndef _value(data):\n    c = _change(data)\n    return float(c[[m for m in c.index if m.startswith(\"Carbonated\")][0]])\n\n\ndef fill(data):\n    c = _change(data)\n    s = float(max(c.max(), 0) - min(c.min(), 0))\n    v = _value(data)\n    hi = max(1.5, 0.15 * s)\n    cands = [t for t in range(int(v - hi) - 2, int(v + hi) + 3) if 0.05 * s <= abs(t - v) <= hi]\n    return {\"t\": int(choose(data, cands, salt=\"q7\"))}\n\n\ndef answer(data):\n    return \"True\" if _value(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100266_5_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on Chocolate (except confectionery), by about what percentage did its price index change from a year earlier to the most recent month shown?\nA) {o0:+d}%\nB) {o1:+d}%\nC) {o2:+d}%\nD) {o3:+d}%",
+      "stem": "Focusing on Chocolate (except confectionery), by about what percentage did its price index change from a year earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+d}%",
+        "B": "{o1:+d}%",
+        "C": "{o2:+d}%",
+        "D": "{o3:+d}%"
+      },
+      "code": "def _pick(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    s = float(max(c.max(), 0) - min(c.min(), 0))\n    step = max(1, round(0.1 * s))\n    return numeric_options(data, float(c[\"Chocolate (except confectionery) [18321]\"]), step=step, salt=\"q8\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": int(round(o)) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100266_5_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "How many percentage points separate the highest and lowest of the nine products' percentage changes (counting signs) in the most recent month shown?",
+      "stem": "How many percentage points separate the highest and lowest of the nine products' percentage changes (counting signs) in the most recent month shown?",
+      "options": null,
+      "code": "def _change(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n\n\ndef answer(data):\n    c = _change(data)\n    return float(c.max() - c.min())\n\n\ndef span(data):\n    c = _change(data)\n    return float(max(c.max(), 0) - min(c.min(), 0))\n"
+    },
+    {
+      "id": "18100266_5_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "products",
+      "scoring": "relative",
+      "text": "Based on the size of the bars regardless of direction, how many of the nine products had a change to the most recent month shown that did not reach half the size of the largest one?",
+      "stem": "Based on the size of the bars regardless of direction, how many of the nine products had a change to the most recent month shown that did not reach half the size of the largest one?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"North American Product Classification System (NAPCS)\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).abs()\n    return float((c < c.max() / 2).sum())\n"
+    }
+  ]
+}

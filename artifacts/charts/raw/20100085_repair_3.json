@@ -1,0 +1,49 @@
+{
+  "table_id": "20100085",
+  "created": "2026-11-30T17:50:31+00:00",
+  "slots": [
+    {
+      "chart_id": "20100085_3",
+      "table_id": "20100085",
+      "slot": 3,
+      "library": "altair",
+      "style": {
+        "theme": "quartz"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "sort categories by value"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 3 failed TempoChart's checks.\n\n## Table\n\nTable 20100085: New motor vehicle sales, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Vehicle type, Fuel type, Origin of manufacture, Sales, Seasonal adjustment, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Units unless a 'Sales' member is marked {unit: ...} (the marker is not part of the member name); never mix units on one axis.\n318 of 990 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 80.7 years. Available series have 2.8-80.7 years of unbroken data up to the latest period (median 45.7, middle half 2.8-58.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador {~10 y}\n    - Prince Edward Island {~10 y}\n    - Nova Scotia {~40 y}\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia and the Territories\n\nDimension 'Vehicle type' (3 members):\n  - Total, new motor vehicles {~35 y}\n    - Passenger cars\n    - Trucks\n\nDimension 'Fuel type' (3 members):\n  - All fuel types\n    - Zero-emission {~3 y}\n    - All other fuel types {~3 y}\n\nDimension 'Origin of manufacture' (5 members):\n  - Total, country of manufacture {~3 y}\n    - North America\n    - Total, overseas\n      - Japan\n      - Other countries\n\nDimension 'Sales' (2 members):\n  - Units\n  - Dollars {unit: Dollars (thousands)}\n\nDimension 'Seasonal adjustment' (1 members):\n  - Unadjusted\n\n## Slot\n\nSlot 3: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='quartz'. Look ideas: put the legend outside the plotting area (top or right); sort categories by value.\n\n## Module\n\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"pie\"\nTIME_MODE = \"latest_period\"\n\nORIGINS = [\"North America\", \"Japan\", \"Other countries\"]\nLABELS = {\"North America\": \"North America\", \"Japan\": \"Japan\",\n          \"Other countries\": \"Other overseas countries\"}\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].eq(\"Total, new motor vehicles\")\n         & df[\"Fuel type\"].eq(\"All fuel types\") & df[\"Origin of manufacture\"].isin(ORIGINS)\n         & df[\"Sales\"].eq(\"Dollars\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    out = df[m]\n    return out[out[\"period_start\"].eq(df[\"period_start\"].max())]\n\n\ndef draw(data):\n    d = data[[\"Origin of manufacture\", \"VALUE\"]].copy()\n    d[\"Origin\"] = d[\"Origin of manufacture\"].map(LABELS)\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"New motor vehicle sales in dollars by origin of manufacture, Canada, {period}\"\n    chart = alt.Chart(d).mark_arc(innerRadius=70, stroke=\"white\", strokeWidth=2).encode(\n        theta=alt.Theta(\"VALUE:Q\", stack=True),\n        color=alt.Color(\"Origin:N\",\n                        sort=alt.EncodingSortField(field=\"VALUE\", order=\"descending\"),\n                        scale=alt.Scale(range=[\"#3b5b92\", \"#e07b39\", \"#7fb069\"]),\n                        legend=alt.Legend(title=\"Origin (sorted by value)\", orient=\"right\",\n                                          labelFontSize=12, titleFontSize=12)),\n        order=alt.Order(\"VALUE:Q\", sort=\"descending\"),\n    ).properties(title=alt.TitleParams(\n        text=\"New motor vehicle sales (dollars) by origin of manufacture\",\n        subtitle=f\"Canada, {period}, unadjusted; share of dollar sales by origin shown\",\n        fontSize=14, subtitleFontSize=11, anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"share\", \"y\": \"sales in dollars\",\n            \"unit\": \"thousands of dollars\", \"encoding\": {\"color\": \"Origin of manufacture\"},\n            \"labels\": LABELS}\n    return chart, spec\n```\n\n## What failed\n\n- [latest] members listed in the code but not plotted (no data with the other choices made): {'Origin of manufacture': ['Japan', 'Other countries']}. With the other dimensions as written, 'Vehicle type' members with complete data: ['Passenger cars']. With the other dimensions as written, 'Origin of manufacture' members with complete data: ['North America', 'Total, country of manufacture', 'Total, overseas'].\n- [post_cutoff] members listed in the code but not plotted (no data with the other choices made): {'Origin of manufacture': ['Japan', 'Other countries']}. With the other dimensions as written, 'Vehicle type' members with complete data: ['Passenger cars']. With the other dimensions as written, 'Origin of manufacture' members with complete data: ['North America', 'Total, country of manufacture', 'Total, overseas'].\n- [pre_cutoff] members listed in the code but not plotted (no data with the other choices made): {'Origin of manufacture': ['Japan', 'Other countries']}. With the other dimensions as written, 'Vehicle type' members with complete data: ['Passenger cars']. With the other dimensions as written, 'Origin of manufacture' members with complete data: ['North America', 'Total, country of manufacture', 'Total, overseas'].\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"3\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "3a39ce79-97ff-4280-9bd7-e5bae8c3d24a",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1525,
+      "cache_creation_input_tokens": 6711,
+      "cache_read_input_tokens": 0
+    },
+    "cost_usd": 0.08419600000000001,
+    "duration_ms": 13189,
+    "text": "<chart slot=\"3\">\n<idea>A donut of passenger car dollar sales in Canada by origin of manufacture at the latest month, so readers can rank the origins and estimate each one's share.</idea>\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"pie\"\nTIME_MODE = \"latest_period\"\n\nORIGINS = [\"North America\", \"Japan\", \"Other countries\"]\nLABELS = {\"North America\": \"North America\", \"Japan\": \"Japan\",\n          \"Other countries\": \"Other overseas countries\"}\nCOLORS = {\"North America\": \"#3b5b92\", \"Japan\": \"#e07b39\",\n          \"Other overseas countries\": \"#7fb069\"}\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].eq(\"Passenger cars\")\n         & df[\"Fuel type\"].eq(\"All fuel types\") & df[\"Origin of manufacture\"].isin(ORIGINS)\n         & df[\"Sales\"].eq(\"Dollars\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    out = df[m]\n    return out[out[\"period_start\"].eq(df[\"period_start\"].max())]\n\n\ndef draw(data):\n    d = data[[\"Origin of manufacture\", \"VALUE\"]].copy()\n    d[\"Origin\"] = d[\"Origin of manufacture\"].map(LABELS)\n    d = d.sort_values(\"VALUE\", ascending=False)\n    domain = d[\"Origin\"].tolist()\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = \"New passenger car sales (dollars) by origin of manufacture\"\n    chart = alt.Chart(d).mark_arc(innerRadius=70, stroke=\"white\", strokeWidth=2).encode(\n        theta=alt.Theta(\"VALUE:Q\", stack=True),\n        color=alt.Color(\"Origin:N\",\n                        scale=alt.Scale(domain=domain, range=[COLORS[o] for o in domain]),\n                        legend=alt.Legend(title=\"Origin (largest first)\", orient=\"right\",\n                                          labelFontSize=12, titleFontSize=12,\n                                          labelLimit=200)),\n        order=alt.Order(\"VALUE:Q\", sort=\"descending\"),\n    ).properties(title=alt.TitleParams(\n        text=title,\n        subtitle=f\"Canada, {period}, all fuel types, unadjusted; share of dollar sales\",\n        fontSize=14, subtitleFontSize=11, anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"origin of manufacture\", \"y\": \"share of dollar sales\",\n            \"unit\": \"share of dollar sales (%)\",\n            \"encoding\": {\"color\": \"Origin of manufacture\"},\n            \"labels\": LABELS}\n    return chart, spec\n```\n</chart>"
+  }
+}

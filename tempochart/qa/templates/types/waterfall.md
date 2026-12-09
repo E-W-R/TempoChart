@@ -1,0 +1,5 @@
+- Steps are changes (or components), not levels; the running total is where a step starts or ends. Compute the steps, running totals and any remainder step exactly as `draw` does, and name them by the labels shown. With `time_axis`, the first period is the start bar and each later step is the change from the period before; the last step and the end bar are the most recent period.
+- A cut-off start or end bar can't be compared by length, so ask about the levels they reach.
+- With `time_axis`, every question involves the last step, the end bar, or a window that ends there. Comparing the end bar with the start bar is fine.
+- `span(data)`: the range of the running total drawn (lowest to highest; from 0 if the axis starts at zero).
+- Ideas: which component pulled the total down most; how many steps were decreases; what the total would be without the largest increase; is the last step larger in size than the one before; how far above the start level did the running total peak over the last 12 changes shown.

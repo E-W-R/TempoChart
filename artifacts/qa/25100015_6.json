@@ -1,0 +1,162 @@
+{
+  "chart_id": "25100015_6",
+  "table_id": "25100015",
+  "chart_type": "histogram",
+  "time_mode": "window",
+  "chart_sha256": "8031fa7e67cdffea95726125710217ad8ab99386af853acc60d4f83c9b5abb8e",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "conditional",
+    "either_or",
+    "ratio",
+    "comparison",
+    "rank",
+    "extreme_of_calculation",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "25100015_6_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "span",
+      "text": "Across the window of months ending at the most recent one, compare each bar with the bar directly to its right. What is the largest difference in number of months, in either direction, between two such neighbouring bars?",
+      "stem": "Across the window of months ending at the most recent one, compare each bar with the bar directly to its right. What is the largest difference in number of months, in either direction, between two such neighbouring bars?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    c, _ = np.histogram(v, bins=e)\n    hit = min(int(np.searchsorted(e, v[-1], side=\"right\")) - 1, len(c) - 1)\n    return v, e, s, c, hit\n\n\ndef answer(data):\n    c = _h(data)[3]\n    return float(np.abs(np.diff(c)).max())\n\n\ndef span(data):\n    return float(_h(data)[3].max())\n"
+    },
+    {
+      "id": "25100015_6_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the bar holding the latest month does not represent more than {t:.0f} of the months shown.",
+      "stem": "True or false: the bar holding the latest month does not represent more than {t:.0f} of the months shown.",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    c, _ = np.histogram(v, bins=e)\n    hit = min(int(np.searchsorted(e, v[-1], side=\"right\")) - 1, len(c) - 1)\n    return v, e, s, c, hit\n\n\ndef fill(data):\n    v, e, s, c, hit = _h(data)\n    n = int(c[hit])\n    t = n + choose(data, [-3, -2, 2, 3], salt=\"neg2\")\n    if t < 1:\n        t = n + 2\n    return {\"t\": int(t)}\n\n\ndef answer(data):\n    v, e, s, c, hit = _h(data)\n    return \"True\" if c[hit] <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "25100015_6_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was British Columbia's wind power generation in the most recent month shown?",
+      "stem": "What was British Columbia's wind power generation in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "25100015_6_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the latest month's hydroelectric generation were changed by {d:+,.0f} thousand MWh, would its new value lie in the range of a bar that, as drawn, is taller than the bar currently holding the latest month?",
+      "stem": "If the latest month's hydroelectric generation were changed by {d:+,.0f} thousand MWh, would its new value lie in the range of a bar that, as drawn, is taller than the bar currently holding the latest month?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    c, _ = np.histogram(v, bins=e)\n    hit = min(int(np.searchsorted(e, v[-1], side=\"right\")) - 1, len(c) - 1)\n    return v, e, s, c, hit\n\n\ndef fill(data):\n    v, e, s, c, hit = _h(data)\n    cand = [i for i in range(len(c)) if 1 <= abs(i - hit) <= 2 and c[i] != c[hit]]\n    i = choose(data, cand, salt=\"cond4\")\n    return {\"d\": int(round(float(e[i] + s / 2 - v[-1]), -1))}\n\n\ndef answer(data):\n    v, e, s, c, hit = _h(data)\n    new = v[-1] + fill(data)[\"d\"]\n    j = int(np.searchsorted(e, new, side=\"right\")) - 1\n    if j < 0 or j >= len(c):\n        return None\n    return \"Yes\" if c[j] > c[hit] else \"No\"\n"
+    },
+    {
+      "id": "25100015_6_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Relative to the bar holding the latest month, which contain more months in total: the bars to the left or the bars to the right?",
+      "stem": "Relative to the bar holding the latest month, which contain more months in total: the bars to the left or the bars to the right?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    c, _ = np.histogram(v, bins=e)\n    hit = min(int(np.searchsorted(e, v[-1], side=\"right\")) - 1, len(c) - 1)\n    return v, e, s, c, hit\n\n\ndef answer(data):\n    v, e, s, c, hit = _h(data)\n    left, right = int(c[:hit].sum()), int(c[hit + 1:].sum())\n    if left == right:\n        return None\n    return \"the bars to the left\" if left > right else \"the bars to the right\"\n"
+    },
+    {
+      "id": "25100015_6_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Taking the bar that holds the latest month together with any bar directly beside it, what percentage of all the months shown do these bars contain?",
+      "stem": "Taking the bar that holds the latest month together with any bar directly beside it, what percentage of all the months shown do these bars contain?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    c, _ = np.histogram(v, bins=e)\n    hit = min(int(np.searchsorted(e, v[-1], side=\"right\")) - 1, len(c) - 1)\n    return v, e, s, c, hit\n\n\ndef answer(data):\n    v, e, s, c, hit = _h(data)\n    part = c[max(hit - 1, 0):hit + 2].sum()\n    return float(part / c.sum() * 100)\n"
+    },
+    {
+      "id": "25100015_6_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousand MWh",
+      "scoring": "span",
+      "text": "How far below the highest value labelled on the horizontal axis does the dashed line for the latest month lie, in thousand MWh?",
+      "stem": "How far below the highest value labelled on the horizontal axis does the dashed line for the latest month lie, in thousand MWh?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    return v, e\n\n\ndef answer(data):\n    v, e = _h(data)\n    return float(e[-1] - v[-1])\n\n\ndef span(data):\n    v, e = _h(data)\n    return float(e[-1] - e[0])\n"
+    },
+    {
+      "id": "25100015_6_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For the window of months ending at the most recent one, how many months does the second-tallest bar contain (if two bars tie for tallest, use their shared height)?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "For the window of months ending at the most recent one, how many months does the second-tallest bar contain (if two bars tie for tallest, use their shared height)?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    return np.histogram(v, bins=e)[0]\n\n\ndef _opts(data):\n    c = np.sort(_h(data))\n    step = max(2, int(round(0.12 * int(c[-1]))))\n    return numeric_options(data, int(c[-2]), step=step, n=4, salt=\"rank8\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "25100015_6_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Add up the months in each pair of neighbouring bars. Where is the pair with the largest combined count, relative to the bar holding the latest month?\nA) It lies entirely to the left of that bar\nB) It includes that bar\nC) It lies entirely to the right of that bar",
+      "stem": "Add up the months in each pair of neighbouring bars. Where is the pair with the largest combined count, relative to the bar holding the latest month?",
+      "options": {
+        "A": "It lies entirely to the left of that bar",
+        "B": "It includes that bar",
+        "C": "It lies entirely to the right of that bar"
+      },
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    c, _ = np.histogram(v, bins=e)\n    hit = min(int(np.searchsorted(e, v[-1], side=\"right\")) - 1, len(c) - 1)\n    return c, hit\n\n\ndef answer(data):\n    c, hit = _h(data)\n    pairs = c[:-1] + c[1:]\n    found = set()\n    for i in np.flatnonzero(pairs == pairs.max()):\n        found.add(\"A\" if i + 1 < hit else (\"C\" if i > hit else \"B\"))\n    return found.pop() if len(found) == 1 else None\n"
+    },
+    {
+      "id": "25100015_6_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "span",
+      "text": "Counting any empty bin as zero, what is the difference in number of months between the tallest and the shortest bar in the distribution of months up to the most recent one?",
+      "stem": "Counting any empty bin as zero, what is the difference in number of months between the tallest and the shortest bar in the distribution of months up to the most recent one?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float) / 1000.0\n    lo, hi = float(v.min()), float(v.max())\n    sp = hi - lo\n    if sp <= 0:\n        sp = max(abs(hi), 1.0) * 0.1\n    k0 = math.floor(math.log10(sp))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a, b = math.floor(lo / s), math.ceil(hi / s)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), s, a, b)\n    if best is None:\n        s = 10.0 ** k0\n        a = math.floor(lo / s) - 3\n        best = (0, s, a, a + 7)\n    _, s, a, b = best\n    e = np.arange(a, b + 1) * s\n    return np.histogram(v, bins=e)[0]\n\n\ndef answer(data):\n    c = _h(data)\n    return float(c.max() - c.min())\n\n\ndef span(data):\n    return float(_h(data).max())\n"
+    }
+  ]
+}

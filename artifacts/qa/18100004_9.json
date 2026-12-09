@@ -1,0 +1,162 @@
+{
+  "chart_id": "18100004_9",
+  "table_id": "18100004",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "6d6cd38be0ab25d2bd8a43bb3b70d6ab6b050c3f290605f10269adaec009c178",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "trend",
+    "extreme_of_calculation",
+    "negated",
+    "trend",
+    "ratio",
+    "comparison",
+    "either_or",
+    "rank",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_9_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Considering only the provinces that were in the top five (ranks 1 to 5) in the first month shown, what is the average of their ranks in the most recent month shown?",
+      "stem": "Considering only the provinces that were in the top five (ranks 1 to 5) in the first month shown, what is the average of their ranks in the most recent month shown?",
+      "options": null,
+      "code": "def _ranks(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    return p.rank(axis=1, method=\"min\", ascending=False)\n\n\ndef answer(data):\n    r = _ranks(data)\n    top = r.columns[r.iloc[0] <= 5]\n    return float(r.iloc[-1][top].mean())\n"
+    },
+    {
+      "id": "18100004_9_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: from the first month shown to the most recent one, Nova Scotia's rank differed from its rank in the month before on at least {n:d} occasion(s).",
+      "stem": "True or false: from the first month shown to the most recent one, Nova Scotia's rank differed from its rank in the month before on at least {n:d} occasion(s).",
+      "options": null,
+      "code": "def _count(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False)[\"Nova Scotia\"]\n    return int((r.diff().iloc[1:] != 0).sum())\n\n\ndef fill(data):\n    c = _count(data)\n    return {\"n\": int(max(1, choose(data, [c - 1, c, c + 1, c + 2], salt=\"q2\")))}\n\n\ndef answer(data):\n    return \"True\" if _count(data) >= fill(data)[\"n\"] else \"False\"\n"
+    },
+    {
+      "id": "18100004_9_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Comparing each province's rank in the first month shown with its rank in the most recent month, what is the largest number of places that any one province moved, whether up or down?",
+      "stem": "Comparing each province's rank in the first month shown with its rank in the most recent month, what is the largest number of places that any one province moved, whether up or down?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False)\n    return float((r.iloc[-1] - r.iloc[0]).abs().max())\n"
+    },
+    {
+      "id": "18100004_9_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many provinces were never ranked higher (closer to rank 1) in any earlier month shown than they are in the most recent month?",
+      "stem": "How many provinces were never ranked higher (closer to rank 1) in any earlier month shown than they are in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False)\n    return float((r.iloc[-1] <= r.iloc[:-1].min()).sum())\n"
+    },
+    {
+      "id": "18100004_9_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does Brit. Columbia's position in the most recent month compare with its position in the first month shown?\nA) It moved up (closer to rank 1)\nB) It moved down (further from rank 1)\nC) It is at the same rank",
+      "stem": "How does Brit. Columbia's position in the most recent month compare with its position in the first month shown?",
+      "options": {
+        "A": "It moved up (closer to rank 1)",
+        "B": "It moved down (further from rank 1)",
+        "C": "It is at the same rank"
+      },
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False)[\"British Columbia\"]\n    c = r.iloc[-1] - r.iloc[0]\n    return \"A\" if c < 0 else \"B\" if c > 0 else \"C\"\n"
+    },
+    {
+      "id": "18100004_9_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Counting all months shown, including the most recent one, in what percentage of them did New Brunswick hold the same rank as it holds in the most recent month?",
+      "stem": "Counting all months shown, including the most recent one, in what percentage of them did New Brunswick hold the same rank as it holds in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False)[\"New Brunswick\"]\n    return float((r == r.iloc[-1]).mean() * 100)\n"
+    },
+    {
+      "id": "18100004_9_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it the case that Saskatchewan and Alberta were more than {n:d} place(s) apart in the ranking in the most recent month shown?",
+      "stem": "Is it the case that Saskatchewan and Alberta were more than {n:d} place(s) apart in the ranking in the most recent month shown?",
+      "options": null,
+      "code": "def _gap(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False).iloc[-1]\n    return int(abs(r[\"Saskatchewan\"] - r[\"Alberta\"]))\n\n\ndef fill(data):\n    g = _gap(data)\n    return {\"n\": int(max(0, choose(data, [g - 2, g - 1, g, g + 1], salt=\"q7\")))}\n\n\ndef answer(data):\n    return \"Yes\" if _gap(data) > fill(data)[\"n\"] else \"No\"\n"
+    },
+    {
+      "id": "18100004_9_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Disregarding their order, are the provinces occupying ranks 1 to 3 in the most recent month the same set of provinces as in the first month shown, or a different set of provinces? Answer \"the same set of provinces\" or \"a different set of provinces\".",
+      "stem": "Disregarding their order, are the provinces occupying ranks 1 to 3 in the most recent month the same set of provinces as in the first month shown, or a different set of provinces? Answer \"the same set of provinces\" or \"a different set of provinces\".",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False)\n    a = set(r.columns[r.iloc[0] <= 3])\n    b = set(r.columns[r.iloc[-1] <= 3])\n    return \"the same set of provinces\" if a == b else \"a different set of provinces\"\n"
+    },
+    {
+      "id": "18100004_9_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four provinces listed below, which one is second highest in the ranking in the most recent month shown?\nA) Ontario\nB) Quebec\nC) P.E. Island\nD) Manitoba",
+      "stem": "Of the four provinces listed below, which one is second highest in the ranking in the most recent month shown?",
+      "options": {
+        "A": "Ontario",
+        "B": "Quebec",
+        "C": "P.E. Island",
+        "D": "Manitoba"
+      },
+      "code": "def answer(data):\n    names = [\"Ontario\", \"Quebec\", \"Prince Edward Island\", \"Manitoba\"]\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, method=\"min\", ascending=False).iloc[-1][names].sort_values()\n    if r.iloc[0] == r.iloc[1] or r.iloc[1] == r.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(r.index[1])]\n"
+    },
+    {
+      "id": "18100004_9_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the transportation price index value of the top-ranked province in the most recent month shown?",
+      "stem": "What was the transportation price index value of the top-ranked province in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

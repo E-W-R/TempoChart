@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100058_6",
+  "table_id": "14100058",
+  "chart_type": "diverging_bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "55272a80ac6d65dd6dd2b563c206d73eb18115bda568a82005280ad75f33698a",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "comparison",
+    "either_or",
+    "ratio",
+    "not_applicable",
+    "range",
+    "comparison",
+    "negated",
+    "rank",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100058_6_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the longest 25 years and over bar in the chart were reduced by {d:,.0f} thousand persons, would it still be longer than the second-longest 25 years and over bar?",
+      "stem": "If the longest 25 years and over bar in the chart were reduced by {d:,.0f} thousand persons, would it still be longer than the second-longest 25 years and over bar?",
+      "options": null,
+      "code": "def _two(data):\n    v = data[data[\"Age group\"].eq(\"25 years and over\")][\"VALUE\"].sort_values(ascending=False)\n    return float(v.iloc[0]), float(v.iloc[1])\n\n\ndef fill(data):\n    a, b = _two(data)\n    gap = a - b\n    opts = [-0.1, -0.06, 0.06, 0.1] if gap > 0.15 * a else [0.06, 0.1]\n    return {\"d\": round(gap + choose(data, opts, salt=\"q1\") * a)}\n\n\ndef answer(data):\n    a, b = _two(data)\n    return \"Yes\" if a - fill(data)[\"d\"] > b else \"No\"\n"
+    },
+    {
+      "id": "14100058_6_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "For the method \"Friends or relatives\", how many more unemployed persons aged 25 years and over than aged 15 to 24 years does the chart show?",
+      "stem": "For the method \"Friends or relatives\", how many more unemployed persons aged 25 years and over than aged 15 to 24 years does the chart show?",
+      "options": null,
+      "code": "def answer(data):\n    m = \"Type of work sought and search method\"\n    d = data[data[m].eq(\"Looked-checked with friends or relatives\")].set_index(\"Age group\")[\"VALUE\"]\n    g = float(d[\"25 years and over\"] - d[\"15 to 24 years\"])\n    return g if g > 0 else None\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "14100058_6_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the difference in length between the two age groups' bars, is it larger for \"Contacted employers directly\" or \"Placed or answered ads\"?",
+      "stem": "Looking at the difference in length between the two age groups' bars, is it larger for \"Contacted employers directly\" or \"Placed or answered ads\"?",
+      "options": null,
+      "code": "def answer(data):\n    m = \"Type of work sought and search method\"\n    w = data.pivot(index=m, columns=\"Age group\", values=\"VALUE\")\n    g = (w[\"25 years and over\"] - w[\"15 to 24 years\"]).abs()\n    a = g[\"Looked-checked with employers directly\"]\n    b = g[\"Looked-placed or answered ads\"]\n    if a == b:\n        return None\n    return \"Contacted employers directly\" if a > b else \"Placed or answered ads\"\n"
+    },
+    {
+      "id": "14100058_6_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "For \"Looked at job ads\", the number of unemployed persons aged 25 years and over is how many times the number aged 15 to 24 years?",
+      "stem": "For \"Looked at job ads\", the number of unemployed persons aged 25 years and over is how many times the number aged 15 to 24 years?",
+      "options": null,
+      "code": "def answer(data):\n    m = \"Type of work sought and search method\"\n    d = data[data[m].eq(\"Looked-looked at job ads\")].set_index(\"Age group\")[\"VALUE\"]\n    return float(d[\"25 years and over\"] / d[\"15 to 24 years\"])\n"
+    },
+    {
+      "id": "14100058_6_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the number of unemployed persons aged 25 years and over who checked with a private employment agency in the chart?",
+      "stem": "What is the number of unemployed persons aged 25 years and over who checked with a private employment agency in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100058_6_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the 15 to 24 years side, about how far apart are the most-used and least-used methods, in thousands of persons?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Focusing on the 15 to 24 years side, about how far apart are the most-used and least-used methods, in thousands of persons?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"Age group\"].eq(\"15 to 24 years\")][\"VALUE\"]\n    step = max(10, int(round(float(data[\"VALUE\"].max()) * 0.05, -1)))\n    return numeric_options(data, float(v.max() - v.min()), step=step, salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100058_6_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: among those aged 15 to 24 years, the counts for \"Friends or relatives\" and \"Public employment agency\" added together are greater than the count for \"Looked at job ads\".",
+      "stem": "True or false: among those aged 15 to 24 years, the counts for \"Friends or relatives\" and \"Public employment agency\" added together are greater than the count for \"Looked at job ads\".",
+      "options": null,
+      "code": "def answer(data):\n    m = \"Type of work sought and search method\"\n    v = data[data[\"Age group\"].eq(\"15 to 24 years\")].set_index(m)[\"VALUE\"]\n    s = v[\"Looked-checked with friends or relatives\"] + v[\"Looked-used public employment agency\"]\n    j = v[\"Looked-looked at job ads\"]\n    if s == j:\n        return None\n    return \"True\" if s > j else \"False\"\n"
+    },
+    {
+      "id": "14100058_6_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bars",
+      "scoring": "relative",
+      "text": "Counting the bars of both age groups, how many do not reach half the length of the longest bar in the chart?",
+      "stem": "Counting the bars of both age groups, how many do not reach half the length of the longest bar in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    return float((v < v.max() / 2).sum())\n"
+    },
+    {
+      "id": "14100058_6_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four methods listed below, which one has the second-longest bar for persons aged 25 years and over?\nA) Public employment agency\nB) Placed or answered ads\nC) Friends or relatives\nD) Contacted employers directly",
+      "stem": "Of the four methods listed below, which one has the second-longest bar for persons aged 25 years and over?",
+      "options": {
+        "A": "Public employment agency",
+        "B": "Placed or answered ads",
+        "C": "Friends or relatives",
+        "D": "Contacted employers directly"
+      },
+      "code": "def answer(data):\n    m = \"Type of work sought and search method\"\n    names = [\n        \"Looked-used public employment agency\",\n        \"Looked-placed or answered ads\",\n        \"Looked-checked with friends or relatives\",\n        \"Looked-checked with employers directly\",\n    ]\n    v = data[data[\"Age group\"].eq(\"25 years and over\")].set_index(m)[\"VALUE\"]\n    s = v[names].sort_values(ascending=False)\n    if s.iloc[1] == s.iloc[0] or s.iloc[1] == s.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(s.index[1])]\n"
+    },
+    {
+      "id": "14100058_6_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the two bars for each method, which method has the highest share of its combined users aged 15 to 24 years?",
+      "stem": "Based on the two bars for each method, which method has the highest share of its combined users aged 15 to 24 years?",
+      "options": null,
+      "code": "def answer(data):\n    m = \"Type of work sought and search method\"\n    w = data.pivot(index=m, columns=\"Age group\", values=\"VALUE\")\n    s = (w[\"15 to 24 years\"] / w.sum(axis=1)).sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return s.index[0]\n"
+    }
+  ]
+}

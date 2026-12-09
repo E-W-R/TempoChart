@@ -1,0 +1,601 @@
+# Manual visual review: status is accept | reject | pending.
+'10100108_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100108_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100127_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'10100132_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100017_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100021_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100036_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100058_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100065_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100125_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100223_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'14100471_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'16100011_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100001_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100004_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100205_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100245_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'18100266_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100056_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'20100085_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100079_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'23100312_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'24100050_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_1':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'25100015_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'33100163_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_2':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_3':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_4':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_5':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_6':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_7':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_8':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)
+'36100639_9':
+  status: accept
+  note: accepted in bulk for evaluation (2026-12-06)

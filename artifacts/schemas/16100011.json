@@ -1,0 +1,475 @@
+{
+  "table_id": "16100011",
+  "built_at": "2026-11-21T02:54:41+00:00",
+  "data_latest_period": "2026-09",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-02-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 930,
+    "n_series_eligible": 232,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "16100011",
+    "title": "Manufacturing sales, by industry for 15 Selected Census Metropolitan Areas",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Principal statistics",
+      "Seasonal adjustment",
+      "North American Industry Classification System (NAICS)",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Dollars",
+        "scalar_factor": "thousands"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Dollars (thousands)",
+    "n_series": 232,
+    "n_combinations": 540,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 17.7,
+      "series_years": {
+        "min": 2.8,
+        "p25": 13.7,
+        "median": 17.7,
+        "p75": 17.7,
+        "max": 17.7
+      },
+      "series_periods": {
+        "min": 33,
+        "p25": 165,
+        "median": 213,
+        "p75": 213,
+        "max": 213
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 15,
+        "members": [
+          {
+            "name": "Calgary, Alberta",
+            "depth": 0
+          },
+          {
+            "name": "Edmonton, Alberta",
+            "depth": 0
+          },
+          {
+            "name": "Halifax, Nova Scotia",
+            "depth": 0
+          },
+          {
+            "name": "Hamilton, Ontario",
+            "depth": 0
+          },
+          {
+            "name": "Montréal, Quebec",
+            "depth": 0
+          },
+          {
+            "name": "Ottawa-Gatineau, Ontario-Quebec",
+            "depth": 0
+          },
+          {
+            "name": "Québec, Quebec",
+            "depth": 0
+          },
+          {
+            "name": "Regina, Saskatchewan",
+            "depth": 0,
+            "history_years": 12
+          },
+          {
+            "name": "Saskatoon, Saskatchewan",
+            "depth": 0,
+            "history_years": 10
+          },
+          {
+            "name": "Toronto, Ontario",
+            "depth": 0
+          },
+          {
+            "name": "Vancouver, British Columbia",
+            "depth": 0
+          },
+          {
+            "name": "Winnipeg, Manitoba",
+            "depth": 0
+          },
+          {
+            "name": "Kitchener-Cambridge-Waterloo, Ontario",
+            "depth": 0
+          },
+          {
+            "name": "Sherbrooke, Québec",
+            "depth": 0
+          },
+          {
+            "name": "Windsor, Ontario",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Principal statistics",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Sales of goods manufactured (shipments)",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Seasonal adjustment",
+        "n_members": 2,
+        "members": [
+          {
+            "name": "Unadjusted",
+            "depth": 0
+          },
+          {
+            "name": "Seasonally adjusted",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "North American Industry Classification System (NAICS)",
+        "n_members": 18,
+        "members": [
+          {
+            "name": "Non-durable goods industries",
+            "depth": 1
+          },
+          {
+            "name": "Durable goods industries",
+            "depth": 1
+          },
+          {
+            "name": "Aerospace product and parts manufacturing [3364]",
+            "depth": 0
+          },
+          {
+            "name": "Beverage and tobacco product manufacturing [312]",
+            "depth": 0,
+            "history_years": 4
+          },
+          {
+            "name": "Chemical manufacturing [325]",
+            "depth": 0
+          },
+          {
+            "name": "Computer and electronic product manufacturing [334]",
+            "depth": 0
+          },
+          {
+            "name": "Electrical equipment, appliance and component manufacturing [335]",
+            "depth": 0,
+            "history_years": 11
+          },
+          {
+            "name": "Fabricated metal product manufacturing [332]",
+            "depth": 0
+          },
+          {
+            "name": "Food manufacturing [311]",
+            "depth": 0
+          },
+          {
+            "name": "Machinery manufacturing [333]",
+            "depth": 0
+          },
+          {
+            "name": "Manufacturing [31-33]",
+            "depth": 0
+          },
+          {
+            "name": "Motor vehicle parts manufacturing [3363]",
+            "depth": 0
+          },
+          {
+            "name": "Non-metallic mineral product manufacturing [327]",
+            "depth": 0
+          },
+          {
+            "name": "Paper manufacturing [322]",
+            "depth": 0,
+            "history_years": 3
+          },
+          {
+            "name": "Petroleum and coal product manufacturing [324]",
+            "depth": 0
+          },
+          {
+            "name": "Plastics and rubber products manufacturing [326]",
+            "depth": 0
+          },
+          {
+            "name": "Primary metal manufacturing [331]",
+            "depth": 0
+          },
+          {
+            "name": "Transportation equipment manufacturing [336]",
+            "depth": 0,
+            "history_years": 7
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    1074250073,
+    1074250077,
+    1074250089,
+    1074250092,
+    1074250093,
+    1074250102,
+    1074250103,
+    1074250104,
+    1074250111,
+    1074250113,
+    1074250114,
+    1074250115,
+    1074250117,
+    1074250119,
+    1074250120,
+    1074250121,
+    1074250123,
+    1074250126,
+    1074250127,
+    1074250136,
+    1074250137,
+    1074250148,
+    1074250149,
+    1074250150,
+    1074250153,
+    1074250154,
+    1074250160,
+    1074250161,
+    1074250170,
+    1074250171,
+    1074250189,
+    1074250192,
+    1074250195,
+    1074250197,
+    1074250205,
+    1074250218,
+    1074250223,
+    1074250229,
+    1074250239,
+    1074250260,
+    1074250274,
+    1074250275,
+    1074250276,
+    1074250288,
+    1074250290,
+    1074250291,
+    1074250292,
+    1074250299,
+    1074250300,
+    1074250309,
+    1074250318,
+    1074250321,
+    1074250322,
+    1074250323,
+    1074250324,
+    1074250325,
+    1074250326,
+    1074250330,
+    1074250333,
+    1074250334,
+    1074250343,
+    1074250344,
+    1074250357,
+    1074250360,
+    1074250361,
+    1074250364,
+    1074250367,
+    1074250368,
+    1074250385,
+    1074250387,
+    1074250388,
+    1074250389,
+    1074250392,
+    1074250395,
+    1074250396,
+    1074250405,
+    1074250406,
+    1074250417,
+    1074250419,
+    1074250420,
+    1074250421,
+    1074250422,
+    1074250424,
+    1074250425,
+    1074250426,
+    1074250429,
+    1074250430,
+    1074250433,
+    1074250435,
+    1074250439,
+    1277966619,
+    1277966620,
+    1277966621,
+    1277966622,
+    1277966632,
+    1277966634,
+    1277966636,
+    1277966637,
+    1277966638,
+    1277966650,
+    1277966651,
+    1277966661,
+    1277966662,
+    1277966663,
+    1277966665,
+    1277966666,
+    1277966667,
+    1277966668,
+    1277966671,
+    1277966681,
+    1277966682,
+    1277966694,
+    1277966712,
+    1277966713,
+    1277966714,
+    1277966723,
+    1277966724,
+    1277966725,
+    1277966727,
+    1277966729,
+    1277966730,
+    1277966743,
+    1277966744,
+    1277966745,
+    1277966754,
+    1277966756,
+    1277966758,
+    1277966759,
+    1277966760,
+    1277966761,
+    1277966762,
+    1277966763,
+    1277966764,
+    1277966767,
+    1277966768,
+    1277966774,
+    1277966775,
+    1277966782,
+    1277966787,
+    1277966795,
+    1277966805,
+    1277966806,
+    1277966818,
+    1277966820,
+    1277966822,
+    1277966823,
+    1277966824,
+    1277966826,
+    1277966836,
+    1277966854,
+    1277966867,
+    1277966888,
+    1277966898,
+    1277966899,
+    1277966900,
+    1277966901,
+    1277966906,
+    1277966908,
+    1277966909,
+    1277966910,
+    1277966911,
+    1277966914,
+    1277966915,
+    1277966916,
+    1277966917,
+    1277966919,
+    1277966929,
+    1277966930,
+    1277966931,
+    1277966942,
+    1277966944,
+    1277966947,
+    1277966948,
+    1277966950,
+    1277966960,
+    1277966961,
+    1277966962,
+    1277966973,
+    1277966978,
+    1277966981,
+    1351836687,
+    1351836688,
+    1351836689,
+    1351836695,
+    1351836698,
+    1351836699,
+    1351836700,
+    1351836704,
+    1351836705,
+    1351836706,
+    1351836707,
+    1351836718,
+    1351836719,
+    1351836731,
+    1351836736,
+    1351836739,
+    1351836749,
+    1351836750,
+    1351836751,
+    1351836752,
+    1351836760,
+    1351836761,
+    1351836762,
+    1351836766,
+    1351836767,
+    1351836770,
+    1351836780,
+    1351836781,
+    1351836782,
+    1351836788,
+    1351836791,
+    1351836792,
+    1351836793,
+    1351836797,
+    1351836798,
+    1351836799,
+    1351836800,
+    1351836811,
+    1351836812,
+    1351836824,
+    1351836829,
+    1351836832,
+    1351836842,
+    1351836843,
+    1351836844,
+    1351836845,
+    1351836853,
+    1351836854,
+    1351836855,
+    1351836859,
+    1351836860,
+    1351836863
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "table_id": "18100004",
+  "created": "2026-11-23T23:47:18+00:00",
+  "slots": [
+    {
+      "chart_id": "18100004_3",
+      "table_id": "18100004",
+      "slot": 3,
+      "library": "matplotlib",
+      "style": {
+        "style": "bmh"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 3 failed TempoChart's checks.\n\n## Table\n\nTable 18100004: Consumer Price Index, monthly, not seasonally adjusted\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Products and product groups, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: 2002=100 unless marked [like this] on a 'Products and product groups' member; never mix units on one axis.\n1990 of 9240 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 112.8 years. Available series have 3.6-112.8 years of unbroken data up to the latest period (median 48.2, middle half 41.9-48.2). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (30 members):\n  - Canada\n    - Newfoundland and Labrador\n      - St. John's, Newfoundland and Labrador\n    - Prince Edward Island\n      - Charlottetown and Summerside, Prince Edward Island\n    - Nova Scotia\n      - Halifax, Nova Scotia\n    - New Brunswick\n      - Saint John, New Brunswick\n    - Quebec\n      - Québec, Quebec\n      - Montréal, Quebec\n    - Ontario\n      - Ottawa-Gatineau, Ontario part, Ontario/Quebec\n      - Toronto, Ontario\n      - Thunder Bay, Ontario\n    - Manitoba\n      - Winnipeg, Manitoba\n    - Saskatchewan\n      - Regina, Saskatchewan\n      - Saskatoon, Saskatchewan\n    - Alberta\n      - Edmonton, Alberta\n      - Calgary, Alberta\n    - British Columbia\n      - Vancouver, British Columbia\n      - Victoria, British Columbia\n    - Whitehorse, Yukon\n    - Yellowknife, Northwest Territories\n    - Iqaluit, Nunavut {~24 y}\n\nDimension 'Products and product groups' (308 members, 261 deeper members omitted):\n  - All-items\n    - Food\n      - Food purchased from stores\n      - Food purchased from restaurants\n    - Shelter\n      - Rented accommodation\n      - Owned accommodation\n      - Water, fuel and electricity\n    - Household operations, furnishings and equipment\n      - Household operations\n      - Household furnishings and equipment\n    - Clothing and footwear\n      - Clothing\n      - Footwear\n      - Clothing accessories, watches and jewellery\n      - Clothing material, notions and services\n    - Transportation\n      - Private transportation\n      - Public transportation\n    - Health and personal care\n      - Health care\n      - Personal care\n    - Recreation, education and reading\n      - Recreation\n      - Education and reading\n    - Alcoholic beverages, tobacco products and recreational cannabis\n      - Alcoholic beverages\n      - Tobacco products and smokers' supplies\n      - Recreational cannabis (201812=100) [201812=100] {~8 y}\n  - All-items excluding food\n  - All-items excluding food and energy\n  - All-items excluding mortgage interest cost\n  - All-items excluding alcoholic beverages, tobacco products and smokers' supplies and recreational cannabis\n  - All-items excluding shelter\n  - All-items excluding energy\n  - All-items excluding gasoline {~29 y}\n  - Private transportation excluding gasoline {~29 y}\n  - Food and energy\n  - Fresh fruit and vegetables\n  - Energy\n    - Goods\n      - Durable goods\n      - Semi-durable goods\n      - Non-durable goods\n      - Goods excluding food purchased from stores and energy\n    - Services\n      - Digital economy services (201812=100) [201812=100] {~8 y}\n\n## Slot\n\nSlot 3: library **matplotlib** (draw returns a matplotlib Figure); style preset style='bmh'. Look ideas: put the legend outside the plotting area (top or right); time ticks at round intervals suited to the span (years or decades for long histories).\n\n## Module\n\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.dates as mdates\nfrom matplotlib.ticker import StrMethodFormatter\n\nCHART_TYPE = \"line\"\nTIME_MODE = \"time_axis\"\n\ndef select(df):\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[\"Products and product groups\"].eq(\"Energy\")]\n    yearly = periods[periods.month == periods[-1].month]\n    present = yearly.isin(sel[\"period_start\"])\n    gaps = (~present).nonzero()[0]\n    keep = yearly[gaps[-1] + 1:] if len(gaps) else yearly\n    return sel[sel[\"period_start\"].isin(keep)].sort_values(\"period_start\")\n\ndef draw(data):\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    last = data.iloc[-1]\n    title = f\"Energy price index, Canada, {month} of each year\"\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    ax.plot(data[\"period_start\"], data[\"VALUE\"], color=\"#B5482A\", lw=1.8, marker=\"o\", ms=3,\n            label=f\"Energy CPI ({month})\")\n    ax.plot([last[\"period_start\"]], [last[\"VALUE\"]], \"D\", color=\"#1F4E79\", ms=8,\n            label=f\"Latest: {last['period_start'].strftime('%B %Y')}\")\n    ax.xaxis.set_major_locator(mdates.YearLocator(10))\n    ax.xaxis.set_minor_locator(mdates.YearLocator(5))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.yaxis.set_major_formatter(StrMethodFormatter(\"{x:,.0f}\"))\n    ax.set_ylabel(\"Index (2002=100)\")\n    ax.set_xlabel(\"Year\")\n    fig.suptitle(title + \"\\nNot seasonally adjusted, 2002=100\", fontsize=12)\n    fig.legend(loc=\"outside upper center\", ncol=2, frameon=False, fontsize=9)\n    spec = {\"title\": title, \"x\": \"year\", \"y\": \"energy price index\", \"unit\": \"index, 2002=100\",\n            \"encoding\": {}}\n    return fig, spec\n```\n\n## What failed\n\n- time window differs between latest (1961-10..2026-10, 66 periods) and pre_cutoff (1961-02..2025-02, 65 periods): keep either the number of periods or the first period fixed\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"3\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "3d14e81c-b137-46d7-b778-fae2913145a9",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1067,
+      "cache_creation_input_tokens": 3022,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.0463102,
+    "duration_ms": 10116,
+    "text": "<chart slot=\"3\">\n<idea>Canada's energy price index sampled in the same month each year over the last 40 years, so the latest year's level stands out against decades of oil-price swings and can be compared with earlier years.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.dates as mdates\nfrom matplotlib.ticker import StrMethodFormatter\n\nCHART_TYPE = \"line\"\nTIME_MODE = \"time_axis\"\n\ndef select(df):\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[\"Products and product groups\"].eq(\"Energy\")]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    yearly = periods[periods.month == periods[-1].month][-40:]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values(\"period_start\")\n\ndef draw(data):\n    data = data.sort_values(\"period_start\")\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    last = data.iloc[-1]\n    title = f\"Energy price index, Canada, {month} of each year\"\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    ax.plot(data[\"period_start\"], data[\"VALUE\"], color=\"#B5482A\", lw=1.8, marker=\"o\", ms=3,\n            label=f\"Energy CPI ({month})\")\n    ax.plot([last[\"period_start\"]], [last[\"VALUE\"]], \"D\", color=\"#1F4E79\", ms=8,\n            label=f\"Latest: {last['period_start'].strftime('%B %Y')}\")\n    ax.xaxis.set_major_locator(mdates.YearLocator(5))\n    ax.xaxis.set_minor_locator(mdates.YearLocator(1))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.yaxis.set_major_formatter(StrMethodFormatter(\"{x:,.0f}\"))\n    ax.set_ylabel(\"Index (2002=100)\")\n    ax.set_xlabel(\"Year\")\n    fig.suptitle(title + \"\\nNot seasonally adjusted, 2002=100\", fontsize=12)\n    fig.legend(loc=\"outside upper center\", ncol=2, frameon=False, fontsize=9)\n    spec = {\"title\": title, \"x\": \"year\", \"y\": \"energy price index\", \"unit\": \"index, 2002=100\",\n            \"encoding\": {}}\n    return fig, spec\n```\n</chart>"
+  }
+}

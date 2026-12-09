@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100125_7",
+  "table_id": "14100125",
+  "chart_type": "waterfall",
+  "time_mode": "time_axis",
+  "chart_sha256": "c5852b710878aaa814214054e2824625360b6403e48dde08b3976d1884b42cff",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "trend",
+    "conditional",
+    "trend",
+    "range",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "ratio",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100125_7_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that the level in the most recent month shown was not above {t:,.0f} thousand persons?",
+      "stem": "Is it true that the level in the most recent month shown was not above {t:,.0f} thousand persons?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    s = v.max() - v.min()\n    f = choose(data, [-0.12, -0.07, 0.07, 0.12], salt=\"q1\")\n    return {\"t\": round(v[-1] + f * s)}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    return \"No\" if v[-1] > fill(data)[\"t\"] else \"Yes\"\n"
+    },
+    {
+      "id": "14100125_7_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: from the previous month to the most recent month shown, the level moved by more than {d:,.0f} thousand persons, whether up or down.",
+      "stem": "True or false: from the previous month to the most recent month shown, the level moved by more than {d:,.0f} thousand persons, whether up or down.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    s = v.max() - v.min()\n    c = abs(v[-1] - v[-2])\n    f = choose(data, [-0.1, -0.07, 0.07, 0.1], salt=\"q2\")\n    d = round(c + f * s)\n    if d < 1:\n        d = max(1, round(c + abs(f) * s))\n    return {\"d\": d}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    return \"True\" if abs(v[-1] - v[-2]) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "14100125_7_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "relative",
+      "text": "If the largest monthly increase among the last 12 changes shown had not happened and every other change had stayed the same, what would the level in the most recent month have been?",
+      "stem": "If the largest monthly increase among the last 12 changes shown had not happened and every other change had stayed the same, what would the level in the most recent month have been?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    m = np.diff(v).max()\n    if m <= 0:\n        return None\n    return float(v[-1] - m)\n"
+    },
+    {
+      "id": "14100125_7_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many thousand persons did the level change between the first month shown and the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many thousand persons did the level change between the first month shown and the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    step = max(1, round(0.12 * (v.max() - v.min())))\n    return numeric_options(data, v[-1] - v[0], step=step, n=4, salt=\"q4\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100125_7_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Considering the levels reached in the last 6 months shown, ending with the most recent month, how far apart are the highest and the lowest?",
+      "stem": "Considering the levels reached in the last 6 months shown, ending with the most recent month, how far apart are the highest and the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)[-6:]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"].to_numpy(float)\n    if v.min() > 0.4 * v.max():\n        return float(v.max() - v.min())\n    return float(v.max())\n"
+    },
+    {
+      "id": "14100125_7_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of unemployed persons whose last job ended in a permanent layoff in the most recent month shown?",
+      "stem": "What was the number of unemployed persons whose last job ended in a permanent layoff in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100125_7_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the levels from the first month shown to the most recent month, is the most recent level closer to the highest level or the lowest level of that window?",
+      "stem": "Looking at the levels from the first month shown to the most recent month, is the most recent level closer to the highest level or the lowest level of that window?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    up, down = v.max() - v[-1], v[-1] - v.min()\n    if math.isclose(up, down, abs_tol=1e-9):\n        return None\n    return \"the highest level\" if up < down else \"the lowest level\"\n"
+    },
+    {
+      "id": "14100125_7_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which month had the largest monthly decrease among the last 12 changes shown, up to and including the most recent month?",
+      "stem": "Which month had the largest monthly decrease among the last 12 changes shown, up to and including the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"].diff().dropna()\n    o = s.sort_values()\n    if o.iloc[0] >= 0 or math.isclose(o.iloc[0], o.iloc[1], abs_tol=1e-9):\n        return None\n    return pd.Timestamp(o.index[0])\n"
+    },
+    {
+      "id": "14100125_7_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Compared with the highest level reached in any of the 12 earlier months shown, what percentage of that peak is the most recent month's level?",
+      "stem": "Compared with the highest level reached in any of the 12 earlier months shown, what percentage of that peak is the most recent month's level?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    return float(v[-1] / v[:-1].max() * 100)\n"
+    },
+    {
+      "id": "14100125_7_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ignoring direction and ordering the 12 monthly changes shown from largest to smallest in size, where does the change in the most recent month fall?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "Ignoring direction and ordering the 12 monthly changes shown from largest to smallest in size, where does the change in the most recent month fall?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(float)\n    c = np.round(np.abs(np.diff(v)), 6)\n    hi = int((c > c[-1]).sum())\n    lo = int((c >= c[-1]).sum()) - 1\n    if hi // 3 != lo // 3:\n        return None\n    return \"ABCD\"[hi // 3]\n"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+- **Ratios**: make clear which value is the multiple: "Alpha's value is how many times Beta's?" for Alpha / Beta. Never write "how many times Beta's value is Alpha's?", which can be read both ways.
+- **Close calls**: hard is fine, but a claim should not hinge on a gap that no reader could see. Keep filled thresholds and hypothetical changes away from a tie: use factors or steps that leave at least about 3% of the value axis's span between the two sides.

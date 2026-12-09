@@ -1,0 +1,90 @@
+{
+  "table_id": "20100085",
+  "created": "2026-11-23T23:31:29+00:00",
+  "slots": [
+    {
+      "chart_id": "20100085_1",
+      "table_id": "20100085",
+      "slot": 1,
+      "library": "matplotlib",
+      "style": {
+        "style": "tableau-colorblind10"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "20100085_2",
+      "table_id": "20100085",
+      "slot": 2,
+      "library": "seaborn",
+      "style": {
+        "style": "dark",
+        "palette": "tab10",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "20100085_3",
+      "table_id": "20100085",
+      "slot": 3,
+      "library": "altair",
+      "style": {
+        "theme": "quartz"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "sort categories by value"
+      ]
+    },
+    {
+      "chart_id": "20100085_4",
+      "table_id": "20100085",
+      "slot": 4,
+      "library": "plotly",
+      "style": {
+        "template": "plotly_white+xgridoff"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "## Table\n\nTable 20100085: New motor vehicle sales, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Vehicle type, Fuel type, Origin of manufacture, Sales, Seasonal adjustment, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Units unless marked [like this] on a 'Sales' member; never mix units on one axis.\n318 of 990 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 80.7 years. Available series have 2.8-80.7 years of unbroken data up to the latest period (median 45.7, middle half 2.8-58.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador {~10 y}\n    - Prince Edward Island {~10 y}\n    - Nova Scotia {~40 y}\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia and the Territories\n\nDimension 'Vehicle type' (3 members):\n  - Total, new motor vehicles {~35 y}\n    - Passenger cars\n    - Trucks\n\nDimension 'Fuel type' (3 members):\n  - All fuel types\n    - Zero-emission {~3 y}\n    - All other fuel types {~3 y}\n\nDimension 'Origin of manufacture' (5 members):\n  - Total, country of manufacture {~3 y}\n    - North America\n    - Total, overseas\n      - Japan\n      - Other countries\n\nDimension 'Sales' (2 members):\n  - Units\n  - Dollars [Dollars (thousands)]\n\nDimension 'Seasonal adjustment' (1 members):\n  - Unadjusted\n\n## Chart slots\n\n- Slot 1: library **matplotlib** (draw returns a matplotlib Figure); style preset style='tableau-colorblind10'. Look ideas: horizontal orientation, with categories on the y axis; a subtitle stating the unit and the period range shown.\n- Slot 2: library **seaborn** (draw returns a matplotlib Figure); style preset style='dark', palette='tab10', context='paper'. Look ideas: a reference line at zero or at the first period shown, if it helps reading change; a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n- Slot 3: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='quartz'. Look ideas: put the legend outside the plotting area (top or right); sort categories by value.\n- Slot 4: library **plotly** (draw returns a plotly go.Figure); style preset template='plotly_white+xgridoff'. Look ideas: compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title; shortened, wrapped category labels (record the mapping in spec['labels']).\n\n## Constraints for this table\n\n- 4 different `CHART_TYPE`s, with at least one `time_axis` and at least one `latest_period` chart.\n- At least one `time_axis` chart reaches back several years or more, as far as its series allow, unless the History line rules that out.\n- Chart types written so far across the benchmark (64 charts over 16 tables): line 7, multi_line 14, bar 14, grouped_bar 6, stacked_bar 5, area 3, pie 2, heatmap 8, scatter 5. When several types suit this table equally well, prefer the under-used ones. Don't force a type the table can't support well.\n"
+  },
+  "response": {
+    "id": "3a227dda-572b-4bc0-8f9e-fafb9ac5139b",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 10260,
+      "cache_creation_input_tokens": 1916,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.2213222,
+    "duration_ms": 93746,
+    "text": "<chart slot=\"1\">\n<idea>A 100% stacked horizontal bar of zero-emission versus other new vehicles sold in each province and Canada in the latest month, so readers can compare and rank provincial ZEV shares.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom matplotlib.ticker import PercentFormatter, MultipleLocator\n\nCHART_TYPE = \"stacked_bar\"\nTIME_MODE = \"latest_period\"\n\nGEOS = [\"Canada\", \"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\",\n        \"New Brunswick\", \"Quebec\", \"Ontario\", \"Manitoba\", \"Saskatchewan\", \"Alberta\",\n        \"British Columbia and the Territories\"]\nFUELS = [\"Zero-emission\", \"All other fuel types\"]\nLABELS = {\"Newfoundland and Labrador\": \"Newfoundland & Labrador\",\n          \"British Columbia and the Territories\": \"B.C. & Territories\"}\n\n\ndef select(df):\n    m = (df[\"GEO\"].isin(GEOS) & df[\"Vehicle type\"].eq(\"Total, new motor vehicles\")\n         & df[\"Fuel type\"].isin(FUELS)\n         & df[\"Origin of manufacture\"].eq(\"Total, country of manufacture\")\n         & df[\"Sales\"].eq(\"Units\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    out = df[m]\n    return out[out[\"period_start\"].eq(df[\"period_start\"].max())]\n\n\ndef draw(data):\n    pv = data.pivot_table(index=\"GEO\", columns=\"Fuel type\", values=\"VALUE\", aggfunc=\"sum\")[FUELS]\n    sh = pv.div(pv.sum(axis=1), axis=0) * 100\n    sh = sh.sort_values(\"Zero-emission\", ascending=True)\n    names = [LABELS.get(g, g) for g in sh.index]\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    colors = [\"#1b9e77\", \"#c9c9c9\"]\n    left = pd.Series(0.0, index=sh.index)\n    for f, c in zip(FUELS, colors):\n        ax.barh(names, sh[f], left=left, color=c, edgecolor=\"white\", height=0.7, label=f)\n        left += sh[f]\n    for lbl in ax.get_yticklabels():\n        if lbl.get_text() == \"Canada\":\n            lbl.set_fontweight(\"bold\")\n    ax.set_xlim(0, 100)\n    ax.xaxis.set_major_locator(MultipleLocator(10))\n    ax.xaxis.set_major_formatter(PercentFormatter(decimals=0))\n    ax.xaxis.grid(True, color=\"#888888\", linewidth=0.6, alpha=0.6)\n    ax.set_axisbelow(False)\n    for s in [\"top\", \"right\"]:\n        ax.spines[s].set_visible(False)\n    ax.set_xlabel(\"Share of new motor vehicles sold (%)\", fontsize=9)\n    ax.tick_params(labelsize=8.5)\n    fig.suptitle(\"Zero-emission share of new motor vehicle sales\", fontsize=12, fontweight=\"bold\")\n    ax.set_title(f\"Share of units sold by fuel type, {period}, unadjusted\", fontsize=9,\n                 color=\"#444444\", loc=\"left\")\n    ax.legend(loc=\"upper center\", bbox_to_anchor=(0.5, -0.13), ncol=2, frameon=False, fontsize=9)\n    title = f\"Zero-emission share of new motor vehicle sales, {period}\"\n    spec = {\"title\": title, \"x\": \"share of units sold (%)\", \"y\": \"province\",\n            \"unit\": \"percent of units sold (fuel types shown)\",\n            \"encoding\": {\"y\": \"GEO\", \"color\": \"Fuel type\"}, \"labels\": LABELS}\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"2\">\n<idea>A year by month heatmap of North American-built new vehicles sold in Canada over about the last decade, showing seasonality and how the latest month compares with the same month in earlier years.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nCHART_TYPE = \"heatmap\"\nTIME_MODE = \"time_axis\"\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].eq(\"Total, new motor vehicles\")\n         & df[\"Fuel type\"].eq(\"All fuel types\") & df[\"Origin of manufacture\"].eq(\"North America\")\n         & df[\"Sales\"].eq(\"Units\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).gt(0)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    win = since[since.year >= periods[-1].year - 9]\n    return sel[sel[\"period_start\"].isin(win)]\n\n\ndef draw(data):\n    d = data.assign(year=data[\"period_start\"].dt.year, month=data[\"period_start\"].dt.month)\n    pv = d.pivot_table(index=\"year\", columns=\"month\", values=\"VALUE\", aggfunc=\"sum\") / 1000\n    pv = pv.reindex(columns=range(1, 13))\n    last = data[\"period_start\"].max()\n\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    sns.heatmap(pv, ax=ax, cmap=\"YlGnBu\", linewidths=0.6, linecolor=\"white\",\n                cbar_kws={\"label\": \"Vehicles sold (thousands of units)\", \"format\": \"{x:,.0f}\"})\n    ax.set_xticklabels([\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\",\n                        \"Oct\", \"Nov\", \"Dec\"], rotation=0, fontsize=8)\n    ax.set_yticklabels([str(y) for y in pv.index], rotation=0, fontsize=8)\n    ax.set_xlabel(\"Month\", fontsize=9)\n    ax.set_ylabel(\"Year\", fontsize=9)\n    yi = list(pv.index).index(last.year)\n    ax.add_patch(plt.Rectangle((last.month - 1, yi), 1, 1, fill=False, edgecolor=\"#d62728\", lw=2.2))\n    title = \"New North American-built motor vehicles sold, Canada (unadjusted)\"\n    ax.set_title(f\"{title}\\nLatest month outlined: {last.strftime('%B %Y')}\", fontsize=10)\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"year\",\n            \"unit\": \"thousands of units\", \"encoding\": {\"color\": \"VALUE\"}}\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"3\">\n<idea>A donut of the latest month's new vehicle sales in dollars in Canada, split by origin of manufacture (North America, Japan, other overseas), sorted by size.</idea>\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"pie\"\nTIME_MODE = \"latest_period\"\n\nORIGINS = [\"North America\", \"Japan\", \"Other countries\"]\nLABELS = {\"North America\": \"North America\", \"Japan\": \"Japan\",\n          \"Other countries\": \"Other overseas countries\"}\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].eq(\"Total, new motor vehicles\")\n         & df[\"Fuel type\"].eq(\"All fuel types\") & df[\"Origin of manufacture\"].isin(ORIGINS)\n         & df[\"Sales\"].eq(\"Dollars\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    out = df[m]\n    return out[out[\"period_start\"].eq(df[\"period_start\"].max())]\n\n\ndef draw(data):\n    d = data[[\"Origin of manufacture\", \"VALUE\"]].copy()\n    d[\"Origin\"] = d[\"Origin of manufacture\"].map(LABELS)\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"New motor vehicle sales in dollars by origin of manufacture, Canada, {period}\"\n    chart = alt.Chart(d).mark_arc(innerRadius=70, stroke=\"white\", strokeWidth=2).encode(\n        theta=alt.Theta(\"VALUE:Q\", stack=True),\n        color=alt.Color(\"Origin:N\",\n                        sort=alt.EncodingSortField(field=\"VALUE\", order=\"descending\"),\n                        scale=alt.Scale(range=[\"#3b5b92\", \"#e07b39\", \"#7fb069\"]),\n                        legend=alt.Legend(title=\"Origin (sorted by value)\", orient=\"right\",\n                                          labelFontSize=12, titleFontSize=12)),\n        order=alt.Order(\"VALUE:Q\", sort=\"descending\"),\n    ).properties(title=alt.TitleParams(\n        text=\"New motor vehicle sales (dollars) by origin of manufacture\",\n        subtitle=f\"Canada, {period}, unadjusted; share of dollar sales by origin shown\",\n        fontSize=14, subtitleFontSize=11, anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"share\", \"y\": \"sales in dollars\",\n            \"unit\": \"thousands of dollars\", \"encoding\": {\"color\": \"Origin of manufacture\"},\n            \"labels\": LABELS}\n    return chart, spec\n```\n</chart>\n\n<chart slot=\"4\">\n<idea>A stacked area of monthly passenger car and truck sales in Canada over the available recent years, showing seasonal swings and the trucks' dominance in the latest month.</idea>\n```python\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"area\"\nTIME_MODE = \"time_axis\"\n\nTYPES = [\"Trucks\", \"Passenger cars\"]\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].isin(TYPES)\n         & df[\"Fuel type\"].eq(\"All fuel types\")\n         & df[\"Origin of manufacture\"].eq(\"Total, country of manufacture\")\n         & df[\"Sales\"].eq(\"Units\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).eq(len(TYPES))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    return sel[sel[\"period_start\"].isin(since[-60:])]\n\n\ndef draw(data):\n    pv = data.pivot_table(index=\"period_start\", columns=\"Vehicle type\", values=\"VALUE\",\n                          aggfunc=\"sum\").sort_index()\n    first = pv.index.min().strftime(\"%b %Y\")\n    last = pv.index.max().strftime(\"%b %Y\")\n    colors = {\"Trucks\": \"rgba(31,119,180,0.75)\", \"Passenger cars\": \"rgba(255,127,14,0.75)\"}\n    fig = go.Figure()\n    for t in TYPES:\n        fig.add_trace(go.Scatter(x=pv.index, y=pv[t], name=t, mode=\"lines\",\n                                 stackgroup=\"one\", line=dict(width=1.2, color=colors[t]),\n                                 fillcolor=colors[t]))\n    title = \"New motor vehicles sold by vehicle type, Canada (unadjusted)\"\n    fig.update_layout(\n        title=dict(text=f\"{title}<br><sup>Monthly units, stacked, {first} to {last}</sup>\",\n                   x=0.02, font=dict(size=16)),\n        legend=dict(orientation=\"h\", yanchor=\"bottom\", y=1.0, xanchor=\"right\", x=1),\n        margin=dict(l=70, r=30, t=95, b=60), hovermode=False)\n    fig.update_yaxes(title_text=\"Vehicles sold (units)\", tickformat=\"~s\", rangemode=\"tozero\")\n    fig.update_xaxes(tickformat=\"%b<br>%Y\", dtick=\"M6\", ticks=\"outside\")\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"vehicles sold\",\n            \"unit\": \"units\", \"encoding\": {\"color\": \"Vehicle type\"}}\n    return fig, spec\n```\n</chart>"
+  }
+}

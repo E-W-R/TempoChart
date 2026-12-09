@@ -1,0 +1,190 @@
+{
+  "table_id": "23100312",
+  "built_at": "2026-11-21T02:54:42+00:00",
+  "data_latest_period": "2026-09",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-02-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 54,
+    "n_series_eligible": 53,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "23100312",
+    "title": "Screened passenger traffic at the largest airports in Canada",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Screened traffic",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Number",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Number",
+    "n_series": 53,
+    "n_combinations": 54,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 7.7,
+      "series_years": {
+        "min": 3.9,
+        "p25": 7.7,
+        "median": 7.7,
+        "p75": 7.7,
+        "max": 7.7
+      },
+      "series_periods": {
+        "min": 47,
+        "p25": 93,
+        "median": 93,
+        "p75": 93,
+        "max": 93
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 9,
+        "members": [
+          {
+            "name": "Total of eight largest airports, Canada",
+            "depth": 0
+          },
+          {
+            "name": "Halifax/Robert L Stanfield International, Nova Scotia",
+            "depth": 1
+          },
+          {
+            "name": "Montréal/Pierre Elliott Trudeau International, Quebec",
+            "depth": 1
+          },
+          {
+            "name": "Ottawa/Macdonald-Cartier International, Ontario",
+            "depth": 1
+          },
+          {
+            "name": "Toronto/Lester B Pearson International, Ontario",
+            "depth": 1
+          },
+          {
+            "name": "Winnipeg/James Armstrong Richardson International, Manitoba",
+            "depth": 1
+          },
+          {
+            "name": "Calgary International, Alberta",
+            "depth": 1
+          },
+          {
+            "name": "Edmonton International, Alberta",
+            "depth": 1
+          },
+          {
+            "name": "Vancouver International, British Columbia",
+            "depth": 1
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Screened traffic",
+        "n_members": 6,
+        "members": [
+          {
+            "name": "Total screened traffic",
+            "depth": 0
+          },
+          {
+            "name": "Total passengers",
+            "depth": 1
+          },
+          {
+            "name": "Domestic sector passengers",
+            "depth": 2
+          },
+          {
+            "name": "Transborder sector passengers",
+            "depth": 2
+          },
+          {
+            "name": "Other International sector passengers",
+            "depth": 2
+          },
+          {
+            "name": "Non-passengers",
+            "depth": 1
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    1573797626,
+    1573797627,
+    1573797628,
+    1573797629,
+    1573797630,
+    1573797631,
+    1573797632,
+    1573797633,
+    1573797634,
+    1573797635,
+    1573797636,
+    1573797637,
+    1573797638,
+    1573797639,
+    1573797640,
+    1573797641,
+    1573797642,
+    1573797643,
+    1573797644,
+    1573797645,
+    1573797646,
+    1573797647,
+    1573797648,
+    1573797649,
+    1573797650,
+    1573797651,
+    1573797652,
+    1573797653,
+    1573797654,
+    1573797655,
+    1573797656,
+    1573797657,
+    1573797658,
+    1573797660,
+    1573797661,
+    1573797662,
+    1573797663,
+    1573797664,
+    1573797665,
+    1573797666,
+    1573797667,
+    1573797668,
+    1573797669,
+    1573797670,
+    1577191371,
+    1577191372,
+    1577191373,
+    1577191374,
+    1577191375,
+    1577191376,
+    1577191377,
+    1577191378,
+    1577191379
+  ]
+}

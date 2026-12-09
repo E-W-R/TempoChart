@@ -1,0 +1,49 @@
+{
+  "table_id": "14100021",
+  "created": "2026-11-23T23:42:41+00:00",
+  "slots": [
+    {
+      "chart_id": "14100021_2",
+      "table_id": "14100021",
+      "slot": 2,
+      "library": "matplotlib",
+      "style": {
+        "style": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 2 failed TempoChart's checks.\n\n## Table\n\nTable 14100021: Unemployment rate, participation rate, and employment rate by type of student during school months, monthly, unadjusted for seasonality\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Labour force characteristics, Students, Gender, Age group, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Persons in thousands unless marked [like this] on a 'Labour force characteristics' member; never mix units on one axis.\n6682 of 8250 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 50.8 years. Available series have 2.7-50.8 years of unbroken data up to the latest period (median 50.8, middle half 50.8-50.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nNot published in May, June, July, August: these months have no rows, so consecutive periods in df skip them.\nEvery available series has a value in each of the last 8 published periods of every snapshot.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador\n    - Prince Edward Island\n    - Nova Scotia\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia\n\nDimension 'Labour force characteristics' (10 members):\n  - Population\n    - Labour force\n      - Employment\n        - Full-time employment\n        - Part-time employment\n      - Unemployment\n    - Not in labour force\n  - Unemployment rate [Percent]\n  - Participation rate [Percent]\n  - Employment rate [Percent]\n\nDimension 'Students' (5 members):\n  - Total, all students and non-students\n    - Students\n      - Full-time students\n      - Part-time students\n    - Non-students\n\nDimension 'Gender' (3 members):\n  - Total - Gender\n    - Men+\n    - Women+\n\nDimension 'Age group' (5 members):\n  - 15 to 24 years\n  - 15 to 29 years\n    - 15 to 19 years\n    - 20 to 24 years\n    - 25 to 29 years\n\n## Slot\n\nSlot 2: library **matplotlib** (draw returns a matplotlib Figure); style preset style='fivethirtyeight'. Look ideas: larger, bolder title with a smaller, lighter axis font; light gridlines on the value axis only, no top/right frame.\n\n## Module\n\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.dates as mdates\nfrom matplotlib.ticker import FuncFormatter\n\nCHART_TYPE = \"line\"\nTIME_MODE = \"time_axis\"\n\n\ndef select(df):\n    s = df[df[\"GEO\"].eq(\"Canada\") & df[\"Students\"].eq(\"Full-time students\")\n           & df[\"Gender\"].eq(\"Total - Gender\") & df[\"Age group\"].eq(\"15 to 24 years\")\n           & df[\"Labour force characteristics\"].eq(\"Unemployment rate\")]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    yearly = periods[periods.month == periods[-1].month]\n    full = pd.Series(yearly.isin(s[\"period_start\"].unique()), index=yearly)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = yearly[gaps[-1] + 1:] if len(gaps) else yearly\n    return s[s[\"period_start\"].isin(since)].sort_values(\"period_start\")\n\n\ndef draw(data):\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    x, y = data[\"period_start\"], data[\"VALUE\"]\n    ax.plot(x, y, color=\"#e76f51\", lw=2.2, marker=\"o\", ms=3.5)\n    ax.plot(x.iloc[-1:], y.iloc[-1:], \"o\", ms=10, color=\"#264653\", zorder=5)\n    month = x.max().strftime(\"%B\")\n    title = \"Unemployment rate, full-time students aged 15 to 24, Canada\"\n    fig.suptitle(\"Unemployment, full-time students 15–24, Canada\",\n                 fontsize=15, fontweight=\"bold\", x=0.02, ha=\"left\")\n    ax.set_title(f\"Percent, each {month}, {x.min():%Y}–{x.max():%Y}; \"\n                 f\"not seasonally adjusted; dark dot = latest\",\n                 loc=\"left\", fontsize=9.5, color=\"#555\")\n    span = x.max().year - x.min().year\n    ax.xaxis.set_major_locator(mdates.YearLocator(10 if span > 30 else 5 if span > 12 else 2))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f\"{v:.0f}%\"))\n    ax.tick_params(labelsize=9.5)\n    ax.set_ylabel(\"Unemployment rate (%)\", fontsize=10)\n    ax.set_xlabel(f\"{month} of each year\", fontsize=10)\n    ax.grid(axis=\"x\", visible=False)\n    ax.grid(axis=\"y\", alpha=0.5)\n    for s in (\"top\", \"right\"):\n        ax.spines[s].set_visible(False)\n    spec = {\"title\": title, \"x\": f\"year ({month} of each year)\", \"y\": \"unemployment rate\",\n            \"unit\": \"percent\", \"encoding\": {}}\n    return fig, spec\n```\n\n## What failed\n\n- time window differs between latest (1976-10..2026-10, 51 periods) and pre_cutoff (1976-02..2025-02, 50 periods): keep either the number of periods or the first period fixed\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"2\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "ccccd32a-848a-4259-ba32-209d2c040897",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1435,
+      "cache_creation_input_tokens": 2669,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.05084620000000001,
+    "duration_ms": 12082,
+    "text": "<chart slot=\"2\">\n<idea>The unemployment rate of full-time students aged 15 to 24 in Canada, shown for the same month in each of the last 40 years, with the latest year highlighted so it can be compared with past peaks and troughs.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.dates as mdates\nfrom matplotlib.ticker import FuncFormatter\n\nCHART_TYPE = \"line\"\nTIME_MODE = \"time_axis\"\nN_YEARS = 40\n\n\ndef select(df):\n    s = df[df[\"GEO\"].eq(\"Canada\") & df[\"Students\"].eq(\"Full-time students\")\n           & df[\"Gender\"].eq(\"Total - Gender\") & df[\"Age group\"].eq(\"15 to 24 years\")\n           & df[\"Labour force characteristics\"].eq(\"Unemployment rate\")]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    yearly = periods[periods.month == periods[-1].month][-N_YEARS:]\n    full = pd.Series(yearly.isin(s[\"period_start\"].unique()), index=yearly)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = yearly[gaps[-1] + 1:] if len(gaps) else yearly\n    return s[s[\"period_start\"].isin(since)].sort_values(\"period_start\")\n\n\ndef draw(data):\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    x, y = data[\"period_start\"], data[\"VALUE\"]\n    ax.plot(x, y, color=\"#e76f51\", lw=2.2, marker=\"o\", ms=3.5)\n    ax.plot(x.iloc[-1:], y.iloc[-1:], \"o\", ms=10, color=\"#264653\", zorder=5)\n    month = x.max().strftime(\"%B\")\n    title = \"Unemployment, full-time students 15–24, Canada\"\n    fig.suptitle(title, fontsize=15, fontweight=\"bold\", x=0.02, ha=\"left\")\n    ax.set_title(f\"Percent, each {month}, {x.min():%Y}–{x.max():%Y}; \"\n                 f\"not seasonally adjusted; dark dot = latest\",\n                 loc=\"left\", fontsize=9.5, color=\"#555\")\n    span = x.max().year - x.min().year\n    ax.xaxis.set_major_locator(mdates.YearLocator(5 if span > 12 else 2))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f\"{v:.0f}%\"))\n    ax.tick_params(labelsize=9.5)\n    ax.set_ylabel(\"Unemployment rate (%)\", fontsize=10)\n    ax.set_xlabel(f\"{month} of each year\", fontsize=10)\n    ax.grid(axis=\"x\", visible=False)\n    ax.grid(axis=\"y\", alpha=0.5)\n    for side in (\"top\", \"right\"):\n        ax.spines[side].set_visible(False)\n    spec = {\"title\": title, \"x\": f\"year ({month} of each year)\", \"y\": \"unemployment rate\",\n            \"unit\": \"percent\", \"encoding\": {}}\n    return fig, spec\n```\n</chart>"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100108_1",
+  "table_id": "10100108",
+  "chart_type": "pie",
+  "time_mode": "latest_period",
+  "chart_sha256": "075c6d989ef39f976eae75607ac610db454a5bfb51dd37f038352614284cdbfc",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "ratio",
+    "range",
+    "not_applicable",
+    "conditional",
+    "extreme_of_calculation",
+    "extreme_of_calculation",
+    "rank",
+    "either_or",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_1_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Deposits of Payments Canada members slice makes up more than {t:.0f}% of the donut.",
+      "stem": "True or false: the Deposits of Payments Canada members slice makes up more than {t:.0f}% of the donut.",
+      "options": null,
+      "code": "def _share(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    return float(v[\"Canadian dollar deposits, members of Payments Canada\"] / v.sum() * 100)\n\n\ndef fill(data):\n    return {\"t\": round(_share(data) * choose(data, [0.85, 0.92, 1.08, 1.15], salt=\"q1\"))}\n\n\ndef answer(data):\n    return \"True\" if _share(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "10100108_1_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Government of Canada deposits are equal to what percentage of the Deposits of Payments Canada members in the chart?",
+      "stem": "Government of Canada deposits are equal to what percentage of the Deposits of Payments Canada members in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    d = v[\"Canadian dollar deposits, members of Payments Canada\"]\n    if d == 0:\n        return None\n    return float(v[\"Canadian dollar deposits, Government of Canada\"] / d * 100)\n"
+    },
+    {
+      "id": "10100108_1_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Measured as shares of the whole donut, how many percentage points separate the largest slice from the smallest?",
+      "stem": "Measured as shares of the whole donut, how many percentage points separate the largest slice from the smallest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].clip(lower=0)\n    s = v / v.sum() * 100\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"].clip(lower=0)\n    return float((v / v.sum() * 100).max())\n"
+    },
+    {
+      "id": "10100108_1_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What share of the donut belongs to securities sold under repurchase agreements?",
+      "stem": "What share of the donut belongs to securities sold under repurchase agreements?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_1_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If the smallest slice were removed from the donut, approximately what share of the remaining three slices' total would Bank notes in circulation hold?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "If the smallest slice were removed from the donut, approximately what share of the remaining three slices' total would Bank notes in circulation hold?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _share(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    k = v.drop(v.idxmin())\n    return float(k[\"Total, notes in circulation\"] / k.sum() * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _share(data), step=6, salt=\"q5\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _share(data), step=6, salt=\"q5\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100108_1_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which liability category's share of the donut is closest to exactly one quarter?",
+      "stem": "Which liability category's share of the donut is closest to exactly one quarter?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    d = (v / v.sum() * 100 - 25).abs().sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "10100108_1_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "With the four slices ordered from largest to smallest, consider the gap in share between each slice and the next one down. How big is the widest of these gaps, in percentage points of the donut?",
+      "stem": "With the four slices ordered from largest to smallest, consider the gap in share between each slice and the next one down. How big is the widest of these gaps, in percentage points of the donut?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].clip(lower=0)\n    s = np.sort((v / v.sum() * 100).to_numpy())\n    return float(np.diff(s).max())\n\n\ndef span(data):\n    v = data[\"VALUE\"].clip(lower=0)\n    return float((v / v.sum() * 100).max())\n"
+    },
+    {
+      "id": "10100108_1_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the largest slice, which category ranks third in the chart?\nA) Other Canadian-dollar deposits\nB) Deposits of Payments Canada members\nC) Bank notes in circulation\nD) Government of Canada deposits",
+      "stem": "Counting from the largest slice, which category ranks third in the chart?",
+      "options": {
+        "A": "Other Canadian-dollar deposits",
+        "B": "Deposits of Payments Canada members",
+        "C": "Bank notes in circulation",
+        "D": "Government of Canada deposits"
+      },
+      "code": "def answer(data):\n    order = [\n        \"Canadian dollar deposits, other\",\n        \"Canadian dollar deposits, members of Payments Canada\",\n        \"Total, notes in circulation\",\n        \"Canadian dollar deposits, Government of Canada\",\n    ]\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0).sort_values(ascending=False)\n    if v.iloc[2] == v.iloc[1] or v.iloc[2] == v.iloc[3]:\n        return None\n    return \"ABCD\"[order.index(v.index[2])]\n"
+    },
+    {
+      "id": "10100108_1_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the Government of Canada deposits slice closer in size to Deposits of Payments Canada members or to Other Canadian-dollar deposits?",
+      "stem": "Is the Government of Canada deposits slice closer in size to Deposits of Payments Canada members or to Other Canadian-dollar deposits?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    g = v[\"Canadian dollar deposits, Government of Canada\"]\n    a = abs(g - v[\"Canadian dollar deposits, members of Payments Canada\"])\n    b = abs(g - v[\"Canadian dollar deposits, other\"])\n    if a == b:\n        return None\n    return \"Deposits of Payments Canada members\" if a < b else \"Other Canadian-dollar deposits\"\n"
+    },
+    {
+      "id": "10100108_1_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it the case that no single category takes up at least half of the donut?",
+      "stem": "Is it the case that no single category takes up at least half of the donut?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].clip(lower=0)\n    return \"No\" if v.max() / v.sum() >= 0.5 else \"Yes\"\n"
+    }
+  ]
+}

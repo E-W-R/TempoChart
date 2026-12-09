@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100017_3",
+  "table_id": "14100017",
+  "chart_type": "scatter",
+  "time_mode": "latest_period",
+  "chart_sha256": "40e48772af9b6b4c7f40a1c89d8efc7fbfa6d1eaf99c94ef4b8dec281e7d3af7",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "rank",
+    "not_applicable",
+    "ratio",
+    "either_or",
+    "rank",
+    "conditional",
+    "comparison",
+    "range",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100017_3_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the ten provinces shown did not have an unemployment rate within 1 percentage point (inclusive) of Canada's?",
+      "stem": "How many of the ten provinces shown did not have an unemployment rate within 1 percentage point (inclusive) of Canada's?",
+      "options": null,
+      "code": "def answer(data):\n    u = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    gaps = (u.drop(\"Canada\") - u[\"Canada\"]).abs().round(6)\n    return float((gaps > 1).sum())\n"
+    },
+    {
+      "id": "14100017_3_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving the Canada point aside, what is the third-highest provincial unemployment rate in the chart?\nA) {o0:.1f}%\nB) {o1:.1f}%\nC) {o2:.1f}%\nD) {o3:.1f}%",
+      "stem": "Leaving the Canada point aside, what is the third-highest provincial unemployment rate in the chart?",
+      "options": {
+        "A": "{o0:.1f}%",
+        "B": "{o1:.1f}%",
+        "C": "{o2:.1f}%",
+        "D": "{o3:.1f}%"
+      },
+      "code": "def _value(data):\n    u = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(u.drop(\"Canada\").sort_values(ascending=False).iloc[2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _value(data), step=0.5, salt=\"q2\", ndigits=1)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _value(data), step=0.5, salt=\"q2\", ndigits=1)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100017_3_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the unemployment rate among women in Man. in the month shown?",
+      "stem": "What was the unemployment rate among women in Man. in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100017_3_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The unemployment rate of N.S. is how many times that of Que. in the chart?",
+      "stem": "The unemployment rate of N.S. is how many times that of Que. in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    u = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(u[\"Nova Scotia\"] / u[\"Quebec\"])\n"
+    },
+    {
+      "id": "14100017_3_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the simple average of the ten provinces' unemployment rates, is the Canada point's unemployment rate above the average or below the average?",
+      "stem": "Compared with the simple average of the ten provinces' unemployment rates, is the Canada point's unemployment rate above the average or below the average?",
+      "options": null,
+      "code": "def answer(data):\n    u = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    d = round(float(u[\"Canada\"] - u.drop(\"Canada\").mean()), 6)\n    if d == 0:\n        return None\n    return \"above the average\" if d > 0 else \"below the average\"\n"
+    },
+    {
+      "id": "14100017_3_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Looking only at the horizontal axis, how many provinces rank ahead of P.E.I. with a higher participation rate?",
+      "stem": "Looking only at the horizontal axis, how many provinces rank ahead of P.E.I. with a higher participation rate?",
+      "options": null,
+      "code": "def answer(data):\n    p = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")].set_index(\"GEO\")[\"VALUE\"]\n    p = p.drop(\"Canada\")\n    return float((p > p[\"Prince Edward Island\"]).sum())\n"
+    },
+    {
+      "id": "14100017_3_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the provinces whose participation rate is above Canada's, do more than half of them have an unemployment rate below Canada's?",
+      "stem": "Considering only the provinces whose participation rate is above Canada's, do more than half of them have an unemployment rate below Canada's?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot_table(index=\"GEO\", columns=\"Labour force characteristics\", values=\"VALUE\")\n    c = w.loc[\"Canada\"]\n    s = w.drop(\"Canada\")\n    s = s[s[\"Participation rate\"] > c[\"Participation rate\"]]\n    if s.empty:\n        return None\n    n = int((s[\"Unemployment rate\"] < c[\"Unemployment rate\"]).sum())\n    return \"Yes\" if 2 * n > len(s) else \"No\"\n"
+    },
+    {
+      "id": "14100017_3_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the participation rate of Alta. exceeds that of N.L. by more than {d:.0f} percentage points in the chart.",
+      "stem": "True or false: the participation rate of Alta. exceeds that of N.L. by more than {d:.0f} percentage points in the chart.",
+      "options": null,
+      "code": "def _gap(data):\n    p = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")].set_index(\"GEO\")[\"VALUE\"]\n    return round(float(p[\"Alberta\"] - p[\"Newfoundland and Labrador\"]), 6)\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.8, 0.88, 1.12, 1.2], salt=\"q8\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "14100017_3_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "What is the spread, in percentage points, between the highest and the lowest provincial unemployment rates shown?",
+      "stem": "What is the spread, in percentage points, between the highest and the lowest provincial unemployment rates shown?",
+      "options": null,
+      "code": "def answer(data):\n    u = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    u = u.drop(\"Canada\")\n    return float(u.max() - u.min())\n\n\ndef span(data):\n    u = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")][\"VALUE\"]\n    return float(u.max() - u.min())\n"
+    },
+    {
+      "id": "14100017_3_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If each province's unemployment rate is divided by its participation rate, which of these provinces has the largest result?\nA) Ont.\nB) Alta.\nC) N.B.\nD) P.E.I.",
+      "stem": "If each province's unemployment rate is divided by its participation rate, which of these provinces has the largest result?",
+      "options": {
+        "A": "Ont.",
+        "B": "Alta.",
+        "C": "N.B.",
+        "D": "P.E.I."
+      },
+      "code": "def answer(data):\n    w = data.pivot_table(index=\"GEO\", columns=\"Labour force characteristics\", values=\"VALUE\")\n    names = [\"Ontario\", \"Alberta\", \"New Brunswick\", \"Prince Edward Island\"]\n    r = (w[\"Unemployment rate\"] / w[\"Participation rate\"]).loc[names]\n    top = r.sort_values(ascending=False)\n    if top.iloc[0] == top.iloc[1]:\n        return None\n    return \"ABCD\"[names.index(top.index[0])]\n"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "table_id": "23100079",
+  "created": "2026-11-23T23:35:55+00:00",
+  "slots": [
+    {
+      "chart_id": "23100079_1",
+      "table_id": "23100079",
+      "slot": 1,
+      "library": "matplotlib",
+      "style": {
+        "style": "grayscale"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "23100079_2",
+      "table_id": "23100079",
+      "slot": 2,
+      "library": "seaborn",
+      "style": {
+        "style": "white",
+        "palette": "pastel",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "23100079_3",
+      "table_id": "23100079",
+      "slot": 3,
+      "library": "altair",
+      "style": {
+        "theme": "urbaninstitute"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "23100079_4",
+      "table_id": "23100079",
+      "slot": 4,
+      "library": "plotly",
+      "style": {
+        "template": "simple_white"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "## Table\n\nTable 23100079: Operating and financial statistics for major Canadian airlines, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Operational and financial statistics, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Number (thousands) unless marked [like this] on a 'Operational and financial statistics' member; never mix units on one axis.\nEvery combination of the members below is available.\nHistory (current data): the table goes back about 45.7 years. Available series have 11.7-45.7 years of unbroken data up to the latest period (median 45.7, middle half 11.7-45.7). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (1 members):\n  - Canada\n\nDimension 'Operational and financial statistics' (7 members):\n  - Passengers\n  - Passenger-kilometres\n  - Available seat-kilometres {~12 y}\n  - Load factor [Percent] {~12 y}\n  - Hours flown\n  - Turbo fuel consumed [Litres (thousands)]\n  - Total operating revenues [Dollars (thousands)] {~12 y}\n\n## Chart slots\n\n- Slot 1: library **matplotlib** (draw returns a matplotlib Figure); style preset style='grayscale'. Look ideas: put the legend outside the plotting area (top or right); a reference line at zero or at the first period shown, if it helps reading change.\n- Slot 2: library **seaborn** (draw returns a matplotlib Figure); style preset style='white', palette='pastel', context='notebook'. Look ideas: shortened, wrapped category labels (record the mapping in spec['labels']); a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n- Slot 3: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='urbaninstitute'. Look ideas: larger, bolder title with a smaller, lighter axis font; compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title.\n- Slot 4: library **plotly** (draw returns a plotly go.Figure); style preset template='simple_white'. Look ideas: visible markers on data points; label series directly at the end of their lines or next to their marks instead of a legend.\n\n## Constraints for this table\n\n- 4 different `CHART_TYPE`s, with at least one `time_axis` and at least one `latest_period` chart.\n- At least one `time_axis` chart reaches back several years or more, as far as its series allow, unless the History line rules that out.\n- Chart types written so far across the benchmark (80 charts over 20 tables): line 7, multi_line 15, bar 15, grouped_bar 9, stacked_bar 6, area 7, pie 6, heatmap 10, scatter 5. When several types suit this table equally well, prefer the under-used ones. Don't force a type the table can't support well.\n"
+  },
+  "response": {
+    "id": "db017419-a0c9-4020-a70f-c65f1b116d69",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7852,
+      "cache_creation_input_tokens": 1646,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.1710022,
+    "duration_ms": 71753,
+    "text": "<chart slot=\"1\">\n<idea>Passengers carried by major Canadian airlines in the same calendar month of every year, as far back as the unbroken series goes, so the latest month can be compared with that month in earlier years, including the pandemic collapse and the recovery since.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.dates as mdates\nimport matplotlib.ticker as mticker\n\nCHART_TYPE = \"line\"\nTIME_MODE = \"time_axis\"\n\nSTAT = \"Passengers\"\n\ndef select(df):\n    s = df[df[\"GEO\"].eq(\"Canada\") & df[\"Operational and financial statistics\"].eq(STAT)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = s.groupby(\"period_start\").size().reindex(periods, fill_value=0).gt(0)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == since[-1].month]\n    return s[s[\"period_start\"].isin(yearly)].sort_values(\"period_start\")\n\ndef draw(data):\n    d = data.sort_values(\"period_start\")\n    x = d[\"period_start\"]\n    y = d[\"VALUE\"] / 1000.0\n    month = x.max().strftime(\"%B\")\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    ax.axhline(y.iloc[0], color=\"0.55\", linestyle=\"--\", linewidth=1,\n               label=f\"{x.iloc[0].strftime('%B %Y')} level\")\n    ax.plot(x, y, color=\"0.15\", linewidth=1.8, marker=\"o\", markersize=3.5,\n            label=f\"Passengers, {month} of each year\")\n    ax.plot(x.iloc[-1:], y.iloc[-1:], marker=\"o\", markersize=9, color=\"0.0\",\n            linestyle=\"none\", label=f\"Latest: {x.iloc[-1].strftime('%B %Y')}\")\n    ax.xaxis.set_major_locator(mdates.YearLocator(base=5))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, p: f\"{v:,.1f}\"))\n    ax.set_ylabel(\"Passengers (millions)\")\n    ax.set_xlabel(f\"Year ({month} of each year)\")\n    ax.spines[[\"top\", \"right\"]].set_visible(False)\n    ax.grid(axis=\"y\", color=\"0.85\", linewidth=0.8)\n    title = f\"Passengers carried by major Canadian airlines, {month} of each year\"\n    ax.set_title(title, fontsize=11, fontweight=\"bold\", loc=\"left\")\n    ax.legend(loc=\"lower left\", bbox_to_anchor=(0, 1.06), ncol=3, frameon=False,\n              fontsize=8, borderaxespad=0)\n    spec = {\"title\": title, \"x\": f\"year ({month})\", \"y\": \"passengers\",\n            \"unit\": \"millions of passengers\", \"encoding\": {}}\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"2\">\n<idea>Year-by-month heatmap of the airlines' load factor over about the last decade, showing the seasonal pattern and how the latest month compares with the same month in earlier years.</idea>\n```python\nimport pandas as pd\nimport numpy as np\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nCHART_TYPE = \"heatmap\"\nTIME_MODE = \"time_axis\"\n\nSTAT = \"Load factor\"\n\ndef select(df):\n    s = df[df[\"GEO\"].eq(\"Canada\") & df[\"Operational and financial statistics\"].eq(STAT)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = s.groupby(\"period_start\").size().reindex(periods, fill_value=0).gt(0)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    first_year = since[0].year if since[0].month == 1 else since[0].year + 1\n    years = sorted(y for y in set(since.year) if y >= first_year)[-10:]\n    keep = since[since.year.isin(years)]\n    return s[s[\"period_start\"].isin(keep)].sort_values(\"period_start\")\n\ndef draw(data):\n    d = data.copy()\n    d[\"year\"] = d[\"period_start\"].dt.year\n    d[\"month\"] = d[\"period_start\"].dt.month\n    grid = d.pivot(index=\"year\", columns=\"month\", values=\"VALUE\").reindex(columns=range(1, 13))\n    mlabels = [pd.Timestamp(2000, m, 1).strftime(\"%b\") for m in range(1, 13)]\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    sns.heatmap(grid, ax=ax, cmap=\"YlGnBu\", mask=grid.isna(), linewidths=0.6,\n                linecolor=\"white\", xticklabels=mlabels, yticklabels=grid.index,\n                cbar_kws={\"label\": \"Load factor (%)\", \"shrink\": 0.85})\n    ax.set_xlabel(\"Month\")\n    ax.set_ylabel(\"Year\")\n    ax.tick_params(axis=\"y\", rotation=0)\n    ax.tick_params(axis=\"x\", rotation=0)\n    latest = d[\"period_start\"].max().strftime(\"%B %Y\")\n    title = \"Load factor of major Canadian airlines (%), by year and month\"\n    ax.set_title(f\"{title}\\nLatest month: {latest}\", fontsize=11, loc=\"left\")\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"year\", \"unit\": \"percent\",\n            \"encoding\": {\"color\": \"VALUE\"},\n            \"labels\": {str(m): l for m, l in zip(range(1, 13), mlabels)}}\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"3\">\n<idea>Total monthly operating revenues of major Canadian airlines over their full unbroken history (about a decade), with the latest month highlighted so its level can be read and compared with the pre-pandemic and recovery periods.</idea>\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"area\"\nTIME_MODE = \"time_axis\"\n\nSTAT = \"Total operating revenues\"\n\ndef select(df):\n    s = df[df[\"GEO\"].eq(\"Canada\") & df[\"Operational and financial statistics\"].eq(STAT)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = s.groupby(\"period_start\").size().reindex(periods, fill_value=0).gt(0)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    return s[s[\"period_start\"].isin(since)].sort_values(\"period_start\")\n\ndef draw(data):\n    d = data[[\"period_start\", \"VALUE\"]].copy()\n    d[\"billions\"] = d[\"VALUE\"] / 1e6\n    latest = d[\"period_start\"].max()\n    last = d[d[\"period_start\"].eq(latest)]\n    title = \"Operating revenues of major Canadian airlines, monthly\"\n    x = alt.X(\"period_start:T\", title=None,\n              axis=alt.Axis(format=\"%Y\", tickCount=8, labelFontSize=10, grid=False))\n    y = alt.Y(\"billions:Q\", title=\"Billions of dollars\",\n              axis=alt.Axis(labelExpr=\"'$' + format(datum.value, '.1f') + 'B'\",\n                            labelFontSize=10, titleFontSize=11, tickCount=6))\n    base = alt.Chart(d).encode(x=x, y=y)\n    area = base.mark_area(color=\"#1696d2\", opacity=0.35)\n    line = base.mark_line(color=\"#0a4c6a\", strokeWidth=1.6)\n    pt = alt.Chart(last).mark_point(filled=True, size=90, color=\"#fdbf11\",\n                                    stroke=\"#000000\", strokeWidth=1).encode(x=x, y=y)\n    chart = alt.layer(area, line, pt).properties(\n        title=alt.TitleParams(title, subtitle=f\"Latest month highlighted: {latest.strftime('%B %Y')}\",\n                              fontSize=17, fontWeight=\"bold\", subtitleFontSize=11,\n                              subtitleColor=\"#5c5859\", anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"total operating revenues\",\n            \"unit\": \"billions of dollars\", \"encoding\": {}}\n    return chart, spec\n```\n</chart>\n\n<chart slot=\"4\">\n<idea>Passenger-kilometres flown against available seat-kilometres offered in the latest month: the gap between the two bars is the unsold capacity.</idea>\n```python\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"bar\"\nTIME_MODE = \"latest_period\"\n\nSTATS = [\"Available seat-kilometres\", \"Passenger-kilometres\"]\nLABELS = {\"Available seat-kilometres\": \"Available<br>seat-km\",\n          \"Passenger-kilometres\": \"Passenger-km<br>(seats filled)\"}\n\ndef select(df):\n    latest = df[\"period_start\"].max()\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Operational and financial statistics\"].isin(STATS)\n         & df[\"period_start\"].eq(latest))\n    return df[m]\n\ndef draw(data):\n    d = data.set_index(\"Operational and financial statistics\").reindex(STATS).reset_index()\n    vals = d[\"VALUE\"] / 1e6\n    names = [LABELS[s] for s in d[\"Operational and financial statistics\"]]\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"Seat capacity vs. traffic, major Canadian airlines, {period}\"\n    fig = go.Figure(go.Bar(\n        x=vals, y=names, orientation=\"h\", textinfo=None if False else None,\n        marker=dict(color=[\"#c9d6e3\", \"#2a5b84\"], line=dict(color=\"#1b2f44\", width=1.2)),\n        width=0.55, showlegend=False))\n    fig.update_layout(\n        title=dict(text=title, font=dict(size=16), x=0.02, xanchor=\"left\"),\n        margin=dict(l=130, r=40, t=70, b=60),\n        bargap=0.35)\n    fig.update_xaxes(title_text=\"Billions of kilometres\", tickformat=\",.1f\",\n                     showgrid=True, gridcolor=\"#e3e3e3\", rangemode=\"tozero\")\n    fig.update_yaxes(tickfont=dict(size=13), autorange=\"reversed\")\n    spec = {\"title\": title, \"x\": \"billions of kilometres\", \"y\": \"statistic\",\n            \"unit\": \"billions of kilometres\",\n            \"encoding\": {\"y\": \"Operational and financial statistics\"},\n            \"labels\": {k: v.replace(\"<br>\", \" \") for k, v in LABELS.items()}}\n    return fig, spec\n```\n</chart>"
+  }
+}

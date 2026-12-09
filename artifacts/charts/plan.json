@@ -1,0 +1,1752 @@
+{
+  "charts": [
+    {
+      "chart_id": "10100132_5",
+      "table_id": "10100132",
+      "library": "matplotlib",
+      "chart_type": "radar",
+      "time_mode": "two_period",
+      "style": {
+        "style": "petroff10"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "10100132_6",
+      "table_id": "10100132",
+      "library": "seaborn",
+      "chart_type": "candlestick",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "dark",
+        "palette": "colorblind",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "sort categories by value",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "10100132_7",
+      "table_id": "10100132",
+      "library": "altair",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "googlecharts"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "10100132_8",
+      "table_id": "10100132",
+      "library": "plotly",
+      "chart_type": "diverging_bar",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "none"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "sort categories by value"
+      ]
+    },
+    {
+      "chart_id": "10100132_9",
+      "table_id": "10100132",
+      "library": "plotly",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "template": "presentation"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "sort categories by value"
+      ]
+    },
+    {
+      "chart_id": "10100108_5",
+      "table_id": "10100108",
+      "library": "seaborn",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "dark",
+        "palette": "tab10",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "10100108_6",
+      "table_id": "10100108",
+      "library": "altair",
+      "chart_type": "funnel",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "powerbi"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "10100108_7",
+      "table_id": "10100108",
+      "library": "plotly",
+      "chart_type": "diverging_bar",
+      "time_mode": "two_period",
+      "style": {
+        "template": "seaborn"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "10100108_8",
+      "table_id": "10100108",
+      "library": "matplotlib",
+      "chart_type": "waterfall",
+      "time_mode": "two_period",
+      "style": {
+        "style": "tableau-colorblind10"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "10100127_5",
+      "table_id": "10100127",
+      "library": "altair",
+      "chart_type": "diverging_bar",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "ggplot2"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "10100127_6",
+      "table_id": "10100127",
+      "library": "plotly",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "simple_white"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "10100127_7",
+      "table_id": "10100127",
+      "library": "matplotlib",
+      "chart_type": "waterfall",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "default"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "10100127_8",
+      "table_id": "10100127",
+      "library": "seaborn",
+      "chart_type": "dumbbell",
+      "time_mode": "two_period",
+      "style": {
+        "style": "whitegrid",
+        "palette": "bright",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "sort categories by value"
+      ]
+    },
+    {
+      "chart_id": "10100127_9",
+      "table_id": "10100127",
+      "library": "seaborn",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "darkgrid",
+        "palette": "Set2",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "33100163_5",
+      "table_id": "33100163",
+      "library": "plotly",
+      "chart_type": "box",
+      "time_mode": "window",
+      "style": {
+        "template": "plotly_white"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "33100163_6",
+      "table_id": "33100163",
+      "library": "matplotlib",
+      "chart_type": "waterfall",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "classic"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "33100163_7",
+      "table_id": "33100163",
+      "library": "seaborn",
+      "chart_type": "histogram",
+      "time_mode": "window",
+      "style": {
+        "style": "whitegrid",
+        "palette": "deep",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "33100163_8",
+      "table_id": "33100163",
+      "library": "altair",
+      "chart_type": "candlestick",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "quartz"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "33100163_9",
+      "table_id": "33100163",
+      "library": "plotly",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "plotly"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "14100017_5",
+      "table_id": "14100017",
+      "library": "matplotlib",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "Solarize_Light2"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "14100017_6",
+      "table_id": "14100017",
+      "library": "seaborn",
+      "chart_type": "radar",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "white",
+        "palette": "pastel",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "sort categories by value",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "14100017_7",
+      "table_id": "14100017",
+      "library": "altair",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "carbong10"
+      },
+      "look_ideas": [
+        "a subtitle stating the unit and the period range shown",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "14100017_8",
+      "table_id": "14100017",
+      "library": "plotly",
+      "chart_type": "histogram",
+      "time_mode": "window",
+      "style": {
+        "template": "ggplot2"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "14100017_9",
+      "table_id": "14100017",
+      "library": "matplotlib",
+      "chart_type": "box",
+      "time_mode": "window",
+      "style": {
+        "style": "grayscale"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "14100223_5",
+      "table_id": "14100223",
+      "library": "seaborn",
+      "chart_type": "map",
+      "time_mode": "latest_period",
+      "map_kind": "heat",
+      "style": {
+        "style": "darkgrid",
+        "palette": "husl",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "14100223_6",
+      "table_id": "14100223",
+      "library": "altair",
+      "chart_type": "box",
+      "time_mode": "window",
+      "style": {
+        "theme": "excel"
+      },
+      "look_ideas": [
+        "sort categories by value",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "14100223_7",
+      "table_id": "14100223",
+      "library": "plotly",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "plotly_white+xgridoff"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "14100223_8",
+      "table_id": "14100223",
+      "library": "matplotlib",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "fast"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "14100223_9",
+      "table_id": "14100223",
+      "library": "seaborn",
+      "chart_type": "radar",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "ticks",
+        "palette": "dark",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "14100036_5",
+      "table_id": "14100036",
+      "library": "altair",
+      "chart_type": "box",
+      "time_mode": "window",
+      "style": {
+        "theme": "latimes"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "14100036_6",
+      "table_id": "14100036",
+      "library": "plotly",
+      "chart_type": "dumbbell",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "none"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "14100036_7",
+      "table_id": "14100036",
+      "library": "matplotlib",
+      "chart_type": "map",
+      "time_mode": "latest_period",
+      "map_kind": "heat",
+      "style": {
+        "style": "ggplot"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "14100036_8",
+      "table_id": "14100036",
+      "library": "seaborn",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "ticks",
+        "palette": "Paired",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "14100058_5",
+      "table_id": "14100058",
+      "library": "plotly",
+      "chart_type": "radar",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "presentation"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "14100058_6",
+      "table_id": "14100058",
+      "library": "matplotlib",
+      "chart_type": "diverging_bar",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "14100058_7",
+      "table_id": "14100058",
+      "library": "seaborn",
+      "chart_type": "box",
+      "time_mode": "window",
+      "style": {
+        "style": "white",
+        "palette": "muted",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "14100058_8",
+      "table_id": "14100058",
+      "library": "altair",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "urbaninstitute"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "14100058_9",
+      "table_id": "14100058",
+      "library": "plotly",
+      "chart_type": "waterfall",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "seaborn"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "14100125_5",
+      "table_id": "14100125",
+      "library": "matplotlib",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "bmh"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "14100125_6",
+      "table_id": "14100125",
+      "library": "seaborn",
+      "chart_type": "radar",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "dark",
+        "palette": "colorblind",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "14100125_7",
+      "table_id": "14100125",
+      "library": "altair",
+      "chart_type": "waterfall",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "default"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "14100125_8",
+      "table_id": "14100125",
+      "library": "plotly",
+      "chart_type": "rose",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "simple_white"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "14100065_5",
+      "table_id": "14100065",
+      "library": "seaborn",
+      "chart_type": "diverging_bar",
+      "time_mode": "two_period",
+      "style": {
+        "style": "dark",
+        "palette": "tab10",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "14100065_6",
+      "table_id": "14100065",
+      "library": "altair",
+      "chart_type": "histogram",
+      "time_mode": "window",
+      "style": {
+        "theme": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "14100065_7",
+      "table_id": "14100065",
+      "library": "plotly",
+      "chart_type": "radar",
+      "time_mode": "two_period",
+      "style": {
+        "template": "plotly_white"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "14100065_8",
+      "table_id": "14100065",
+      "library": "matplotlib",
+      "chart_type": "box",
+      "time_mode": "window",
+      "style": {
+        "style": "petroff10"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "14100065_9",
+      "table_id": "14100065",
+      "library": "plotly",
+      "chart_type": "map",
+      "time_mode": "latest_period",
+      "map_kind": "heat",
+      "style": {
+        "template": "plotly"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "16100011_5",
+      "table_id": "16100011",
+      "library": "altair",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "theme": "carbonwhite"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "sort categories by value"
+      ]
+    },
+    {
+      "chart_id": "16100011_6",
+      "table_id": "16100011",
+      "library": "plotly",
+      "chart_type": "rose",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "ggplot2"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "16100011_7",
+      "table_id": "16100011",
+      "library": "matplotlib",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "tableau-colorblind10"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "16100011_8",
+      "table_id": "16100011",
+      "library": "seaborn",
+      "chart_type": "diverging_bar",
+      "time_mode": "two_period",
+      "style": {
+        "style": "whitegrid",
+        "palette": "bright",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "16100011_9",
+      "table_id": "16100011",
+      "library": "altair",
+      "chart_type": "dumbbell",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "vox"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "18100205_5",
+      "table_id": "18100205",
+      "library": "plotly",
+      "chart_type": "box",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "plotly_white+xgridoff"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "18100205_6",
+      "table_id": "18100205",
+      "library": "matplotlib",
+      "chart_type": "radar",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "default"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "18100205_7",
+      "table_id": "18100205",
+      "library": "seaborn",
+      "chart_type": "dumbbell",
+      "time_mode": "two_period",
+      "style": {
+        "style": "darkgrid",
+        "palette": "Set2",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "18100205_8",
+      "table_id": "18100205",
+      "library": "altair",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "googlecharts"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "18100205_9",
+      "table_id": "18100205",
+      "library": "plotly",
+      "chart_type": "histogram",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "none"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "18100266_5",
+      "table_id": "18100266",
+      "library": "matplotlib",
+      "chart_type": "diverging_bar",
+      "time_mode": "two_period",
+      "style": {
+        "style": "classic"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "18100266_6",
+      "table_id": "18100266",
+      "library": "seaborn",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "style": "whitegrid",
+        "palette": "deep",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "18100266_7",
+      "table_id": "18100266",
+      "library": "altair",
+      "chart_type": "dumbbell",
+      "time_mode": "two_period",
+      "style": {
+        "theme": "powerbi"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "18100266_8",
+      "table_id": "18100266",
+      "library": "plotly",
+      "chart_type": "radar",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "presentation"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "18100266_9",
+      "table_id": "18100266",
+      "library": "altair",
+      "chart_type": "candlestick",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "ggplot2"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "18100001_5",
+      "table_id": "18100001",
+      "library": "seaborn",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "white",
+        "palette": "pastel",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "18100001_6",
+      "table_id": "18100001",
+      "library": "altair",
+      "chart_type": "box",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "quartz"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "18100001_7",
+      "table_id": "18100001",
+      "library": "plotly",
+      "chart_type": "candlestick",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "seaborn"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "18100001_8",
+      "table_id": "18100001",
+      "library": "matplotlib",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "style": "Solarize_Light2"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "18100001_9",
+      "table_id": "18100001",
+      "library": "matplotlib",
+      "chart_type": "histogram",
+      "time_mode": "window",
+      "style": {
+        "style": "grayscale"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "18100004_5",
+      "table_id": "18100004",
+      "library": "altair",
+      "chart_type": "histogram",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "carbong10"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "18100004_6",
+      "table_id": "18100004",
+      "library": "plotly",
+      "chart_type": "box",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "simple_white"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "18100004_7",
+      "table_id": "18100004",
+      "library": "matplotlib",
+      "chart_type": "dumbbell",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "fast"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "18100004_8",
+      "table_id": "18100004",
+      "library": "seaborn",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "darkgrid",
+        "palette": "husl",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "18100004_9",
+      "table_id": "18100004",
+      "library": "altair",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "excel"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "18100245_5",
+      "table_id": "18100245",
+      "library": "plotly",
+      "chart_type": "map",
+      "time_mode": "latest_period",
+      "map_kind": "heat",
+      "style": {
+        "template": "plotly_white"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "18100245_6",
+      "table_id": "18100245",
+      "library": "matplotlib",
+      "chart_type": "histogram",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "ggplot"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "18100245_7",
+      "table_id": "18100245",
+      "library": "seaborn",
+      "chart_type": "dumbbell",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "ticks",
+        "palette": "dark",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "18100245_8",
+      "table_id": "18100245",
+      "library": "altair",
+      "chart_type": "diverging_bar",
+      "time_mode": "two_period",
+      "style": {
+        "theme": "latimes"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "18100245_9",
+      "table_id": "18100245",
+      "library": "matplotlib",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "20100085_5",
+      "table_id": "20100085",
+      "library": "matplotlib",
+      "chart_type": "rose",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "bmh"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "20100085_6",
+      "table_id": "20100085",
+      "library": "seaborn",
+      "chart_type": "waterfall",
+      "time_mode": "two_period",
+      "style": {
+        "style": "ticks",
+        "palette": "Paired",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "20100085_7",
+      "table_id": "20100085",
+      "library": "altair",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "urbaninstitute"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "20100085_8",
+      "table_id": "20100085",
+      "library": "plotly",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "plotly"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "23100312_5",
+      "table_id": "23100312",
+      "library": "seaborn",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "white",
+        "palette": "muted",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "23100312_6",
+      "table_id": "23100312",
+      "library": "altair",
+      "chart_type": "waterfall",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "default"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "23100312_7",
+      "table_id": "23100312",
+      "library": "plotly",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "ggplot2"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "23100312_8",
+      "table_id": "23100312",
+      "library": "matplotlib",
+      "chart_type": "dumbbell",
+      "time_mode": "two_period",
+      "style": {
+        "style": "petroff10"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "23100312_9",
+      "table_id": "23100312",
+      "library": "matplotlib",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "style": "tableau-colorblind10"
+      },
+      "look_ideas": [
+        "sort categories by value",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "24100050_5",
+      "table_id": "24100050",
+      "library": "altair",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "theme": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "sort categories by value",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "24100050_6",
+      "table_id": "24100050",
+      "library": "plotly",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "plotly_white+xgridoff"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "24100050_7",
+      "table_id": "24100050",
+      "library": "matplotlib",
+      "chart_type": "rose",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "default"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "24100050_8",
+      "table_id": "24100050",
+      "library": "seaborn",
+      "chart_type": "waterfall",
+      "time_mode": "two_period",
+      "style": {
+        "style": "dark",
+        "palette": "colorblind",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "24100050_9",
+      "table_id": "24100050",
+      "library": "matplotlib",
+      "chart_type": "funnel",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "classic"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "25100015_5",
+      "table_id": "25100015",
+      "library": "plotly",
+      "chart_type": "diverging_bar",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "none"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "25100015_6",
+      "table_id": "25100015",
+      "library": "matplotlib",
+      "chart_type": "histogram",
+      "time_mode": "window",
+      "style": {
+        "style": "Solarize_Light2"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "25100015_7",
+      "table_id": "25100015",
+      "library": "seaborn",
+      "chart_type": "map",
+      "time_mode": "two_period",
+      "map_kind": "classes",
+      "style": {
+        "style": "dark",
+        "palette": "tab10",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "put the legend outside the plotting area (top or right)"
+      ]
+    },
+    {
+      "chart_id": "25100015_8",
+      "table_id": "25100015",
+      "library": "altair",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "carbonwhite"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "25100015_9",
+      "table_id": "25100015",
+      "library": "altair",
+      "chart_type": "rose",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "vox"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "23100079_5",
+      "table_id": "23100079",
+      "library": "matplotlib",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "grayscale"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "23100079_6",
+      "table_id": "23100079",
+      "library": "seaborn",
+      "chart_type": "histogram",
+      "time_mode": "window",
+      "style": {
+        "style": "whitegrid",
+        "palette": "bright",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "23100079_7",
+      "table_id": "23100079",
+      "library": "altair",
+      "chart_type": "rose",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "googlecharts"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "23100079_8",
+      "table_id": "23100079",
+      "library": "plotly",
+      "chart_type": "waterfall",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "presentation"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "36100639_5",
+      "table_id": "36100639",
+      "library": "seaborn",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "darkgrid",
+        "palette": "Set2",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "36100639_6",
+      "table_id": "36100639",
+      "library": "altair",
+      "chart_type": "funnel",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "powerbi"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "visible markers on data points"
+      ]
+    },
+    {
+      "chart_id": "36100639_7",
+      "table_id": "36100639",
+      "library": "plotly",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "template": "seaborn"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "36100639_8",
+      "table_id": "36100639",
+      "library": "matplotlib",
+      "chart_type": "rose",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "fast"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "light gridlines on the value axis only, no top/right frame"
+      ]
+    },
+    {
+      "chart_id": "36100639_9",
+      "table_id": "36100639",
+      "library": "seaborn",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "whitegrid",
+        "palette": "deep",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "larger, bolder title with a smaller, lighter axis font",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "20100056_5",
+      "table_id": "20100056",
+      "library": "altair",
+      "chart_type": "rose",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "ggplot2"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "20100056_6",
+      "table_id": "20100056",
+      "library": "plotly",
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "simple_white"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "20100056_7",
+      "table_id": "20100056",
+      "library": "matplotlib",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "ggplot"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "20100056_8",
+      "table_id": "20100056",
+      "library": "seaborn",
+      "chart_type": "map",
+      "time_mode": "two_period",
+      "map_kind": "classes",
+      "style": {
+        "style": "white",
+        "palette": "pastel",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "a subtitle stating the unit and the period range shown",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "20100056_9",
+      "table_id": "20100056",
+      "library": "seaborn",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "style": "darkgrid",
+        "palette": "husl",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "a subtitle stating the unit and the period range shown",
+        "time ticks at round intervals suited to the span (years or decades for long histories)"
+      ]
+    },
+    {
+      "chart_id": "14100021_5",
+      "table_id": "14100021",
+      "library": "plotly",
+      "chart_type": "funnel",
+      "time_mode": "latest_period",
+      "style": {
+        "template": "plotly_white"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "14100021_6",
+      "table_id": "14100021",
+      "library": "matplotlib",
+      "chart_type": "map",
+      "time_mode": "two_period",
+      "map_kind": "classes",
+      "style": {
+        "style": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)",
+        "horizontal orientation, with categories on the y axis"
+      ]
+    },
+    {
+      "chart_id": "14100021_7",
+      "table_id": "14100021",
+      "library": "seaborn",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "ticks",
+        "palette": "dark",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "14100021_8",
+      "table_id": "14100021",
+      "library": "altair",
+      "chart_type": "ridgeline",
+      "time_mode": "window",
+      "style": {
+        "theme": "quartz"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "14100021_9",
+      "table_id": "14100021",
+      "library": "seaborn",
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "style": {
+        "style": "ticks",
+        "palette": "Paired",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "a subtitle stating the unit and the period range shown",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "14100471_5",
+      "table_id": "14100471",
+      "library": "matplotlib",
+      "chart_type": "map",
+      "time_mode": "two_period",
+      "map_kind": "classes",
+      "style": {
+        "style": "bmh"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "14100471_6",
+      "table_id": "14100471",
+      "library": "seaborn",
+      "chart_type": "funnel",
+      "time_mode": "latest_period",
+      "style": {
+        "style": "white",
+        "palette": "muted",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "shortened, wrapped category labels (record the mapping in spec['labels'])",
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title"
+      ]
+    },
+    {
+      "chart_id": "14100471_7",
+      "table_id": "14100471",
+      "library": "altair",
+      "chart_type": "combo",
+      "time_mode": "time_axis",
+      "style": {
+        "theme": "carbong10"
+      },
+      "look_ideas": [
+        "emphasise one series in a strong colour and mute the others",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    },
+    {
+      "chart_id": "14100471_8",
+      "table_id": "14100471",
+      "library": "plotly",
+      "chart_type": "dumbbell",
+      "time_mode": "two_period",
+      "style": {
+        "template": "plotly"
+      },
+      "look_ideas": [
+        "compact value-axis tick labels (e.g. 1.2M, 850k) with the unit in the axis title",
+        "label series directly at the end of their lines or next to their marks instead of a legend"
+      ]
+    },
+    {
+      "chart_id": "14100471_9",
+      "table_id": "14100471",
+      "library": "altair",
+      "chart_type": "bubble",
+      "time_mode": "latest_period",
+      "style": {
+        "theme": "excel"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    }
+  ]
+}

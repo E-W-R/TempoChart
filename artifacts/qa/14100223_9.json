@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100223_9",
+  "table_id": "14100223",
+  "chart_type": "radar",
+  "time_mode": "latest_period",
+  "chart_sha256": "86a44b644915fe517ab625fe4731957d3404bc9501d515bddfadf21383db3dee",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "either_or",
+    "extreme_of_calculation",
+    "range",
+    "comparison",
+    "not_applicable",
+    "range",
+    "rank",
+    "negated",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100223_9_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If average weekly earnings in Quebec on the Construction spoke rose by ${d:,.0f} and Alberta's stayed the same, would Quebec's earnings exceed Alberta's on that spoke?",
+      "stem": "If average weekly earnings in Quebec on the Construction spoke rose by ${d:,.0f} and Alberta's stayed the same, would Quebec's earnings exceed Alberta's on that spoke?",
+      "options": null,
+      "code": "def _gap(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[n].eq(\"Construction [23]\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"Alberta\"] - v[\"Quebec\"])\n\n\ndef fill(data):\n    g = _gap(data)\n    opts = [o for o in (g - 90, g - 60, g + 60, g + 90) if o >= 20]\n    d = choose(data, opts, salt=\"q1\") if opts else 50\n    return {\"d\": round(d, -1)}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100223_9_q02",
+      "n": 2,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "On the Wholesale trade spoke, is Ontario's value closer to that of Alberta or Quebec?",
+      "stem": "On the Wholesale trade spoke, is Ontario's value closer to that of Alberta or Quebec?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[n].eq(\"Wholesale trade [41]\")].set_index(\"GEO\")[\"VALUE\"]\n    a = abs(v[\"Ontario\"] - v[\"Alberta\"])\n    q = abs(v[\"Ontario\"] - v[\"Quebec\"])\n    if a == q:\n        return None\n    return \"Alberta\" if a < q else \"Quebec\"\n"
+    },
+    {
+      "id": "14100223_9_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which industry has the smallest gap in average weekly earnings between its highest-paying and lowest-paying province in the chart?",
+      "stem": "Which industry has the smallest gap in average weekly earnings between its highest-paying and lowest-paying province in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    w = data.pivot(index=n, columns=\"GEO\", values=\"VALUE\")\n    g = (w.max(axis=1) - w.min(axis=1)).sort_values()\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "14100223_9_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars per week",
+      "scoring": "span",
+      "text": "Focusing on the Public admin. spoke, what is the difference between the highest and the lowest of the three provinces' average weekly earnings?",
+      "stem": "Focusing on the Public admin. spoke, what is the difference between the highest and the lowest of the three provinces' average weekly earnings?",
+      "options": null,
+      "code": "import math\n\n\ndef answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[n].eq(\"Public administration [91]\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    vmin, vmax = float(data[\"VALUE\"].min()), float(data[\"VALUE\"].max())\n    for step in (20, 50, 100, 200, 250, 500, 1000, 2000, 5000):\n        lo = math.floor(vmin / step) * step\n        if vmin - lo < 0.3 * step:\n            lo -= step\n        lo = max(lo, 0)\n        hi = math.ceil(vmax / step) * step\n        if hi - vmax < 0.05 * step:\n            hi += step\n        if round((hi - lo) / step) <= 5:\n            break\n    return float(hi - lo)\n"
+    },
+    {
+      "id": "14100223_9_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "dollars per week",
+      "scoring": "span",
+      "text": "Within the Quebec polygon, how far apart are average weekly earnings in Finance and insurance and in Transport and warehousing?",
+      "stem": "Within the Quebec polygon, how far apart are average weekly earnings in Finance and insurance and in Transport and warehousing?",
+      "options": null,
+      "code": "import math\n\n\ndef answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"GEO\"].eq(\"Quebec\")].set_index(n)[\"VALUE\"]\n    return float(abs(v[\"Finance and insurance [52]\"] - v[\"Transportation and warehousing [48-49]\"]))\n\n\ndef span(data):\n    vmin, vmax = float(data[\"VALUE\"].min()), float(data[\"VALUE\"].max())\n    for step in (20, 50, 100, 200, 250, 500, 1000, 2000, 5000):\n        lo = math.floor(vmin / step) * step\n        if vmin - lo < 0.3 * step:\n            lo -= step\n        lo = max(lo, 0)\n        hi = math.ceil(vmax / step) * step\n        if hi - vmax < 0.05 * step:\n            hi += step\n        if round((hi - lo) / step) <= 5:\n            break\n    return float(hi - lo)\n"
+    },
+    {
+      "id": "14100223_9_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What are British Columbia's average weekly earnings in Manufacturing in the chart?",
+      "stem": "What are British Columbia's average weekly earnings in Manufacturing in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100223_9_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Across the eight industries on the Alberta polygon, how large is the spread between the highest and the lowest average weekly earnings?\nA) ${o0:,.0f}\nB) ${o1:,.0f}\nC) ${o2:,.0f}\nD) ${o3:,.0f}",
+      "stem": "Across the eight industries on the Alberta polygon, how large is the spread between the highest and the lowest average weekly earnings?",
+      "options": {
+        "A": "${o0:,.0f}",
+        "B": "${o1:,.0f}",
+        "C": "${o2:,.0f}",
+        "D": "${o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"GEO\"].eq(\"Alberta\")][\"VALUE\"]\n    return numeric_options(data, float(v.max() - v.min()), step=90, salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100223_9_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does Construction rank by average weekly earnings among the eight industries on the Ontario polygon?\nA) First, second or third\nB) Fourth\nC) Fifth\nD) Sixth or lower",
+      "stem": "Counting from the highest, where does Construction rank by average weekly earnings among the eight industries on the Ontario polygon?",
+      "options": {
+        "A": "First, second or third",
+        "B": "Fourth",
+        "C": "Fifth",
+        "D": "Sixth or lower"
+      },
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"GEO\"].eq(\"Ontario\")].set_index(n)[\"VALUE\"]\n    c = v[\"Construction [23]\"]\n    if (v == c).sum() > 1:\n        return None\n    r = int((v > c).sum()) + 1\n    if r <= 3:\n        return \"A\"\n    return {4: \"B\", 5: \"C\"}.get(r, \"D\")\n"
+    },
+    {
+      "id": "14100223_9_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Ontario's average weekly earnings in Finance and insurance do not reach ${t:,.0f} in the chart.",
+      "stem": "True or false: Ontario's average weekly earnings in Finance and insurance do not reach ${t:,.0f} in the chart.",
+      "options": null,
+      "code": "def _v(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    return float(data[data[\"GEO\"].eq(\"Ontario\")].set_index(n)[\"VALUE\"][\"Finance and insurance [52]\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.92, 0.95, 1.05, 1.08], salt=\"q9\"), -1)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) < fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100223_9_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the Alberta polygon, what are average weekly earnings in Health and social care as a percentage of those in Professional, scientific, tech.?",
+      "stem": "Based on the Alberta polygon, what are average weekly earnings in Health and social care as a percentage of those in Professional, scientific, tech.?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"GEO\"].eq(\"Alberta\")].set_index(n)[\"VALUE\"]\n    return float(100 * v[\"Health care and social assistance [62]\"] / v[\"Professional, scientific and technical services [54]\"])\n"
+    }
+  ]
+}

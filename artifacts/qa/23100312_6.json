@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100312_6",
+  "table_id": "23100312",
+  "chart_type": "waterfall",
+  "time_mode": "latest_period",
+  "chart_sha256": "ea739295f134a5adf0738c1ae1ac850ac1422115c322a1914167318f4d054cf0",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "rank",
+    "ratio",
+    "either_or",
+    "negated",
+    "not_applicable",
+    "either_or",
+    "conditional",
+    "extreme_of_calculation",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100312_6_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Vancouver and Calgary together screened more than {t:,.0f} thousand domestic passengers in the chart.",
+      "stem": "True or false: Vancouver and Calgary together screened more than {t:,.0f} thousand domestic passengers in the chart.",
+      "options": null,
+      "code": "def _v(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"] / 1000\n    return float(v[\"Vancouver International, British Columbia\"] + v[\"Calgary International, Alberta\"])\n\n\ndef fill(data):\n    f = choose(data, [0.8, 0.9, 1.1, 1.2], salt=\"q1\")\n    return {\"t\": round(_v(data) * f)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "23100312_6_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which airport adds the second-largest step to the total?\nA) Vancouver\nB) Calgary\nC) Toronto Pearson\nD) Montréal Trudeau",
+      "stem": "Which airport adds the second-largest step to the total?",
+      "options": {
+        "A": "Vancouver",
+        "B": "Calgary",
+        "C": "Toronto Pearson",
+        "D": "Montréal Trudeau"
+      },
+      "code": "def answer(data):\n    total = \"Total of eight largest airports, Canada\"\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(total).sort_values(ascending=False)\n    if v.iloc[1] == v.iloc[2] or v.iloc[0] == v.iloc[1]:\n        return None\n    letters = {\n        \"Vancouver International, British Columbia\": \"A\",\n        \"Calgary International, Alberta\": \"B\",\n        \"Toronto/Lester B Pearson International, Ontario\": \"C\",\n        \"Montréal/Pierre Elliott Trudeau International, Quebec\": \"D\",\n    }\n    return letters.get(v.index[1])\n"
+    },
+    {
+      "id": "23100312_6_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the \"All eight airports\" bar has been reached once the first four airports, Vancouver through Winnipeg, have been added?",
+      "stem": "What percentage of the \"All eight airports\" bar has been reached once the first four airports, Vancouver through Winnipeg, have been added?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    west = [\n        \"Vancouver International, British Columbia\",\n        \"Calgary International, Alberta\",\n        \"Edmonton International, Alberta\",\n        \"Winnipeg/James Armstrong Richardson International, Manitoba\",\n    ]\n    return float(v[west].sum() / v[\"Total of eight largest airports, Canada\"] * 100)\n"
+    },
+    {
+      "id": "23100312_6_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is Edmonton's number of domestic passengers closer to that of Winnipeg or Montréal Trudeau?",
+      "stem": "Is Edmonton's number of domestic passengers closer to that of Winnipeg or Montréal Trudeau?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    e = v[\"Edmonton International, Alberta\"]\n    w = abs(e - v[\"Winnipeg/James Armstrong Richardson International, Manitoba\"])\n    m = abs(e - v[\"Montréal/Pierre Elliott Trudeau International, Quebec\"])\n    if w == m:\n        return None\n    return \"Winnipeg\" if w < m else \"Montréal Trudeau\"\n"
+    },
+    {
+      "id": "23100312_6_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "airports",
+      "scoring": "relative",
+      "text": "How many of the eight airports did not reach half the domestic passenger count of the largest single airport in the chart?",
+      "stem": "How many of the eight airports did not reach half the domestic passenger count of the largest single airport in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Total of eight largest airports, Canada\")\n    return float((v < v.max() / 2).sum())\n"
+    },
+    {
+      "id": "23100312_6_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of transborder passengers screened at Calgary in the month shown?",
+      "stem": "What was the number of transborder passengers screened at Calgary in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100312_6_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with Toronto Pearson's step, is the combined length of the Ottawa, Montréal Trudeau and Halifax steps larger or smaller?",
+      "stem": "Compared with Toronto Pearson's step, is the combined length of the Ottawa, Montréal Trudeau and Halifax steps larger or smaller?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    c = (\n        v[\"Ottawa/Macdonald-Cartier International, Ontario\"]\n        + v[\"Montréal/Pierre Elliott Trudeau International, Quebec\"]\n        + v[\"Halifax/Robert L Stanfield International, Nova Scotia\"]\n    )\n    t = v[\"Toronto/Lester B Pearson International, Ontario\"]\n    if c == t:\n        return None\n    return \"larger\" if c > t else \"smaller\"\n"
+    },
+    {
+      "id": "23100312_6_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Calgary had screened {d:,.0f} thousand more domestic passengers than the chart shows, would its step be longer than Toronto Pearson's?",
+      "stem": "If Calgary had screened {d:,.0f} thousand more domestic passengers than the chart shows, would its step be longer than Toronto Pearson's?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"] / 1000\n    return float(v[\"Toronto/Lester B Pearson International, Ontario\"] - v[\"Calgary International, Alberta\"])\n\n\ndef fill(data):\n    total = float(data.set_index(\"GEO\")[\"VALUE\"][\"Total of eight largest airports, Canada\"]) / 1000\n    m = 0.04 * total\n    g = _gap(data)\n    opts = [x for x in (g - m, g + m) if x >= m]\n    if not opts:\n        opts = [m]\n    return {\"d\": round(choose(data, opts, salt=\"q8\"), -1)}\n\n\ndef answer(data):\n    d = fill(data)[\"d\"]\n    g = _gap(data)\n    if d == g:\n        return None\n    return \"Yes\" if d > g else \"No\"\n"
+    },
+    {
+      "id": "23100312_6_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "thousands of passengers",
+      "scoring": "span",
+      "text": "When the eight airports are ordered by number of domestic passengers, what is the largest gap, in thousands of passengers, between two airports with neighbouring ranks?",
+      "stem": "When the eight airports are ordered by number of domestic passengers, what is the largest gap, in thousands of passengers, between two airports with neighbouring ranks?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Total of eight largest airports, Canada\") / 1000\n    return float(v.sort_values().diff().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "23100312_6_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the eight airport steps, about how far apart are the largest and the smallest, in thousands of passengers?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Based on the eight airport steps, about how far apart are the largest and the smallest, in thousands of passengers?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"] / 1000\n    total = float(s[\"Total of eight largest airports, Canada\"])\n    v = s.drop(\"Total of eight largest airports, Canada\")\n    step = max(10, int(round(0.04 * total, -1)))\n    return numeric_options(data, float(v.max() - v.min()), step=step, salt=\"q10\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "25100015_5",
+  "table_id": "25100015",
+  "chart_type": "diverging_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "8c7f0c8ee35b1b69b9ec1388a381c311340979847e25c44ca5e76b8725623aa1",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "not_applicable",
+    "extreme_of_calculation",
+    "conditional",
+    "ratio",
+    "trend",
+    "negated",
+    "comparison",
+    "either_or",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "25100015_5_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest signed value (1 = highest), what rank does the most recent month's bar hold among the last 12 months shown?",
+      "stem": "Counting from the highest signed value (1 = highest), what rank does the most recent month's bar hold among the last 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    c = (s - s.shift(12)).iloc[12:].iloc[-12:]\n    if c.duplicated().any():\n        return None\n    return float((c > c.iloc[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "25100015_5_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the change from a year earlier in Quebec's hydro power generation in the most recent month shown?",
+      "stem": "What was the change from a year earlier in Quebec's hydro power generation in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "25100015_5_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the last 12 months shown, which month's bar value differed most, in either direction, from the bar value of the month just before it?",
+      "stem": "Focusing on the last 12 months shown, which month's bar value differed most, in either direction, from the bar value of the month just before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    c = (s - s.shift(12)).iloc[12:]\n    d = c.diff().iloc[-12:].abs().sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "25100015_5_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the most recent month's bar value were shifted by {d:+,.0f} GWh, would it be above the bar value shown for the same month a year earlier?",
+      "stem": "If the most recent month's bar value were shifted by {d:+,.0f} GWh, would it be above the bar value shown for the same month a year earlier?",
+      "options": null,
+      "code": "def _c(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    return (s - s.shift(12)).iloc[12:]\n\n\ndef fill(data):\n    c = _c(data)\n    sp = max(c.max(), 0) - min(c.min(), 0)\n    f = choose(data, [-0.12, -0.07, 0.07, 0.12], salt=\"q4\")\n    return {\"d\": round(float(c.iloc[-13] - c.iloc[-1] + f * sp), -1)}\n\n\ndef answer(data):\n    c = _c(data)\n    return \"Yes\" if c.iloc[-1] + fill(data)[\"d\"] > c.iloc[-13] else \"No\"\n"
+    },
+    {
+      "id": "25100015_5_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ignoring direction, how large is the most recent month's change as a percentage of the largest change (up or down) among the last 12 months shown?\nA) Less than 25%\nB) 25% to less than 50%\nC) 50% to less than 75%\nD) 75% or more",
+      "stem": "Ignoring direction, how large is the most recent month's change as a percentage of the largest change (up or down) among the last 12 months shown?",
+      "options": {
+        "A": "Less than 25%",
+        "B": "25% to less than 50%",
+        "C": "50% to less than 75%",
+        "D": "75% or more"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    c = (s - s.shift(12)).iloc[12:].iloc[-12:].abs()\n    r = c.iloc[-1] / c.max()\n    return \"A\" if r < 0.25 else \"B\" if r < 0.5 else \"C\" if r < 0.75 else \"D\"\n"
+    },
+    {
+      "id": "25100015_5_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "GWh",
+      "scoring": "span",
+      "text": "By how many GWh, in absolute terms, does the bar value of the most recent month differ from that of the first month shown?",
+      "stem": "By how many GWh, in absolute terms, does the bar value of the most recent month differ from that of the first month shown?",
+      "options": null,
+      "code": "def _c(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    return (s - s.shift(12)).iloc[12:]\n\n\ndef answer(data):\n    c = _c(data)\n    return float(abs(c.iloc[-1] - c.iloc[0]))\n\n\ndef span(data):\n    c = _c(data)\n    return float(max(c.max(), 0) - min(c.min(), 0))\n"
+    },
+    {
+      "id": "25100015_5_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Over the last 12 months shown, up to and including the most recent one, how many months did not have higher hydro generation than a year earlier?",
+      "stem": "Over the last 12 months shown, up to and including the most recent one, how many months did not have higher hydro generation than a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    c = (s - s.shift(12)).iloc[12:].iloc[-12:]\n    return float((c <= 0).sum())\n"
+    },
+    {
+      "id": "25100015_5_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the change from a year earlier in the most recent month shown was above {t:+,.0f} GWh.",
+      "stem": "True or false: the change from a year earlier in the most recent month shown was above {t:+,.0f} GWh.",
+      "options": null,
+      "code": "def _c(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    return (s - s.shift(12)).iloc[12:]\n\n\ndef fill(data):\n    c = _c(data)\n    sp = max(c.max(), 0) - min(c.min(), 0)\n    f = choose(data, [-0.1, -0.06, 0.06, 0.1], salt=\"q8\")\n    return {\"t\": round(float(c.iloc[-1] + f * sp), -1)}\n\n\ndef answer(data):\n    return \"True\" if _c(data).iloc[-1] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "25100015_5_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering all the bars up to the most recent month, is the most recent month's value closer to the highest value or the lowest value in the chart?",
+      "stem": "Considering all the bars up to the most recent month, is the most recent month's value closer to the highest value or the lowest value in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    c = (s - s.shift(12)).iloc[12:]\n    up, down = c.max() - c.iloc[-1], c.iloc[-1] - c.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "25100015_5_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the previous month to the most recent month shown, by about how many GWh did the plotted bar value move (positive = upward, negative = downward)?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "From the previous month to the most recent month shown, by about how many GWh did the plotted bar value move (positive = upward, negative = downward)?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    c = (s - s.shift(12)).iloc[12:]\n    sp = max(c.max(), 0) - min(c.min(), 0)\n    step = max(100, int(round(float(sp) * 0.1, -2)))\n    return numeric_options(data, float(c.iloc[-1] - c.iloc[-2]), step=step, salt=\"q10\", ndigits=-2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

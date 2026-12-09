@@ -1,0 +1,162 @@
+{
+  "chart_id": "25100015_3",
+  "table_id": "25100015",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "15a27d7cad9d82dcde916d598f219ed29ac50938d55cff89b36ce9d16b2fcd13",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "trend",
+    "rank",
+    "comparison",
+    "extreme_of_calculation",
+    "range",
+    "negated",
+    "either_or",
+    "trend",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "25100015_3_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the combined height of all the layers shown does Hydro account for in the most recent month?",
+      "stem": "What percentage of the combined height of all the layers shown does Hydro account for in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Type of electricity generation\")[\"VALUE\"]\n    return float(v[\"Hydraulic turbine\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "25100015_3_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the same month a year earlier, how did Hydro generation in the most recent month shown change?\nA) Fell by more than 5%\nB) Stayed within 5% either way\nC) Rose by more than 5%",
+      "stem": "Compared with the same month a year earlier, how did Hydro generation in the most recent month shown change?",
+      "options": {
+        "A": "Fell by more than 5%",
+        "B": "Stayed within 5% either way",
+        "C": "Rose by more than 5%"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Type of electricity generation\"].eq(\"Hydraulic turbine\")].set_index(\"period_start\")[\"VALUE\"].sort_index()\n    last = s.index[-1]\n    c = (s[last] / s[last - pd.DateOffset(years=1)] - 1) * 100\n    if c < -5:\n        return \"A\"\n    return \"C\" if c > 5 else \"B\"\n"
+    },
+    {
+      "id": "25100015_3_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest, what rank does the most recent month hold for Hydro generation among the last 12 months shown?",
+      "stem": "Counting from the highest, what rank does the most recent month hold for Hydro generation among the last 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Type of electricity generation\"].eq(\"Hydraulic turbine\")].sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    if len(s) < 12 or (s == s.iloc[-1]).sum() > 1:\n        return None\n    return float((s > s.iloc[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "25100015_3_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Combustible fuels generated more than {t:,.0f} million MWh in the most recent month shown.",
+      "stem": "True or false: Combustible fuels generated more than {t:,.0f} million MWh in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Type of electricity generation\")[\"VALUE\"] / 1e6\n    return float(v[\"Total electricity production from combustible fuels\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.8, 0.88, 1.12, 1.2], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "25100015_3_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the thickness of each layer, which source's generation changed the most, in absolute terms, from the previous month to the most recent month shown?",
+      "stem": "Based on the thickness of each layer, which source's generation changed the most, in absolute terms, from the previous month to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Type of electricity generation\", values=\"VALUE\").sort_index()\n    d = (w.iloc[-1] - w.iloc[-2]).abs().sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "25100015_3_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "million MWh",
+      "scoring": "span",
+      "text": "Focusing on the top edge of the stack over the last 12 months shown, up to and including the most recent one, how far apart are the highest and lowest monthly totals, in million MWh?",
+      "stem": "Focusing on the top edge of the stack over the last 12 months shown, up to and including the most recent one, how far apart are the highest and lowest monthly totals, in million MWh?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().tail(12) / 1e6\n    return float(t.max() - t.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1e6)\n"
+    },
+    {
+      "id": "25100015_3_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that Nuclear and Wind taken together did not exceed Combustible fuels in the most recent month shown?",
+      "stem": "Is it true that Nuclear and Wind taken together did not exceed Combustible fuels in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Type of electricity generation\")[\"VALUE\"]\n    s = v[\"Nuclear steam turbine\"] + v[\"Wind power turbine\"]\n    return \"Yes\" if s <= v[\"Total electricity production from combustible fuels\"] else \"No\"\n"
+    },
+    {
+      "id": "25100015_3_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering the last 24 months shown, is the total height of the stack in the most recent month closer to its highest or its lowest level in that window? Answer \"its highest\" or \"its lowest\".",
+      "stem": "Considering the last 24 months shown, is the total height of the stack in the most recent month closer to its highest or its lowest level in that window? Answer \"its highest\" or \"its lowest\".",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().tail(24)\n    up = t.max() - t.iloc[-1]\n    down = t.iloc[-1] - t.min()\n    if up == down:\n        return None\n    return \"its highest\" if up < down else \"its lowest\"\n"
+    },
+    {
+      "id": "25100015_3_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many million MWh did the total of all the layers change between the first month shown and the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many million MWh did the total of all the layers change between the first month shown and the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index() / 1e6\n    return float(t.iloc[-1] - t.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=3, salt=\"q9\")\n    return {f\"o{i}\": o + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=3, salt=\"q9\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "25100015_3_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the generation from tidal power in the most recent month shown, in million MWh?",
+      "stem": "What was the generation from tidal power in the most recent month shown, in million MWh?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100127_5",
+  "table_id": "10100127",
+  "chart_type": "diverging_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "d8e89bb5f456127587736d9757763bb7eabf6d603786ec4f6c8eaa6eeea517d9",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "range",
+    "trend",
+    "rank",
+    "comparison",
+    "conditional",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100127_5_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Among the last 12 months shown, including the most recent one, how many bars do not belong to the \"Increase\" group?",
+      "stem": "Among the last 12 months shown, including the most recent one, how many bars do not belong to the \"Increase\" group?",
+      "options": null,
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna()\n    return float((c.iloc[-12:] < 0).sum())\n"
+    },
+    {
+      "id": "10100127_5_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of US dollars",
+      "scoring": "span",
+      "text": "Focusing on the last 6 months shown, ending with the most recent one, what is the difference between the highest and the lowest signed monthly change?",
+      "stem": "Focusing on the last 6 months shown, ending with the most recent one, what is the difference between the highest and the lowest signed monthly change?",
+      "options": null,
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna().iloc[-6:]\n    return float(c.max() - c.min())\n\n\ndef span(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna()\n    return float(max(c.max(), 0) - min(c.min(), 0))\n"
+    },
+    {
+      "id": "10100127_5_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Adding up the signed bars of the last 3 months shown, including the most recent one, by about how many millions of US dollars did the reserves change in total?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Adding up the signed bars of the last 3 months shown, including the most recent one, by about how many millions of US dollars did the reserves change in total?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna()\n    step = max(10, int(round(0.3 * c.abs().max() / 10)) * 10)\n    return numeric_options(data, float(c.iloc[-3:].sum()), step=step, salt=\"q3\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_5_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "If the last 12 monthly changes shown are ordered from the highest signed value (rank 1) to the lowest, what rank does the most recent month hold?",
+      "stem": "If the last 12 monthly changes shown are ordered from the highest signed value (rank 1) to the lowest, what rank does the most recent month hold?",
+      "options": null,
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna().iloc[-12:]\n    last = c.iloc[-1]\n    if (c == last).sum() > 1:\n        return None\n    return float((c > last).sum() + 1)\n"
+    },
+    {
+      "id": "10100127_5_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the signed change in the most recent month shown and the signed change in the same month a year earlier are more than {t:,.0f} million US dollars apart.",
+      "stem": "True or false: the signed change in the most recent month shown and the signed change in the same month a year earlier are more than {t:,.0f} million US dollars apart.",
+      "options": null,
+      "code": "def _gap(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna()\n    return float(abs(c.iloc[-1] - c.iloc[-13])), float(max(c.max(), 0) - min(c.min(), 0))\n\n\ndef fill(data):\n    gap, sp = _gap(data)\n    t = gap + choose(data, [-1, 1], salt=\"q5\") * 0.09 * sp\n    if t < 0.03 * sp:\n        t = gap + 0.09 * sp\n    return {\"t\": int(round(t / 10)) * 10}\n\n\ndef answer(data):\n    gap, _ = _gap(data)\n    return \"True\" if gap > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "10100127_5_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "millions of US dollars",
+      "scoring": "relative",
+      "text": "Considering only those of the last 12 months shown whose bars point in the same direction (above or below zero) as the most recent month's bar, and including that bar, what is the average size of the change, ignoring its sign?",
+      "stem": "Considering only those of the last 12 months shown whose bars point in the same direction (above or below zero) as the most recent month's bar, and including that bar, what is the average size of the change, ignoring its sign?",
+      "options": null,
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna().iloc[-12:]\n    last = c.iloc[-1]\n    if last == 0:\n        return None\n    same = c[np.sign(c) == np.sign(last)]\n    return float(same.abs().mean())\n"
+    },
+    {
+      "id": "10100127_5_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the change from the previous month in Canada's special drawing rights in the most recent month shown?",
+      "stem": "What was the change from the previous month in Canada's special drawing rights in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100127_5_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at all the months from the first one shown to the most recent, is the signed change in the most recent month closer to the highest value or the lowest value reached by any bar?",
+      "stem": "Looking at all the months from the first one shown to the most recent, is the signed change in the most recent month closer to the highest value or the lowest value reached by any bar?",
+      "options": null,
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna()\n    up = c.max() - c.iloc[-1]\n    down = c.iloc[-1] - c.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "10100127_5_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For each of the last 4 months shown, compare its signed change with that of the month immediately before it. Which month's bar differs most, in either direction, from the preceding bar?\nA) The most recent month shown\nB) One month before the most recent\nC) Two months before the most recent\nD) Three months before the most recent",
+      "stem": "For each of the last 4 months shown, compare its signed change with that of the month immediately before it. Which month's bar differs most, in either direction, from the preceding bar?",
+      "options": {
+        "A": "The most recent month shown",
+        "B": "One month before the most recent",
+        "C": "Two months before the most recent",
+        "D": "Three months before the most recent"
+      },
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna()\n    g = c.diff().abs().iloc[-4:].tolist()[::-1]\n    m = max(g)\n    if g.count(m) > 1:\n        return None\n    return \"ABCD\"[g.index(m)]\n"
+    },
+    {
+      "id": "10100127_5_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Do the three latest bars, up to and including the most recent month shown, all lie on the same side of the zero line?",
+      "stem": "Do the three latest bars, up to and including the most recent month shown, all lie on the same side of the zero line?",
+      "options": null,
+      "code": "def answer(data):\n    c = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna().iloc[-3:]\n    if (c == 0).any():\n        return None\n    return \"Yes\" if (c > 0).all() or (c < 0).all() else \"No\"\n"
+    }
+  ]
+}

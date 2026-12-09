@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100085_4",
+  "table_id": "20100085",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "0543c708a581bd8bbbe988b339cbd0a714da016d11e4e443c0552e4ca1eedd85",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "comparison",
+    "extreme_of_calculation",
+    "rank",
+    "trend",
+    "either_or",
+    "trend",
+    "not_applicable",
+    "ratio",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_4_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If truck sales dropped by {d:.0f}k units from their level in the most recent month shown, would they be below their lowest monthly level over the last 12 months shown?",
+      "stem": "If truck sales dropped by {d:.0f}k units from their level in the most recent month shown, would they be below their lowest monthly level over the last 12 months shown?",
+      "options": null,
+      "code": "def _t(data):\n    s = data[data[\"Vehicle type\"].eq(\"Trucks\")].sort_values(\"period_start\")[\"VALUE\"]\n    return s.iloc[-12:] / 1000\n\n\ndef fill(data):\n    s = _t(data)\n    gap = round(s.iloc[-1] - s.min())\n    return {\"d\": max(2, gap + choose(data, [-8, -5, 5, 8], salt=\"q1\"))}\n\n\ndef answer(data):\n    s = _t(data)\n    return \"Yes\" if s.iloc[-1] - fill(data)[\"d\"] < s.min() else \"No\"\n"
+    },
+    {
+      "id": "20100085_4_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, truck sales exceeded passenger car sales by more than {t:.0f}k units.",
+      "stem": "True or false: in the most recent month shown, truck sales exceeded passenger car sales by more than {t:.0f}k units.",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Vehicle type\")[\"VALUE\"]\n    return (v[\"Trucks\"] - v[\"Passenger cars\"]) / 1000\n\n\ndef fill(data):\n    return {\"t\": round(_gap(data) * choose(data, [0.88, 0.94, 1.06, 1.12], salt=\"q2\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100085_4_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "units",
+      "scoring": "span",
+      "text": "Looking at the top of the stack (trucks and passenger cars together), what was the largest change in either direction, in absolute terms, from one month to the next within the last 12 months shown, up to and including the most recent month?",
+      "stem": "Looking at the top of the stack (trucks and passenger cars together), what was the largest change in either direction, in absolute terms, from one month to the next within the last 12 months shown, up to and including the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().iloc[-12:]\n    return float(s.diff().abs().max())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max())\n"
+    },
+    {
+      "id": "20100085_4_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent month rank for truck sales among the last 12 months shown?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "Counting from the highest, where does the most recent month rank for truck sales among the last 12 months shown?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Vehicle type\"].eq(\"Trucks\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    if (s.iloc[:-1] == s.iloc[-1]).any():\n        return None\n    r = int((s > s.iloc[-1]).sum())\n    return \"ABCD\"[r // 3]\n"
+    },
+    {
+      "id": "20100085_4_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many units did combined sales of trucks and passenger cars change from the previous month to the most recent month shown?\nA) {o0:+.0f}k\nB) {o1:+.0f}k\nC) {o2:+.0f}k\nD) {o3:+.0f}k",
+      "stem": "By about how many units did combined sales of trucks and passenger cars change from the previous month to the most recent month shown?",
+      "options": {
+        "A": "{o0:+.0f}k",
+        "B": "{o1:+.0f}k",
+        "C": "{o2:+.0f}k",
+        "D": "{o3:+.0f}k"
+      },
+      "code": "def _change(data):\n    s = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    return float(s.iloc[-1] - s.iloc[-2]) / 1000\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=9, salt=\"q5\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=9, salt=\"q5\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_4_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the first month shown with the most recent month shown, which had the bigger percentage change in sales, regardless of direction: Trucks or Passenger cars?",
+      "stem": "Comparing the first month shown with the most recent month shown, which had the bigger percentage change in sales, regardless of direction: Trucks or Passenger cars?",
+      "options": null,
+      "code": "def answer(data):\n    pv = data.pivot_table(index=\"period_start\", columns=\"Vehicle type\", values=\"VALUE\", aggfunc=\"sum\").sort_index()\n    c = (pv.iloc[-1] / pv.iloc[0] - 1).abs()\n    if c[\"Trucks\"] == c[\"Passenger cars\"]:\n        return None\n    return \"Trucks\" if c[\"Trucks\"] > c[\"Passenger cars\"] else \"Passenger cars\"\n"
+    },
+    {
+      "id": "20100085_4_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Over the last 6 months shown, ending with the most recent one, in how many months were truck sales lower than in the month immediately before?",
+      "stem": "Over the last 6 months shown, ending with the most recent one, in how many months were truck sales lower than in the month immediately before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Vehicle type\"].eq(\"Trucks\")].sort_values(\"period_start\")[\"VALUE\"]\n    if len(s) < 7:\n        return None\n    return float((s.diff().iloc[-6:] < 0).sum())\n"
+    },
+    {
+      "id": "20100085_4_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of zero-emission passenger cars sold in the most recent month shown?",
+      "stem": "What was the number of zero-emission passenger cars sold in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_4_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Of all the trucks and passenger cars sold in the most recent month shown, what percentage were passenger cars?",
+      "stem": "Of all the trucks and passenger cars sold in the most recent month shown, what percentage were passenger cars?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Vehicle type\")[\"VALUE\"]\n    return float(v[\"Passenger cars\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "20100085_4_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "units",
+      "scoring": "span",
+      "text": "Based on the total height of the stack, how far apart were the highest and lowest monthly combined sales over the last 12 months shown, including the most recent month?",
+      "stem": "Based on the total height of the stack, how far apart were the highest and lowest monthly combined sales over the last 12 months shown, including the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().iloc[-12:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max())\n"
+    }
+  ]
+}

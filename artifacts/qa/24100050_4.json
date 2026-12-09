@@ -1,0 +1,163 @@
+{
+  "chart_id": "24100050_4",
+  "table_id": "24100050",
+  "chart_type": "pie",
+  "time_mode": "latest_period",
+  "chart_sha256": "946314c75ff83ad24bb576826f8b7239dd583e6c59e135ce2c9bea737134989e",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "ratio",
+    "extreme_of_calculation",
+    "conditional",
+    "negated",
+    "comparison",
+    "either_or",
+    "range",
+    "rank",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "24100050_4_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Excluding the Western Europe slice, what percentage of the remaining visitors in the chart came from Northern Europe?",
+      "stem": "Excluding the Western Europe slice, what percentage of the remaining visitors in the chart came from Northern Europe?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Country of residence\")[\"VALUE\"]\n    rest = s.drop(\"Western Europe\")\n    return float(rest[\"Northern Europe\"] / rest.sum() * 100)\n"
+    },
+    {
+      "id": "24100050_4_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "About what percentage of the whole ring does the Western Europe slice make up?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "About what percentage of the whole ring does the Western Europe slice make up?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _share(data):\n    s = data.set_index(\"Country of residence\")[\"VALUE\"]\n    return s[\"Western Europe\"] / s.sum() * 100\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _share(data), step=5, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _share(data), step=5, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "24100050_4_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which sub-region's share of the ring is closest to exactly one quarter?",
+      "stem": "Which sub-region's share of the ring is closest to exactly one quarter?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Country of residence\")[\"VALUE\"]\n    d = (s / s.sum() - 0.25).abs().sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "24100050_4_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the number of visitors in the third-largest slice grew by {p:.0f}% and the other slices' visitor numbers stayed the same, would it overtake the second-largest slice?",
+      "stem": "If the number of visitors in the third-largest slice grew by {p:.0f}% and the other slices' visitor numbers stayed the same, would it overtake the second-largest slice?",
+      "options": null,
+      "code": "def _pair(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    return v.iloc[1], v.iloc[2]\n\n\ndef fill(data):\n    second, third = _pair(data)\n    target = second / third * choose(data, [0.8, 0.88, 1.12, 1.2], salt=\"q4\")\n    return {\"p\": max(5, round((target - 1) * 100))}\n\n\ndef answer(data):\n    second, third = _pair(data)\n    return \"Yes\" if third * (1 + fill(data)[\"p\"] / 100) > second else \"No\"\n"
+    },
+    {
+      "id": "24100050_4_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: apart from the largest slice, no sub-region accounts for more than {t:.0f}% of the visitors in the chart.",
+      "stem": "True or false: apart from the largest slice, no sub-region accounts for more than {t:.0f}% of the visitors in the chart.",
+      "options": null,
+      "code": "def _second(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    return v.iloc[1] / v.sum() * 100\n\n\ndef fill(data):\n    return {\"t\": round(_second(data) * choose(data, [0.82, 0.9, 1.1, 1.18], salt=\"q5\"))}\n\n\ndef answer(data):\n    return \"True\" if _second(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "24100050_4_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Comparing the Western Europe and Northern Europe slices, by how many percentage points do their shares of the ring differ?",
+      "stem": "Comparing the Western Europe and Northern Europe slices, by how many percentage points do their shares of the ring differ?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Country of residence\")[\"VALUE\"]\n    sh = s / s.sum() * 100\n    return float(abs(sh[\"Western Europe\"] - sh[\"Northern Europe\"]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / data[\"VALUE\"].sum() * 100)\n"
+    },
+    {
+      "id": "24100050_4_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the Western Europe slice larger or smaller than the Northern Europe and Southern Europe slices put together?",
+      "stem": "Is the Western Europe slice larger or smaller than the Northern Europe and Southern Europe slices put together?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Country of residence\")[\"VALUE\"]\n    other = s[\"Northern Europe\"] + s[\"Southern Europe\"]\n    if s[\"Western Europe\"] == other:\n        return None\n    return \"larger\" if s[\"Western Europe\"] > other else \"smaller\"\n"
+    },
+    {
+      "id": "24100050_4_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "How many percentage points separate the largest share from the smallest share among the four sub-regions in the chart?",
+      "stem": "How many percentage points separate the largest share from the smallest share among the four sub-regions in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    sh = data[\"VALUE\"] / data[\"VALUE\"].sum() * 100\n    return float(sh.max() - sh.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / data[\"VALUE\"].sum() * 100)\n"
+    },
+    {
+      "id": "24100050_4_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ordering the slices from largest to smallest, which sub-region comes third?\nA) Central/Eastern Europe\nB) Northern Europe\nC) Southern Europe\nD) Western Europe",
+      "stem": "Ordering the slices from largest to smallest, which sub-region comes third?",
+      "options": {
+        "A": "Central/Eastern Europe",
+        "B": "Northern Europe",
+        "C": "Southern Europe",
+        "D": "Western Europe"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"Country of residence\")[\"VALUE\"].sort_values(ascending=False)\n    if s.iloc[2] == s.iloc[1] or s.iloc[2] == s.iloc[3]:\n        return None\n    opts = [\"Central/Eastern Europe\", \"Northern Europe\", \"Southern Europe\", \"Western Europe\"]\n    return \"ABCD\"[opts.index(s.index[2])]\n"
+    },
+    {
+      "id": "24100050_4_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What share of the visitors in the chart came from East Mediterranean Europe?",
+      "stem": "What share of the visitors in the chart came from East Mediterranean Europe?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

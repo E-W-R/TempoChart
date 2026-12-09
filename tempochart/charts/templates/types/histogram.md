@@ -1,0 +1,8 @@
+Bars counting observations per bin. At least 20 observations; 6–14 equal-width bins.
+
+- `latest_period`: the observations are many members of one dimension (20–120: products, industries, cities) at the latest period, all in one unit and comparable. Use members at one level of the hierarchy, not a total together with its parts. List them or derive them from member names (never from values), and make sure all have data.
+- `window`: the observations are one series' monthly values over the last 24–240 periods, ending at the latest. Pick a series that fluctuates around a level rather than one that only climbs (period-to-period changes can be computed in `draw` from one extra leading period when levels trend strongly). **Mark where the latest period's value falls**: a labelled vertical line or a highlighted bin named in the legend.
+- Compute round, equal bin edges from the data in `draw` (a "nice" step of 1, 2, 2.5 or 5 × 10^k chosen so that there are 6–14 bins covering every observation). Put the value-axis ticks on bin edges, so a reader can tell each bin's range. Bins are closed on the left, `[a, b)`, and the last one also includes its right edge. Use `numpy.histogram` with those edges and draw the counts as bars, so every library bins alike.
+- The count axis starts at zero and has integer ticks. Its title says what is counted ("number of cities", "number of months").
+- At most two overlaid or side-by-side distributions, clearly distinguishable; one is usually better.
+- The title names what one observation is, and the period (or the window's length, such as "last 120 months").

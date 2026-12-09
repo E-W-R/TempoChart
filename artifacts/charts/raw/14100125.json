@@ -1,0 +1,90 @@
+{
+  "table_id": "14100125",
+  "created": "2026-11-23T23:22:04+00:00",
+  "slots": [
+    {
+      "chart_id": "14100125_1",
+      "table_id": "14100125",
+      "slot": 1,
+      "library": "matplotlib",
+      "style": {
+        "style": "classic"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    },
+    {
+      "chart_id": "14100125_2",
+      "table_id": "14100125",
+      "slot": 2,
+      "library": "seaborn",
+      "style": {
+        "style": "darkgrid",
+        "palette": "Set2",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "14100125_3",
+      "table_id": "14100125",
+      "slot": 3,
+      "library": "altair",
+      "style": {
+        "theme": "urbaninstitute"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    },
+    {
+      "chart_id": "14100125_4",
+      "table_id": "14100125",
+      "slot": 4,
+      "library": "plotly",
+      "style": {
+        "template": "plotly_white+xgridoff"
+      },
+      "look_ideas": [
+        "sort categories by value",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "## Table\n\nTable 14100125: Reason for leaving job during previous year, monthly, unadjusted for seasonality\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Reason, Characteristics, Gender, Age group, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Persons in thousands\n4757 of 9009 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 50.8 years. Available series have 2.7-50.8 years of unbroken data up to the latest period (median 50.8, middle half 50.8-50.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador\n    - Prince Edward Island\n    - Nova Scotia\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia\n\nDimension 'Reason' (13 members):\n  - Total, all reasons\n  - Job leavers\n    - Own illness or disability\n    - Personal or family reasons\n    - Going to school\n    - Dissatisfied\n    - Retired\n    - Other reasons\n  - Jobs losers\n    - Permanent layoff\n    - Temporary layoff\n  - Have not worked in last year\n  - Never worked\n\nDimension 'Characteristics' (3 members):\n  - Total, unemployed and not in the labour force\n    - Unemployed\n    - Not in the labour force\n\nDimension 'Gender' (3 members):\n  - Total - Gender\n    - Men+\n    - Women+\n\nDimension 'Age group' (7 members):\n  - 15 years and over\n    - 15 to 24 years\n    - 25 years and over\n    - 25 to 54 years\n    - 55 years and over\n    - 55 to 64 years\n    - 65 years and over {~35 y}\n\n## Chart slots\n\n- Slot 1: library **matplotlib** (draw returns a matplotlib Figure); style preset style='classic'. Look ideas: put the legend outside the plotting area (top or right); emphasise one series in a strong colour and mute the others.\n- Slot 2: library **seaborn** (draw returns a matplotlib Figure); style preset style='darkgrid', palette='Set2', context='paper'. Look ideas: label series directly at the end of their lines or next to their marks instead of a legend; larger, bolder title with a smaller, lighter axis font.\n- Slot 3: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='urbaninstitute'. Look ideas: visible markers on data points; a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n- Slot 4: library **plotly** (draw returns a plotly go.Figure); style preset template='plotly_white+xgridoff'. Look ideas: sort categories by value; shortened, wrapped category labels (record the mapping in spec['labels']).\n\n## Constraints for this table\n\n- 4 different `CHART_TYPE`s, with at least one `time_axis` and at least one `latest_period` chart.\n- At least one `time_axis` chart reaches back several years or more, as far as its series allow, unless the History line rules that out.\n- Chart types written so far across the benchmark (32 charts over 8 tables): line 4, multi_line 6, bar 6, grouped_bar 3, stacked_bar 3, area 3, pie 2, heatmap 3, scatter 2. When several types suit this table equally well, prefer the under-used ones. Don't force a type the table can't support well.\n"
+  },
+  "response": {
+    "id": "465da8ba-2b8b-4ad2-8c37-cb3012f914c8",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 10956,
+      "cache_creation_input_tokens": 1914,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.2352262,
+    "duration_ms": 94832,
+    "text": "<chart slot=\"1\">\n<idea>Unemployed job losers in Canada by broad age group, sampled in the same month each year over the full history. The latest point shows whether core-age layoffs are rising or falling against youth and older workers.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.ticker as mticker\nimport matplotlib.dates as mdates\n\nCHART_TYPE = \"multi_line\"\nTIME_MODE = \"time_axis\"\n\nAGES = [\"15 to 24 years\", \"25 to 54 years\", \"55 years and over\"]\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Reason\"].eq(\"Jobs losers\")\n         & df[\"Characteristics\"].eq(\"Unemployed\") & df[\"Gender\"].eq(\"Total - Gender\")\n         & df[\"Age group\"].isin(AGES))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\")[\"Age group\"].nunique().reindex(periods, fill_value=0).eq(len(AGES))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == since[-1].month]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values([\"Age group\", \"period_start\"])\n\n\ndef draw(data):\n    w = data.pivot_table(index=\"period_start\", columns=\"Age group\", values=\"VALUE\").sort_index()\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    styles = {\n        \"25 to 54 years\": dict(color=\"#c0392b\", lw=2.6, marker=\"o\", ms=4, zorder=3),\n        \"15 to 24 years\": dict(color=\"#8c8c8c\", lw=1.4, marker=\"s\", ms=3, ls=\"--\"),\n        \"55 years and over\": dict(color=\"#4d4d4d\", lw=1.4, marker=\"^\", ms=3, ls=\":\"),\n    }\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    for age in AGES:\n        if age in w:\n            ax.plot(w.index, w[age], label=age, **styles[age])\n    last = w.index.max()\n    ax.axvline(last, color=\"#c0392b\", lw=0.8, alpha=0.4)\n    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, p: f\"{v:,.0f}\"))\n    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=5, maxticks=9))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.set_ylabel(\"Persons (thousands)\", fontsize=10)\n    ax.set_xlabel(f\"Year ({month} of each year)\", fontsize=10)\n    ax.tick_params(labelsize=9)\n    ax.grid(True, axis=\"y\", color=\"#dddddd\", ls=\"-\", lw=0.6)\n    ax.legend(loc=\"lower center\", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=9,\n              frameon=False, title=\"Age group\", title_fontsize=9)\n    title = f\"Unemployed job losers by age group, Canada ({month} of each year)\"\n    fig.suptitle(title + \"\\nLost job in the previous year, not seasonally adjusted\", fontsize=11)\n    spec = {\"title\": title, \"x\": \"year\", \"y\": \"unemployed job losers\",\n            \"unit\": \"thousands of persons\", \"encoding\": {\"color\": \"Age group\"}}\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"2\">\n<idea>Provinces placed by the number of people who left a job through permanent versus temporary layoff in the latest month. This lets readers compare provinces and see which ones lean toward temporary layoffs.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.ticker as mticker\nimport seaborn as sns\n\nCHART_TYPE = \"scatter\"\nTIME_MODE = \"latest_period\"\n\nABBR = {\"Newfoundland and Labrador\": \"NL\", \"Prince Edward Island\": \"PE\", \"Nova Scotia\": \"NS\",\n        \"New Brunswick\": \"NB\", \"Quebec\": \"QC\", \"Ontario\": \"ON\", \"Manitoba\": \"MB\",\n        \"Saskatchewan\": \"SK\", \"Alberta\": \"AB\", \"British Columbia\": \"BC\"}\nREASONS = [\"Permanent layoff\", \"Temporary layoff\"]\n\n\ndef select(df):\n    m = (df[\"GEO\"].isin(list(ABBR)) & df[\"Reason\"].isin(REASONS)\n         & df[\"Characteristics\"].eq(\"Total, unemployed and not in the labour force\")\n         & df[\"Gender\"].eq(\"Total - Gender\") & df[\"Age group\"].eq(\"15 years and over\")\n         & df[\"period_start\"].eq(df[\"period_start\"].max()))\n    return df[m].sort_values([\"GEO\", \"Reason\"])\n\n\ndef draw(data):\n    w = data.pivot_table(index=\"GEO\", columns=\"Reason\", values=\"VALUE\").dropna().reset_index()\n    w[\"abbr\"] = w[\"GEO\"].map(ABBR)\n    w = w.sort_values(\"Permanent layoff\").reset_index(drop=True)\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    sns.scatterplot(data=w, x=\"Permanent layoff\", y=\"Temporary layoff\", ax=ax, s=80,\n                    color=\"#e76f51\", edgecolor=\"#333333\", linewidth=0.7)\n    for i, r in w.iterrows():\n        ax.annotate(r[\"abbr\"], (r[\"Permanent layoff\"], r[\"Temporary layoff\"]),\n                    xytext=(7, 5 if i % 2 == 0 else -12), textcoords=\"offset points\",\n                    fontsize=9, fontweight=\"bold\", color=\"#333333\")\n    ax.set_xscale(\"log\")\n    ax.set_yscale(\"log\")\n    fmt = mticker.FuncFormatter(lambda v, p: f\"{v:,.0f}\" if v >= 1 else f\"{v:g}\")\n    for axis in (ax.xaxis, ax.yaxis):\n        axis.set_major_locator(mticker.LogLocator(base=10, subs=(1, 2, 5)))\n        axis.set_major_formatter(fmt)\n        axis.set_minor_formatter(mticker.NullFormatter())\n    ax.margins(0.12)\n    ax.set_xlabel(\"Permanent layoff (thousands of persons, log scale)\", fontsize=8, color=\"#555555\")\n    ax.set_ylabel(\"Temporary layoff (thousands of persons, log scale)\", fontsize=8, color=\"#555555\")\n    ax.tick_params(labelsize=8, colors=\"#555555\")\n    title = f\"Permanent vs temporary layoffs by province, {period}\"\n    fig.suptitle(title, fontsize=13, fontweight=\"bold\")\n    ax.set_title(\"Lost job in previous year, unemployed or not in labour force, 15+, unadjusted\",\n                 fontsize=8, color=\"#555555\")\n    spec = {\"title\": title, \"x\": \"permanent layoff\", \"y\": \"temporary layoff\",\n            \"unit\": \"thousands of persons\",\n            \"encoding\": {\"point\": \"GEO\", \"x\": \"Reason\", \"y\": \"Reason\"}, \"labels\": ABBR}\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"3\">\n<idea>Monthly stacked reasons why people now outside the labour force left their job in the past two years. The seasonal swings in going to school and retirement change the mix in the latest month.</idea>\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"stacked_bar\"\nTIME_MODE = \"time_axis\"\n\nSHORT = {\"Own illness or disability\": \"Illness or disability\",\n         \"Personal or family reasons\": \"Personal or family\",\n         \"Going to school\": \"Going to school\", \"Dissatisfied\": \"Dissatisfied\",\n         \"Retired\": \"Retired\", \"Other reasons\": \"Other reasons\"}\n\n\ndef select(df):\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Reason\"].isin(list(SHORT))\n         & df[\"Characteristics\"].eq(\"Not in the labour force\")\n         & df[\"Gender\"].eq(\"Total - Gender\") & df[\"Age group\"].eq(\"15 years and over\")\n         & df[\"period_start\"].isin(periods[-24:]))\n    return df[m].sort_values([\"period_start\", \"Reason\"])\n\n\ndef draw(data):\n    d = data.copy()\n    order = [SHORT[r] for r in SHORT]\n    d[\"Reason shown\"] = d[\"Reason\"].map(SHORT)\n    d[\"k\"] = d[\"Reason shown\"].map({r: i for i, r in enumerate(order)})\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"Job leavers not in the labour force by reason, Canada, to {period}\"\n    chart = alt.Chart(d).mark_bar(stroke=\"white\", strokeWidth=0.4).encode(\n        x=alt.X(\"yearmonth(period_start):O\", title=None,\n                axis=alt.Axis(format=\"%b %y\", labelAngle=-45, labelFontSize=9)),\n        y=alt.Y(\"sum(VALUE):Q\", title=\"Persons (thousands)\",\n                axis=alt.Axis(format=\",.0f\", labelFontSize=10, titleFontSize=11)),\n        color=alt.Color(\"Reason shown:N\", sort=order, title=\"Reason\",\n                        scale=alt.Scale(scheme=\"tableau10\"),\n                        legend=alt.Legend(orient=\"right\", labelFontSize=10, titleFontSize=11)),\n        order=alt.Order(\"k:Q\"),\n    ).properties(title=alt.TitleParams(\n        title, subtitle=\"Left a job in the previous year, 15 years and over, not seasonally adjusted\",\n        fontSize=13, subtitleFontSize=10, anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"job leavers not in the labour force\",\n            \"unit\": \"thousands of persons\", \"encoding\": {\"color\": \"Reason\"}, \"labels\": SHORT}\n    return chart, spec\n```\n</chart>\n\n<chart slot=\"4\">\n<idea>Detailed reasons for leaving their last job among unemployed Canadians in the latest month, sorted by size. This makes the ranking of layoffs, quits and never-worked groups easy to read and compare.</idea>\n```python\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"bar\"\nTIME_MODE = \"latest_period\"\n\nLABELS = {\"Own illness or disability\": \"Own illness or<br>disability\",\n          \"Personal or family reasons\": \"Personal or<br>family reasons\",\n          \"Going to school\": \"Going to school\", \"Dissatisfied\": \"Dissatisfied\",\n          \"Retired\": \"Retired\", \"Other reasons\": \"Other reasons\",\n          \"Permanent layoff\": \"Permanent layoff\", \"Temporary layoff\": \"Temporary layoff\",\n          \"Have not worked in last year\": \"Not worked in<br>last year\",\n          \"Never worked\": \"Never worked\"}\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Reason\"].isin(list(LABELS))\n         & df[\"Characteristics\"].eq(\"Unemployed\") & df[\"Gender\"].eq(\"Total - Gender\")\n         & df[\"Age group\"].eq(\"15 years and over\")\n         & df[\"period_start\"].eq(df[\"period_start\"].max()))\n    return df[m].sort_values(\"Reason\")\n\n\ndef draw(data):\n    d = data.sort_values(\"VALUE\", ascending=True)\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"Unemployed persons by reason for leaving last job, Canada, {period}\"\n    fig = go.Figure(go.Bar(\n        x=d[\"VALUE\"], y=d[\"Reason\"].map(LABELS), orientation=\"h\",\n        marker=dict(color=\"#2a9d8f\", line=dict(color=\"#1d6f65\", width=1)),\n        hovertemplate=\"%{y}: %{x:,.1f}k<extra></extra>\"))\n    fig.update_layout(\n        title=dict(text=f\"{title}<br><sup>15 years and over, not seasonally adjusted</sup>\",\n                   font=dict(size=15), x=0.02),\n        xaxis=dict(title=\"Persons (thousands)\", tickformat=\",.0f\", showgrid=True,\n                   gridcolor=\"#e5e5e5\", nticks=8),\n        yaxis=dict(tickfont=dict(size=11), automargin=True),\n        margin=dict(l=10, r=25, t=80, b=50), bargap=0.25, showlegend=False)\n    spec = {\"title\": title, \"x\": \"unemployed persons\", \"y\": \"reason for leaving job\",\n            \"unit\": \"thousands of persons\", \"encoding\": {\"y\": \"Reason\"},\n            \"labels\": {k: v.replace(\"<br>\", \" \") for k, v in LABELS.items()}}\n    return fig, spec\n```\n</chart>"
+  }
+}

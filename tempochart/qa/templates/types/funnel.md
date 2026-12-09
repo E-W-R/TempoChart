@@ -1,0 +1,3 @@
+- Nested stages, widest first. A bar's **full width** is its value, read from the axis whose ticks give full widths. The order of stages never changes and each is a subset of the one before, so don't ask which is largest, for a rank of stages by value, or whether a stage exceeds an earlier one.
+- For `rank`, rank the drops, drop percentages or stage-to-stage percentages. Good quantities: a stage's value, the drop between stages (absolute or percent), a stage as a percentage of an earlier one, which step loses the largest share, hypothetical changes, filled-in thresholds.
+- `span(data)`: 0 to the widest bar's value.

@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100132_1",
+  "table_id": "10100132",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "7c939de0af2d7f6441b25dd066fc421e9dabdb5bd14d173c5790cc6179fef79b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "conditional",
+    "extreme_of_calculation",
+    "trend",
+    "negated",
+    "trend",
+    "ratio",
+    "range",
+    "not_applicable",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100132_1_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the first month shown and the most recent month, which index moved by more points in absolute terms, up or down: Energy or Fish?",
+      "stem": "Between the first month shown and the most recent month, which index moved by more points in absolute terms, up or down: Energy or Fish?",
+      "options": null,
+      "code": "def answer(data):\n    g = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    d = (g.iloc[-1] - g.iloc[0]).abs()\n    if d[\"Energy\"] == d[\"Fish\"]:\n        return None\n    return \"Energy\" if d[\"Energy\"] > d[\"Fish\"] else \"Fish\"\n"
+    },
+    {
+      "id": "10100132_1_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the second-highest index in the most recent month shown rose by {p:.0f}% while the highest stayed the same, would it overtake the highest?",
+      "stem": "If the second-highest index in the most recent month shown rose by {p:.0f}% while the highest stayed the same, would it overtake the highest?",
+      "options": null,
+      "code": "def _top(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest[\"VALUE\"].sort_values(ascending=False)\n    return v.iloc[0], v.iloc[1]\n\n\ndef fill(data):\n    a, b = _top(data)\n    gap = (a / b - 1) * 100\n    return {\"p\": max(1, round(gap * choose(data, [0.5, 0.7, 1.4, 1.7], salt=\"q2\")))}\n\n\ndef answer(data):\n    a, b = _top(data)\n    if a == b:\n        return None\n    return \"Yes\" if b * (1 + fill(data)[\"p\"] / 100) > a else \"No\"\n"
+    },
+    {
+      "id": "10100132_1_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the most recent month with the same month a year earlier, which row of the heatmap shows the largest percentage change in either direction?",
+      "stem": "Comparing the most recent month with the same month a year earlier, which row of the heatmap shows the largest percentage change in either direction?",
+      "options": null,
+      "code": "def answer(data):\n    g = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    c = (g.iloc[-1] / g.iloc[-13] - 1).abs().sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "10100132_1_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the Energy index in the most recent month compare with its own average over the last 12 months shown (including the most recent)?\nA) More than 10% above the average\nB) Above the average by 10% or less\nC) At the average or below it by 10% or less\nD) More than 10% below the average",
+      "stem": "How does the Energy index in the most recent month compare with its own average over the last 12 months shown (including the most recent)?",
+      "options": {
+        "A": "More than 10% above the average",
+        "B": "Above the average by 10% or less",
+        "C": "At the average or below it by 10% or less",
+        "D": "More than 10% below the average"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Commodity\"].eq(\"Energy\")].sort_values(\"period_start\")[\"VALUE\"]\n    r = s.iloc[-1] / s.iloc[-12:].mean() - 1\n    if r > 0.10:\n        return \"A\"\n    if r > 0:\n        return \"B\"\n    if r >= -0.10:\n        return \"C\"\n    return \"D\"\n"
+    },
+    {
+      "id": "10100132_1_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "rows",
+      "scoring": "relative",
+      "text": "How many of the seven rows did not have a higher index in the most recent month than in the first month shown?",
+      "stem": "How many of the seven rows did not have a higher index in the most recent month than in the first month shown?",
+      "options": null,
+      "code": "def answer(data):\n    g = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    return float((g.iloc[-1] <= g.iloc[0]).sum())\n"
+    },
+    {
+      "id": "10100132_1_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the Forestry row, by about how many index points did the value change from the same month a year earlier to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Focusing on the Forestry row, by about how many index points did the value change from the same month a year earlier to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"Commodity\"].eq(\"Forestry\")].sort_values(\"period_start\")[\"VALUE\"]\n    step = max(10, int(round(0.1 * s.iloc[-1], -1)))\n    return numeric_options(data, s.iloc[-1] - s.iloc[-13], step=step, salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100132_1_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month shown, the Energy index was how many times the Agriculture index?",
+      "stem": "In the most recent month shown, the Energy index was how many times the Agriculture index?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    return float(v[\"Energy\"] / v[\"Agriculture\"])\n"
+    },
+    {
+      "id": "10100132_1_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Based on the colour bar, how many index points separate the highest and lowest of the seven rows in the most recent month shown?",
+      "stem": "Based on the colour bar, how many index points separate the highest and lowest of the seven rows in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "10100132_1_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the Canadian-dollar-terms value of the Energy index in the most recent month shown?",
+      "stem": "What was the Canadian-dollar-terms value of the Energy index in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100132_1_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Metals & minerals index stood above {t:,.0f} in the most recent month shown.",
+      "stem": "True or false: the Metals & minerals index stood above {t:,.0f} in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    return float(latest.set_index(\"Commodity\")[\"VALUE\"][\"Metals and Minerals\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.85, 0.9, 1.1, 1.15], salt=\"q10\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    }
+  ]
+}

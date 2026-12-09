@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100132_5",
+  "table_id": "10100132",
+  "chart_type": "radar",
+  "time_mode": "two_period",
+  "chart_sha256": "d92fa0b66a88e4ca9a5269052b1e27cbc583777d77ef20e902c34b1382e8498b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "not_applicable",
+    "comparison",
+    "negated",
+    "rank",
+    "conditional",
+    "extreme_of_calculation",
+    "trend",
+    "range",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100132_5_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the earlier month and the most recent month shown, which index moved by more points in absolute terms: Forestry or Agriculture?",
+      "stem": "Between the earlier month and the most recent month shown, which index moved by more points in absolute terms: Forestry or Agriculture?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Commodity\", columns=\"period_start\", values=\"VALUE\")\n    c = (w.iloc[:, -1] - w.iloc[:, 0]).abs()\n    if c[\"Forestry\"] == c[\"Agriculture\"]:\n        return None\n    return \"Forestry\" if c[\"Forestry\"] > c[\"Agriculture\"] else \"Agriculture\"\n"
+    },
+    {
+      "id": "10100132_5_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the index value for Fish in the most recent month shown?",
+      "stem": "What was the index value for Fish in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100132_5_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the Metals and minerals index and the Agriculture index were more than {d:,.0f} points apart.",
+      "stem": "True or false: in the most recent month shown, the Metals and minerals index and the Agriculture index were more than {d:,.0f} points apart.",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    return abs(v[\"Metals and Minerals\"] - v[\"Agriculture\"])\n\n\ndef fill(data):\n    g = _gap(data)\n    off = 0.08 * float(data[\"VALUE\"].max())\n    options = [g + off, g - off] if g > 1.5 * off else [g + off]\n    return {\"d\": round(choose(data, options, salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "10100132_5_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that none of the six spokes had a lower index value in the most recent month shown than in the earlier month?",
+      "stem": "Is it true that none of the six spokes had a lower index value in the most recent month shown than in the earlier month?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Commodity\", columns=\"period_start\", values=\"VALUE\")\n    return \"No\" if (w.iloc[:, -1] < w.iloc[:, 0]).any() else \"Yes\"\n"
+    },
+    {
+      "id": "10100132_5_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the most recent month shown, which of the six spokes has the second-lowest index value?",
+      "stem": "Focusing on the most recent month shown, which of the six spokes has the second-lowest index value?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"].sort_values()\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return v.index[1]\n"
+    },
+    {
+      "id": "10100132_5_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "relative",
+      "text": "Considering only Energy, Metals and minerals, Forestry and Agriculture, and leaving out whichever of these is highest, what is the average index value of the remaining three in the most recent month shown?",
+      "stem": "Considering only Energy, Metals and minerals, Forestry and Agriculture, and leaving out whichever of these is highest, what is the average index value of the remaining three in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    g = v[[\"Energy\", \"Metals and Minerals\", \"Forestry\", \"Agriculture\"]].sort_values()\n    return float(g.iloc[:3].mean())\n"
+    },
+    {
+      "id": "10100132_5_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For which of these spokes is the most recent month's value the largest relative to (as a multiple of) its own value in the earlier month shown?\nA) Forestry\nB) Energy\nC) Agriculture\nD) Metals and minerals",
+      "stem": "For which of these spokes is the most recent month's value the largest relative to (as a multiple of) its own value in the earlier month shown?",
+      "options": {
+        "A": "Forestry",
+        "B": "Energy",
+        "C": "Agriculture",
+        "D": "Metals and minerals"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"Commodity\", columns=\"period_start\", values=\"VALUE\")\n    names = [\"Forestry\", \"Energy\", \"Agriculture\", \"Metals and Minerals\"]\n    r = (w.iloc[:, -1] / w.iloc[:, 0])[names]\n    s = r.sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return \"ABCD\"[names.index(s.index[0])]\n"
+    },
+    {
+      "id": "10100132_5_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many points did the All commodities index change from the earlier month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many points did the All commodities index change from the earlier month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _options(data):\n    s = data[data[\"Commodity\"].eq(\"Total, all commodities\")].sort_values(\"period_start\")[\"VALUE\"]\n    step = max(1, round(0.08 * float(data[\"VALUE\"].max())))\n    return numeric_options(data, float(s.iloc[-1] - s.iloc[0]), step=step, salt=\"q8\")\n\n\ndef fill(data):\n    opts, _ = _options(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _options(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100132_5_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Across the six spokes, how many index points separate the highest value from the lowest in the most recent month shown?",
+      "stem": "Across the six spokes, how many index points separate the highest value from the lowest in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "10100132_5_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on the most recent month shown, the Energy index is how many times the Total excl. energy index?",
+      "stem": "Based on the most recent month shown, the Energy index is how many times the Total excl. energy index?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    return float(v[\"Energy\"] / v[\"Total excluding energy\"])\n"
+    }
+  ]
+}

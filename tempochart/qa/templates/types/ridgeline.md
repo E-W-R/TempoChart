@@ -1,0 +1,5 @@
+- One density curve per row, a marker for the most recent value and usually a median marker. Read them from the value axis: the most recent values, the medians, and where a row's marker lies relative to its own median or to another row's. Compute the median as `draw` does.
+- The curves are smoothed, so never ask for a density value, the height or position of a peak, exact extremes, or the number of periods in a range. Rough comparisons of spread aren't scorable either.
+- Every question involves the most recent value markers, or medians named as "over the last N months shown" together with the most recent values. If no median is drawn, use the most recent values only.
+- `span(data)`: lowest to highest value among the markers drawn (most recent values and medians).
+- Ideas: for how many rows is the most recent value above the median; which row's most recent value is furthest above its median; which row ranks third by most recent value; by how much the highest most recent value exceeds the highest median.

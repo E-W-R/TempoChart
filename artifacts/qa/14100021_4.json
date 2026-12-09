@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100021_4",
+  "table_id": "14100021",
+  "chart_type": "stacked_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "30e2d363343365407c1ff965bda7aa8353364647c5b3e86612656896640000d2",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "trend",
+    "trend",
+    "ratio",
+    "rank",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "negated",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100021_4_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of students with full-time jobs was above {t:,.0f} thousand in the most recent month shown.",
+      "stem": "True or false: the number of students with full-time jobs was above {t:,.0f} thousand in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    d = data[data[\"Labour force characteristics\"].eq(\"Full-time employment\")]\n    return d.sort_values(\"period_start\")[\"VALUE\"].iloc[-1]\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.75, 0.87, 1.13, 1.25], salt=\"q1\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100021_4_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the total height of the bars, by how many thousands did the number of employed students change from the same month a year earlier to the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Looking at the total height of the bars, by how many thousands did the number of employed students change from the same month a year earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    last = t.index[-1]\n    return float(t.loc[last] - t.loc[last - pd.DateOffset(years=1)])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=40, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=40, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100021_4_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Over the last 8 months shown, ending with the most recent one, in how many months was the part-time segment larger than in the bar immediately before it?",
+      "stem": "Over the last 8 months shown, ending with the most recent one, in how many months was the part-time segment larger than in the bar immediately before it?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Labour force characteristics\"].eq(\"Part-time employment\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.diff().iloc[-8:] > 0).sum())\n"
+    },
+    {
+      "id": "14100021_4_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of all employed students in the most recent month shown held full-time jobs?",
+      "stem": "What percentage of all employed students in the most recent month shown held full-time jobs?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(v[\"Full-time employment\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "14100021_4_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the last 6 months shown, up to and including the most recent one, which month ranks second-highest for part-time student employment?",
+      "stem": "Among the last 6 months shown, up to and including the most recent one, which month ranks second-highest for part-time student employment?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Labour force characteristics\"].eq(\"Part-time employment\")]\n    s = d.set_index(\"period_start\")[\"VALUE\"].sort_index().iloc[-6:]\n    s = s.sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1] or s.iloc[1] == s.iloc[2]:\n        return None\n    return pd.Timestamp(s.index[1])\n"
+    },
+    {
+      "id": "14100021_4_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of unemployed students aged 15 to 24 in Canada in the most recent month shown?",
+      "stem": "What was the number of unemployed students aged 15 to 24 in Canada in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100021_4_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on total bar heights across all the months shown, is the most recent month's number of employed students closer to the highest total or the lowest total?",
+      "stem": "Based on total bar heights across all the months shown, is the most recent month's number of employed students closer to the highest total or the lowest total?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    up = t.max() - t.iloc[-1]\n    down = t.iloc[-1] - t.min()\n    if abs(up - down) < 1e-9:\n        return None\n    return \"the highest total\" if up < down else \"the lowest total\"\n"
+    },
+    {
+      "id": "14100021_4_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compare the full-time share of each month's total bar. In which of these months did full-time jobs make up the largest share of student employment?\nA) The most recent month shown\nB) The month shown just before the most recent one\nC) The same month a year before the most recent one\nD) The first month shown",
+      "stem": "Compare the full-time share of each month's total bar. In which of these months did full-time jobs make up the largest share of student employment?",
+      "options": {
+        "A": "The most recent month shown",
+        "B": "The month shown just before the most recent one",
+        "C": "The same month a year before the most recent one",
+        "D": "The first month shown"
+      },
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"period_start\", columns=\"Labour force characteristics\", values=\"VALUE\").sort_index()\n    s = p[\"Full-time employment\"] / p.sum(axis=1)\n    last = s.index[-1]\n    v = [s.iloc[-1], s.iloc[-2], s.loc[last - pd.DateOffset(years=1)], s.iloc[0]]\n    r = sorted(v, reverse=True)\n    if r[0] == r[1]:\n        return None\n    return \"ABCD\"[v.index(r[0])]\n"
+    },
+    {
+      "id": "14100021_4_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that none of the three months shown just before the most recent month had a larger full-time segment than the most recent month?",
+      "stem": "Is it true that none of the three months shown just before the most recent month had a larger full-time segment than the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Labour force characteristics\"].eq(\"Full-time employment\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"]\n    return \"Yes\" if s.iloc[-4:-1].max() <= s.iloc[-1] else \"No\"\n"
+    },
+    {
+      "id": "14100021_4_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Focusing on the last 8 months shown, ending with the most recent one, how far apart are the highest and lowest totals of employed students (full-time and part-time combined)?",
+      "stem": "Focusing on the last 8 months shown, ending with the most recent one, how far apart are the highest and lowest totals of employed students (full-time and part-time combined)?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().iloc[-8:]\n    return float(t.max() - t.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max())\n"
+    }
+  ]
+}

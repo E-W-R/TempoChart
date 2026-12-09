@@ -1,0 +1,163 @@
+{
+  "chart_id": "24100050_5",
+  "table_id": "24100050",
+  "chart_type": "ridgeline",
+  "time_mode": "window",
+  "chart_sha256": "0638abdbdd736782c5b09690c31d7e10f6b92404e97f1bb89d6129d0adfe2361",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "not_applicable",
+    "comparison",
+    "range",
+    "ratio",
+    "either_or",
+    "either_or",
+    "rank",
+    "negated",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "24100050_5_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "visitors",
+      "scoring": "span",
+      "text": "Looking at how far each region's latest-month marker lies from its own median marker for the 36 months ending at the latest month, in either direction, how many visitors is the largest such gap?",
+      "stem": "Looking at how far each region's latest-month marker lies from its own median marker for the 36 months ending at the latest month, in either direction, how many visitors is the largest such gap?",
+      "options": null,
+      "code": "def _marks(data):\n    col = \"Country of residence\"\n    med = data.groupby(col)[\"VALUE\"].median()\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(col)[\"VALUE\"]\n    return latest, med\n\n\ndef answer(data):\n    latest, med = _marks(data)\n    return float((latest - med).abs().max())\n\n\ndef span(data):\n    latest, med = _marks(data)\n    v = pd.concat([latest, med])\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "24100050_5_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of visitors to Canada from Southern Europe in the latest month marked?",
+      "stem": "What was the number of visitors to Canada from Southern Europe in the latest month marked?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "24100050_5_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Subtracting Southern Asia's latest-month number of visitors from Northeast Asia's, which difference (in visitors) is closest to what the chart shows?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Subtracting Southern Asia's latest-month number of visitors from Northeast Asia's, which difference (in visitors) is closest to what the chart shows?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    col = \"Country of residence\"\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(col)[\"VALUE\"]\n    d = float(latest[\"Northeast Asia\"] - latest[\"Southern Asia\"])\n    return numeric_options(data, d, step=10000, n=4, salt=\"q3\", ndigits=-3)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "24100050_5_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "visitors",
+      "scoring": "span",
+      "text": "How wide, in visitors, is the spread between the highest and the lowest latest-month values among the six regions?",
+      "stem": "How wide, in visitors, is the spread between the highest and the lowest latest-month values among the six regions?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.max() - latest.min())\n\n\ndef span(data):\n    med = data.groupby(\"Country of residence\")[\"VALUE\"].median()\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    v = pd.concat([latest, med])\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "24100050_5_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Western Europe's latest-month number of visitors is how many times its median over the last 36 months shown?",
+      "stem": "Western Europe's latest-month number of visitors is how many times its median over the last 36 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Country of residence\"].eq(\"Western Europe\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.median())\n"
+    },
+    {
+      "id": "24100050_5_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is Northern Europe's latest-month value closer to the latest-month value of Western Europe or of Northeast Asia?",
+      "stem": "Is Northern Europe's latest-month value closer to the latest-month value of Western Europe or of Northeast Asia?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Country of residence\")[\"VALUE\"]\n    a = abs(latest[\"Northern Europe\"] - latest[\"Western Europe\"])\n    b = abs(latest[\"Northern Europe\"] - latest[\"Northeast Asia\"])\n    if a == b:\n        return None\n    return \"Western Europe\" if a < b else \"Northeast Asia\"\n"
+    },
+    {
+      "id": "24100050_5_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Taken together, is the average of the six regions' latest-month values above or below the average of their six medians over the last 36 months shown?",
+      "stem": "Taken together, is the average of the six regions' latest-month values above or below the average of their six medians over the last 36 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    med = data.groupby(\"Country of residence\")[\"VALUE\"].median()\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    if latest.mean() == med.mean():\n        return None\n    return \"above\" if latest.mean() > med.mean() else \"below\"\n"
+    },
+    {
+      "id": "24100050_5_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest latest-month value, where does North America (excl. U.S.) stand among the six regions?\nA) First or second\nB) Third\nC) Fourth\nD) Fifth or sixth",
+      "stem": "Counting from the highest latest-month value, where does North America (excl. U.S.) stand among the six regions?",
+      "options": {
+        "A": "First or second",
+        "B": "Third",
+        "C": "Fourth",
+        "D": "Fifth or sixth"
+      },
+      "code": "def answer(data):\n    na = \"North America, countries other than the United States of America\"\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Country of residence\")[\"VALUE\"]\n    if latest.eq(latest[na]).sum() > 1:\n        return None\n    r = int((latest > latest[na]).sum()) + 1\n    return {1: \"A\", 2: \"A\", 3: \"B\", 4: \"C\", 5: \"D\", 6: \"D\"}[r]\n"
+    },
+    {
+      "id": "24100050_5_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: neither Southern Asia nor Australasia had a latest-month value above its own median over the last 36 months shown.",
+      "stem": "True or false: neither Southern Asia nor Australasia had a latest-month value above its own median over the last 36 months shown.",
+      "options": null,
+      "code": "def answer(data):\n    col = \"Country of residence\"\n    med = data.groupby(col)[\"VALUE\"].median()\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(col)[\"VALUE\"]\n    above = [latest[c] > med[c] for c in [\"Southern Asia\", \"Australasia\"]]\n    return \"False\" if any(above) else \"True\"\n"
+    },
+    {
+      "id": "24100050_5_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the number of visitors from Northeast Asia rose by 10% from its latest-month value, would it be above {t:,.0f}?",
+      "stem": "If the number of visitors from Northeast Asia rose by 10% from its latest-month value, would it be above {t:,.0f}?",
+      "options": null,
+      "code": "def _raised(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Country of residence\")[\"VALUE\"]\n    return float(latest[\"Northeast Asia\"]) * 1.1\n\n\ndef fill(data):\n    return {\"t\": round(_raised(data) * choose(data, [0.85, 0.92, 1.08, 1.15], salt=\"q10\"), -3)}\n\n\ndef answer(data):\n    return \"Yes\" if _raised(data) > fill(data)[\"t\"] else \"No\"\n"
+    }
+  ]
+}

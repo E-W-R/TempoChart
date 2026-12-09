@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100127_8",
+  "table_id": "10100127",
+  "chart_type": "dumbbell",
+  "time_mode": "two_period",
+  "chart_sha256": "8d74e2a7007f5899e96dae0ad8b1f04c5df3bc1a2f8b8296c10b2501ce5f82ef",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "ratio",
+    "trend",
+    "range",
+    "either_or",
+    "rank",
+    "negated",
+    "conditional",
+    "not_applicable",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100127_8_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which reserve asset shows the smallest percentage change, in either direction, between the earlier month shown and the most recent month?",
+      "stem": "Which reserve asset shows the smallest percentage change, in either direction, between the earlier month shown and the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"Type of reserve\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    c = (p.iloc[:, -1] / p.iloc[:, 0] - 1).abs().sort_values()\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "10100127_8_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month shown, the value for \"Other foreign currencies\" was how many times the value for \"Special drawing rights\"?",
+      "stem": "In the most recent month shown, the value for \"Other foreign currencies\" was how many times the value for \"Special drawing rights\"?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of reserve\")[\"VALUE\"]\n    return float(v[\"Convertible foreign currencies, other than United States\"] / v[\"Special drawing rights\"])\n"
+    },
+    {
+      "id": "10100127_8_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the \"US dollars\" row, by about what percentage did holdings change from the earlier month shown to the most recent month?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "Focusing on the \"US dollars\" row, by about what percentage did holdings change from the earlier month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _options(data):\n    s = data[data[\"Type of reserve\"].eq(\"Convertible foreign currencies, United States dollars\")]\n    s = s.sort_values(\"period_start\")[\"VALUE\"]\n    change = 100 * (s.iloc[-1] / s.iloc[0] - 1)\n    return numeric_options(data, change, step=20, salt=\"q3\")\n\n\ndef fill(data):\n    opts, _ = _options(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _options(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_8_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "How wide is the spread of the most recent values across the four reserve assets, expressed as the highest value divided by the lowest?",
+      "stem": "How wide is the spread of the most recent values across the four reserve assets, expressed as the highest value divided by the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() / v.min())\n"
+    },
+    {
+      "id": "10100127_8_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the earlier month shown and the most recent month, which changed by the larger percentage, regardless of direction: Other foreign currencies or Reserve position in the IMF?",
+      "stem": "Between the earlier month shown and the most recent month, which changed by the larger percentage, regardless of direction: Other foreign currencies or Reserve position in the IMF?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"Type of reserve\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    c = (p.iloc[:, -1] / p.iloc[:, 0] - 1).abs()\n    a = c[\"Convertible foreign currencies, other than United States\"]\n    b = c[\"Reserve position in the International Monetary Fund (IMF)\"]\n    if a == b:\n        return None\n    return \"Other foreign currencies\" if a > b else \"Reserve position in the IMF\"\n"
+    },
+    {
+      "id": "10100127_8_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When the four assets are ranked by their most recent values, approximately how large is the second-highest holding, in billions of US dollars?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "When the four assets are ranked by their most recent values, approximately how large is the second-highest holding, in billions of US dollars?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _options(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    x = v.sort_values(ascending=False).iloc[1] / 1000\n    return numeric_options(data, x, step=max(1, round(x * 0.15)), salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _options(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _options(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_8_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the most recent value for \"Reserve position in the IMF\" was not above {p:.0f}% of its value in the earlier month shown.",
+      "stem": "True or false: the most recent value for \"Reserve position in the IMF\" was not above {p:.0f}% of its value in the earlier month shown.",
+      "options": null,
+      "code": "def _pct(data):\n    s = data[data[\"Type of reserve\"].eq(\"Reserve position in the International Monetary Fund (IMF)\")]\n    s = s.sort_values(\"period_start\")[\"VALUE\"]\n    return 100 * s.iloc[-1] / s.iloc[0]\n\n\ndef fill(data):\n    return {\"p\": round(_pct(data) * choose(data, [0.75, 0.86, 1.16, 1.3], salt=\"q7\"))}\n\n\ndef answer(data):\n    return \"False\" if _pct(data) > fill(data)[\"p\"] else \"True\"\n"
+    },
+    {
+      "id": "10100127_8_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the \"US dollars\" holding fell by {p:.0f}% from its most recent value while the other assets stayed the same, would it still be above the most recent value for \"Other foreign currencies\"?",
+      "stem": "If the \"US dollars\" holding fell by {p:.0f}% from its most recent value while the other assets stayed the same, would it still be above the most recent value for \"Other foreign currencies\"?",
+      "options": null,
+      "code": "def _vals(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of reserve\")[\"VALUE\"]\n    us = v[\"Convertible foreign currencies, United States dollars\"]\n    return us, v[\"Convertible foreign currencies, other than United States\"]\n\n\ndef fill(data):\n    us, other = _vals(data)\n    f = choose(data, [0.75, 0.85, 1.18, 1.3], salt=\"q8\")\n    return {\"p\": min(95, max(5, round(100 * (1 - f * other / us))))}\n\n\ndef answer(data):\n    us, other = _vals(data)\n    return \"Yes\" if us * (1 - fill(data)[\"p\"] / 100) > other else \"No\"\n"
+    },
+    {
+      "id": "10100127_8_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of Canada's gold holdings in the most recent month shown?",
+      "stem": "What was the value of Canada's gold holdings in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100127_8_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Compared with the \"US dollars\" holding in the most recent month shown, how large were \"Special drawing rights\" and \"Reserve position in the IMF\" combined, as a percentage of that holding?",
+      "stem": "Compared with the \"US dollars\" holding in the most recent month shown, how large were \"Special drawing rights\" and \"Reserve position in the IMF\" combined, as a percentage of that holding?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of reserve\")[\"VALUE\"]\n    both = v[\"Special drawing rights\"] + v[\"Reserve position in the International Monetary Fund (IMF)\"]\n    return float(100 * both / v[\"Convertible foreign currencies, United States dollars\"])\n"
+    }
+  ]
+}

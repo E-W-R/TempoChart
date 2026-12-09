@@ -1,0 +1,162 @@
+{
+  "chart_id": "24100050_6",
+  "table_id": "24100050",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "e1aaef306f58bc5b8af996fd90c510b0d6790ed1d0609d7d03126328cb2e51a1",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "negated",
+    "trend",
+    "ratio",
+    "range",
+    "not_applicable",
+    "conditional",
+    "rank",
+    "comparison",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "24100050_6_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "periods",
+      "scoring": "relative",
+      "text": "Following the Cent./East. Europe line from the first month shown to the most recent one, in how many months was its rank different from its rank in the month just before?",
+      "stem": "Following the Cent./East. Europe line from the first month shown to the most recent one, in how many months was its rank different from its rank in the month just before?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")[\"Central/Eastern Europe\"]\n    return float((r.diff().iloc[1:] != 0).sum())\n"
+    },
+    {
+      "id": "24100050_6_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Southeast Asia did not rank among the top {k} regions in the most recent month shown.",
+      "stem": "True or false: Southeast Asia did not rank among the top {k} regions in the most recent month shown.",
+      "options": null,
+      "code": "def _rank(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    return int(w.rank(axis=1, ascending=False, method=\"min\")[\"Southeast Asia\"].iloc[-1])\n\n\ndef fill(data):\n    r = _rank(data)\n    opts = [k for k in (r - 1, r) if 2 <= k <= 7] or [2]\n    return {\"k\": choose(data, opts, salt=\"q2\")}\n\n\ndef answer(data):\n    return \"True\" if _rank(data) > fill(data)[\"k\"] else \"False\"\n"
+    },
+    {
+      "id": "24100050_6_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does Australasia's rank in the most recent month shown compare with its rank in the first month shown?\nA) It moved up\nB) It moved down\nC) It is the same",
+      "stem": "How does Australasia's rank in the most recent month shown compare with its rank in the first month shown?",
+      "options": {
+        "A": "It moved up",
+        "B": "It moved down",
+        "C": "It is the same"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")[\"Australasia\"]\n    d = r.iloc[-1] - r.iloc[0]\n    return \"A\" if d < 0 else \"B\" if d > 0 else \"C\"\n"
+    },
+    {
+      "id": "24100050_6_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Counting every month from the first shown through the most recent one, in what percentage of them did Southern Europe hold a better rank than South America?",
+      "stem": "Counting every month from the first shown through the most recent one, in what percentage of them did Southern Europe hold a better rank than South America?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")\n    return float((r[\"Southern Europe\"] < r[\"South America\"]).mean() * 100)\n"
+    },
+    {
+      "id": "24100050_6_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Over the last 8 months shown, ending with the most recent one, how many places separate the Caribbean's best rank from its worst rank?",
+      "stem": "Over the last 8 months shown, ending with the most recent one, how many places separate the Caribbean's best rank from its worst rank?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")[\"Caribbean\"].iloc[-8:]\n    return float(r.max() - r.min())\n"
+    },
+    {
+      "id": "24100050_6_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was Southern Asia's rank in the most recent month shown?",
+      "stem": "What was Southern Asia's rank in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "24100050_6_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the regions that hold ranks 1 to 4 in the most recent month shown, which one had the worst rank in the first month shown?",
+      "stem": "Considering only the regions that hold ranks 1 to 4 in the most recent month shown, which one had the worst rank in the first month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")\n    top = r.columns[r.iloc[-1] <= 4]\n    first = r.iloc[0][top]\n    worst = first[first == first.max()]\n    if len(worst) != 1:\n        return None\n    return worst.index[0]\n"
+    },
+    {
+      "id": "24100050_6_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Take the region that ranked sixth six months before the most recent month shown. What rank does it hold in the most recent month?\nA) {o0}\nB) {o1}\nC) {o2}\nD) {o3}",
+      "stem": "Take the region that ranked sixth six months before the most recent month shown. What rank does it hold in the most recent month?",
+      "options": {
+        "A": "{o0}",
+        "B": "{o1}",
+        "C": "{o2}",
+        "D": "{o3}"
+      },
+      "code": "def _rank(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")\n    past = r.iloc[-7]\n    name = past[past == 6].index\n    if len(name) != 1:\n        return None\n    return int(r.iloc[-1][name[0]])\n\n\ndef fill(data):\n    v = _rank(data)\n    starts = [s for s in range(1, 6) if s <= v <= s + 3]\n    s = choose(data, starts, salt=\"q8\")\n    return {f\"o{i}\": s + i for i in range(4)}\n\n\ndef answer(data):\n    v = _rank(data)\n    if v is None:\n        return None\n    return \"ABCD\"[v - fill(data)[\"o0\"]]\n"
+    },
+    {
+      "id": "24100050_6_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, did the Middle East rank above both the Caribbean and Cent./East. Europe?",
+      "stem": "In the most recent month shown, did the Middle East rank above both the Caribbean and Cent./East. Europe?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    m = r[\"Middle East\"]\n    return \"Yes\" if m < r[\"Caribbean\"] and m < r[\"Central/Eastern Europe\"] else \"No\"\n"
+    },
+    {
+      "id": "24100050_6_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Based on each region's move between the previous month and the most recent month shown, up or down, what is the largest number of places that any one region moved?",
+      "stem": "Based on each region's move between the previous month and the most recent month shown, up or down, what is the largest number of places that any one region moved?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Country of residence\", values=\"VALUE\").sort_index()\n    r = w.rank(axis=1, ascending=False, method=\"min\")\n    return float((r.iloc[-1] - r.iloc[-2]).abs().max())\n"
+    }
+  ]
+}

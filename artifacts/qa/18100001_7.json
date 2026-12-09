@@ -1,0 +1,170 @@
+{
+  "chart_id": "18100001_7",
+  "table_id": "18100001",
+  "chart_type": "candlestick",
+  "time_mode": "time_axis",
+  "chart_sha256": "8aece02f0a5e6ab27044f840bf8d33de3f4adcae98ab92160e8c12b72db4b5e4",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "negated",
+    "ratio",
+    "extreme_of_calculation",
+    "conditional",
+    "trend",
+    "not_applicable",
+    "either_or",
+    "rank",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_7_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the most recent candle closed above {t:,.0f} cents per litre.",
+      "stem": "True or false: the most recent candle closed above {t:,.0f} cents per litre.",
+      "options": null,
+      "code": "def fill(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"]\n    s = d.max() - d.min()\n    k = choose(data, [-0.12, -0.06, 0.06, 0.12], salt=\"q1\")\n    return {\"t\": round(d.iloc[-1] + k * s)}\n\n\ndef answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"]\n    return \"True\" if d.iloc[-1] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100001_7_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "candles",
+      "scoring": "relative",
+      "text": "Of the 12 candles immediately before the most recent one, how many did not reach the most recent candle's close, even at their highest point?",
+      "stem": "Of the 12 candles immediately before the most recent one, how many did not reach the most recent candle's close, even at their highest point?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\").reset_index(drop=True)\n    h = d.groupby(d.index // 6)[\"VALUE\"].max()\n    if len(h) < 13:\n        return None\n    return float((h.iloc[-13:-1] < d[\"VALUE\"].iloc[-1]).sum())\n"
+    },
+    {
+      "id": "18100001_7_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The most recent candle's close is how many times the lowest low reached by any candle shown, up to and including the most recent one?",
+      "stem": "The most recent candle's close is how many times the lowest low reached by any candle shown, up to and including the most recent one?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(d.iloc[-1] / d.min())\n"
+    },
+    {
+      "id": "18100001_7_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the last 5 candles shown, which one has the longest body (the largest gap between open and close, in either direction)?\nA) The most recent candle\nB) One candle before the most recent\nC) Two candles before the most recent\nD) Three candles before the most recent\nE) Four candles before the most recent",
+      "stem": "Focusing on the last 5 candles shown, which one has the longest body (the largest gap between open and close, in either direction)?",
+      "options": {
+        "A": "The most recent candle",
+        "B": "One candle before the most recent",
+        "C": "Two candles before the most recent",
+        "D": "Three candles before the most recent",
+        "E": "Four candles before the most recent"
+      },
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\").reset_index(drop=True)\n    g = d.groupby(d.index // 6)[\"VALUE\"]\n    body = (g.last() - g.first()).abs().round(6).tolist()[-5:][::-1]\n    if len(body) < 5 or body.count(max(body)) > 1:\n        return None\n    return \"ABCDE\"[body.index(max(body))]\n"
+    },
+    {
+      "id": "18100001_7_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the price dropped by {d:,.0f} cents per litre from the most recent candle's close, would it be below the lowest low of the last 8 candles shown?",
+      "stem": "If the price dropped by {d:,.0f} cents per litre from the most recent candle's close, would it be below the lowest low of the last 8 candles shown?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    s = v.max() - v.min()\n    gap = v.iloc[-1] - v.iloc[-48:].min()\n    opts = [gap + k * s for k in (-0.1, -0.05, 0.05, 0.1) if gap + k * s >= 0.02 * s]\n    return {\"d\": round(choose(data, opts, salt=\"q5\"))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return \"Yes\" if v.iloc[-1] - fill(data)[\"d\"] < v.iloc[-48:].min() else \"No\"\n"
+    },
+    {
+      "id": "18100001_7_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "By how many cents per litre did the price change from the previous candle's close to the most recent candle's close (negative if it fell)?",
+      "stem": "By how many cents per litre did the price change from the previous candle's close to the most recent candle's close (negative if it fell)?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\").reset_index(drop=True)\n    c = d.groupby(d.index // 6)[\"VALUE\"].last()\n    return float(c.iloc[-1] - c.iloc[-2])\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100001_7_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the price of premium unleaded gasoline in Toronto at the close of the most recent candle?",
+      "stem": "What was the price of premium unleaded gasoline in Toronto at the close of the most recent candle?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_7_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering the last 12 candles shown, is the most recent candle's close nearer to the highest high or the lowest low of that group?",
+      "stem": "Considering the last 12 candles shown, is the most recent candle's close nearer to the highest high or the lowest low of that group?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-72:]\n    up = round(v.max() - v.iloc[-1], 6)\n    down = round(v.iloc[-1] - v.min(), 6)\n    if up == down:\n        return None\n    return \"the highest high\" if up < down else \"the lowest low\"\n"
+    },
+    {
+      "id": "18100001_7_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Where does the most recent candle's high rank, counting from the highest, among the highs of the last 8 candles shown?\nA) First\nB) Second\nC) Third\nD) Fourth\nE) Fifth or lower",
+      "stem": "Where does the most recent candle's high rank, counting from the highest, among the highs of the last 8 candles shown?",
+      "options": {
+        "A": "First",
+        "B": "Second",
+        "C": "Third",
+        "D": "Fourth",
+        "E": "Fifth or lower"
+      },
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\").reset_index(drop=True)\n    h = d.groupby(d.index // 6)[\"VALUE\"].max().iloc[-8:]\n    if (h == h.iloc[-1]).sum() > 1:\n        return None\n    return \"ABCDE\"[min(int((h > h.iloc[-1]).sum()), 4)]\n"
+    },
+    {
+      "id": "18100001_7_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the open of the first candle shown and the close of the most recent candle, what was the change in the diesel price, in cents per litre?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Between the open of the first candle shown and the close of the most recent candle, what was the change in the diesel price, in cents per litre?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    step = max(1, round(0.12 * (v.max() - v.min())))\n    return numeric_options(data, v.iloc[-1] - v.iloc[0], step=step, n=4, salt=\"q10\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

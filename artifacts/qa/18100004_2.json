@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_2",
+  "table_id": "18100004",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "51a67d5aa942ff51d80faf98ac8c24c49d549c49f6fba9645953fe010b78f6dc",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "trend",
+    "conditional",
+    "negated",
+    "range",
+    "either_or",
+    "trend",
+    "rank",
+    "extreme_of_calculation",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_2_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month shown, how many times as high was the Transportation index as the Clothing & footwear index?",
+      "stem": "In the most recent month shown, how many times as high was the Transportation index as the Clothing & footwear index?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Products and product groups\")[\"VALUE\"]\n    return float(v[\"Transportation\"] / v[\"Clothing and footwear\"])\n"
+    },
+    {
+      "id": "18100004_2_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking along the Food row of the heatmap, by what percentage did the index change from the first month shown to the most recent month?\nA) It fell, or rose by less than 4%\nB) It rose by at least 4% but less than 6%\nC) It rose by at least 6% but less than 8%\nD) It rose by 8% or more",
+      "stem": "Looking along the Food row of the heatmap, by what percentage did the index change from the first month shown to the most recent month?",
+      "options": {
+        "A": "It fell, or rose by less than 4%",
+        "B": "It rose by at least 4% but less than 6%",
+        "C": "It rose by at least 6% but less than 8%",
+        "D": "It rose by 8% or more"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Products and product groups\"].eq(\"Food\")].sort_values(\"period_start\")[\"VALUE\"]\n    c = (s.iloc[-1] / s.iloc[0] - 1) * 100\n    if c < 4:\n        return \"A\"\n    if c < 6:\n        return \"B\"\n    if c < 8:\n        return \"C\"\n    return \"D\"\n"
+    },
+    {
+      "id": "18100004_2_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "index, 2002=100",
+      "scoring": "relative",
+      "text": "Excluding the two components with the highest index values in the most recent month shown, what is the average index of the remaining six components in that month?",
+      "stem": "Excluding the two components with the highest index values in the most recent month shown, what is the average index of the remaining six components in that month?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    v = v.sort_values(ascending=False)\n    return float(v.iloc[2:].mean())\n"
+    },
+    {
+      "id": "18100004_2_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "components",
+      "scoring": "relative",
+      "text": "How many of the eight components did not have an index above {t:,.0f} in the most recent month shown?",
+      "stem": "How many of the eight components did not have an index above {t:,.0f} in the most recent month shown?",
+      "options": null,
+      "code": "def fill(data):\n    v = sorted(data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"])\n    mids = [round((a + b) / 2) for a, b in zip(v[:-1], v[1:]) if b - a > 5]\n    return {\"t\": choose(data, mids, salt=\"neg\")}\n\n\ndef answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "18100004_2_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Across the cells of the heatmap's most recent month, how many index points separate the highest component from the lowest?",
+      "stem": "Across the cells of the heatmap's most recent month, how many index points separate the highest component from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100004_2_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which had the higher index in the most recent month shown: Household ops. & furnishings or Recreation & education?",
+      "stem": "Which had the higher index in the most recent month shown: Household ops. & furnishings or Recreation & education?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Products and product groups\")[\"VALUE\"]\n    a = v[\"Household operations, furnishings and equipment\"]\n    b = v[\"Recreation, education and reading\"]\n    if a == b:\n        return None\n    return \"Household ops. & furnishings\" if a > b else \"Recreation & education\"\n"
+    },
+    {
+      "id": "18100004_2_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did the Transportation index reach its highest level of all the months shown in the most recent month?",
+      "stem": "Did the Transportation index reach its highest level of all the months shown in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products and product groups\"].eq(\"Transportation\")].sort_values(\"period_start\")[\"VALUE\"]\n    if s.iloc[-1] == s.iloc[:-1].max():\n        return None\n    return \"Yes\" if s.iloc[-1] > s.iloc[:-1].max() else \"No\"\n"
+    },
+    {
+      "id": "18100004_2_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the eight components by their index in the most recent month shown, approximately what is the value of the third-highest?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Ranking the eight components by their index in the most recent month shown, approximately what is the value of the third-highest?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    third = v.sort_values(ascending=False).iloc[2]\n    return numeric_options(data, third, step=9, salt=\"rank\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_2_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the first and the most recent months shown, which component's index increased by the most points between them?",
+      "stem": "Based on the first and the most recent months shown, which component's index increased by the most points between them?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Products and product groups\", values=\"VALUE\").sort_index()\n    c = (p.iloc[-1] - p.iloc[0]).round(4).sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "18100004_2_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Health & personal care index was higher than {t:,.0f} in the most recent month shown.",
+      "stem": "True or false: the Health & personal care index was higher than {t:,.0f} in the most recent month shown.",
+      "options": null,
+      "code": "def _value(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    return latest.set_index(\"Products and product groups\")[\"VALUE\"][\"Health and personal care\"]\n\n\ndef fill(data):\n    return {\"t\": round(_value(data) * choose(data, [0.92, 0.95, 1.05, 1.08], salt=\"cmp\"))}\n\n\ndef answer(data):\n    return \"True\" if _value(data) > fill(data)[\"t\"] else \"False\"\n"
+    }
+  ]
+}

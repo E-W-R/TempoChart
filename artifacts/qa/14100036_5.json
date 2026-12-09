@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100036_5",
+  "table_id": "14100036",
+  "chart_type": "box",
+  "time_mode": "window",
+  "chart_sha256": "f02aa62a5572e93f32e2aebb00c5c539c2e0530d44aadaf955aad27af5177835",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "comparison",
+    "negated",
+    "ratio",
+    "not_applicable",
+    "rank",
+    "range",
+    "conditional",
+    "extreme_of_calculation",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_5_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "For Agriculture, is the marker for the most recent month closer to the lower whisker end or the upper whisker end of its box plot?",
+      "stem": "For Agriculture, is the marker for the most recent month closer to the lower whisker end or the upper whisker end of its box plot?",
+      "options": null,
+      "code": "def answer(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    s = data[data[N].eq(\"Agriculture [111-112, 1100, 1151-1152]\")].sort_values(\"period_start\")[\"VALUE\"]\n    v = s.to_numpy(dtype=float)\n    q1, q3 = np.percentile(v, [25, 75])\n    r = 1.5 * (q3 - q1)\n    inside = v[(v >= q1 - r) & (v <= q3 + r)]\n    lo, hi = min(inside.min(), q1), max(inside.max(), q3)\n    a, b = abs(v[-1] - lo), abs(hi - v[-1])\n    if abs(a - b) < 1e-9:\n        return None\n    return \"lower whisker end\" if a < b else \"upper whisker end\"\n"
+    },
+    {
+      "id": "14100036_5_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, average weekly hours in Construction were more than {t:,.0f} hours higher than in Accommodation and food.",
+      "stem": "True or false: in the most recent month shown, average weekly hours in Construction were more than {t:,.0f} hours higher than in Accommodation and food.",
+      "options": null,
+      "code": "def _gap(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    return float(v[\"Construction [23]\"] - v[\"Accommodation and food services [72]\"])\n\n\ndef fill(data):\n    return {\"t\": max(1, round(_gap(data)) + choose(data, [-3, -2, 2, 3], salt=\"q2\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100036_5_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "industries",
+      "scoring": "relative",
+      "text": "How many of the ten industries have a most recent month marker that does not lie above the industry's own median over the last 60 months shown?",
+      "stem": "How many of the ten industries have a most recent month marker that does not lie above the industry's own median over the last 60 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    med = data.groupby(N)[\"VALUE\"].median()\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    return float(sum(v[k] <= med[k] + 1e-9 for k in med.index))\n"
+    },
+    {
+      "id": "14100036_5_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on the markers for the most recent month, average weekly hours in Forestry, fishing, mining, oil, gas are how many times those in Accommodation and food?",
+      "stem": "Based on the markers for the most recent month, average weekly hours in Forestry, fishing, mining, oil, gas are how many times those in Accommodation and food?",
+      "options": null,
+      "code": "def answer(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    a = v[\"Forestry, fishing, mining, quarrying, oil and gas [21, 113-114, 1153, 2100]\"]\n    return float(a / v[\"Accommodation and food services [72]\"])\n"
+    },
+    {
+      "id": "14100036_5_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average number of weekly hours worked in Public administration in the most recent month shown?",
+      "stem": "What was the average number of weekly hours worked in Public administration in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100036_5_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the markers for the most recent month, which industry has the second-highest average weekly hours?",
+      "stem": "Looking only at the markers for the most recent month, which industry has the second-highest average weekly hours?",
+      "options": null,
+      "code": "def answer(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    v = v.sort_values(ascending=False)\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return v.index[1]\n"
+    },
+    {
+      "id": "14100036_5_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "hours per week",
+      "scoring": "span",
+      "text": "Across the ten industries, how many hours separate the highest and the lowest marker for the most recent month?",
+      "stem": "Across the ten industries, how many hours separate the highest and the lowest marker for the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100036_5_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If average weekly hours in Forestry, fishing, mining, oil, gas fell by {d:,.0f} from the most recent month's value, would they still be above the median for Professional, scientific, technical over the last 60 months shown?",
+      "stem": "If average weekly hours in Forestry, fishing, mining, oil, gas fell by {d:,.0f} from the most recent month's value, would they still be above the median for Professional, scientific, technical over the last 60 months shown?",
+      "options": null,
+      "code": "def _gap(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    a = v[\"Forestry, fishing, mining, quarrying, oil and gas [21, 113-114, 1153, 2100]\"]\n    med = data[data[N].eq(\"Professional, scientific and technical services [54]\")][\"VALUE\"].median()\n    return float(a - med)\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data)) + choose(data, [-2, 2], salt=\"q8\"))}\n\n\ndef answer(data):\n    return \"Yes\" if _gap(data) > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "14100036_5_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For which of these industries is the most recent month's marker furthest, in either direction, from the industry's own median over the last 60 months shown?\nA) Agriculture\nB) Construction\nC) Educational services\nD) Professional, scientific, technical",
+      "stem": "For which of these industries is the most recent month's marker furthest, in either direction, from the industry's own median over the last 60 months shown?",
+      "options": {
+        "A": "Agriculture",
+        "B": "Construction",
+        "C": "Educational services",
+        "D": "Professional, scientific, technical"
+      },
+      "code": "def answer(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    names = [\"Agriculture [111-112, 1100, 1151-1152]\", \"Construction [23]\",\n             \"Educational services [61]\", \"Professional, scientific and technical services [54]\"]\n    med = data.groupby(N)[\"VALUE\"].median()\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    g = [abs(float(v[k] - med[k])) for k in names]\n    top = sorted(g, reverse=True)\n    if top[0] - top[1] < 1e-9:\n        return None\n    return \"ABCD\"[g.index(top[0])]\n"
+    },
+    {
+      "id": "14100036_5_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on Educational services, the most recent month's value is approximately what percentage of the industry's median over the last 60 months shown?\nA) {o0:,.0f}%\nB) {o1:,.0f}%\nC) {o2:,.0f}%\nD) {o3:,.0f}%",
+      "stem": "Focusing on Educational services, the most recent month's value is approximately what percentage of the industry's median over the last 60 months shown?",
+      "options": {
+        "A": "{o0:,.0f}%",
+        "B": "{o1:,.0f}%",
+        "C": "{o2:,.0f}%",
+        "D": "{o3:,.0f}%"
+      },
+      "code": "def _pct(data):\n    N = \"North American Industry Classification System (NAICS)\"\n    s = data[data[N].eq(\"Educational services [61]\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.median() * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=6, salt=\"q10\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=6, salt=\"q10\")\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

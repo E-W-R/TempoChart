@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100205_3",
+  "table_id": "18100205",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "090ac90335dfb4c8abcd2874cbd9b93c8aa191ba538f534591f037394b463cd2",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "trend",
+    "trend",
+    "ratio",
+    "comparison",
+    "not_applicable",
+    "rank",
+    "extreme_of_calculation",
+    "range",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_3_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "cities",
+      "scoring": "relative",
+      "text": "How many of the cities shown did not reach an index of {t:.0f} in the most recent month shown?",
+      "stem": "How many of the cities shown did not reach an index of {t:.0f} in the most recent month shown?",
+      "options": null,
+      "code": "def fill(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    q = choose(data, [0.3, 0.45, 0.6, 0.75], salt=\"q1\")\n    return {\"t\": round(float(v.quantile(q)))}\n\n\ndef answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v < fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "18100205_3_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many index points did Kitchener-Waterloo's index change from the first month shown to the most recent month?\nA) {o0:+.0f}\nB) {o1:+.0f}\nC) {o2:+.0f}\nD) {o3:+.0f}",
+      "stem": "By about how many index points did Kitchener-Waterloo's index change from the first month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+.0f}",
+        "B": "{o1:+.0f}",
+        "C": "{o2:+.0f}",
+        "D": "{o3:+.0f}"
+      },
+      "code": "def _change(data):\n    s = data[data[\"GEO\"].eq(\"Kitchener-Cambridge-Waterloo, Ontario\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=5, salt=\"q2\")\n    return {f\"o{i}\": int(o) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=5, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_3_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the London row, is the index lower in the most recent month shown than it was in the same month a year earlier?",
+      "stem": "Focusing on the London row, is the index lower in the most recent month shown than it was in the same month a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"London, Ontario\")].sort_values(\"period_start\")[\"VALUE\"]\n    return \"Yes\" if s.iloc[-1] < s.iloc[-13] else \"No\"\n"
+    },
+    {
+      "id": "18100205_3_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month shown, St. Catharines-Niagara's index was how many times Oshawa's?",
+      "stem": "In the most recent month shown, St. Catharines-Niagara's index was how many times Oshawa's?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"St. Catharines-Niagara, Ontario\"] / v[\"Oshawa, Ontario\"])\n"
+    },
+    {
+      "id": "18100205_3_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the indexes of Windsor and Toronto were more than {d:.0f} points apart.",
+      "stem": "True or false: in the most recent month shown, the indexes of Windsor and Toronto were more than {d:.0f} points apart.",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(abs(v[\"Windsor, Ontario\"] - v[\"Toronto, Ontario\"]))\n\n\ndef fill(data):\n    g = _gap(data)\n    d = g + choose(data, [-8, -5, 5, 8], salt=\"q5\")\n    return {\"d\": max(1, round(d))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100205_3_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the land-only price index for Hamilton in the most recent month shown?",
+      "stem": "What was the land-only price index for Hamilton in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_3_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ordering the cities from highest to lowest index in the most recent month shown, what is approximately the third-highest index value?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Ordering the cities from highest to lowest index in the most recent month shown, what is approximately the third-highest index value?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _third(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.sort_values(ascending=False).iloc[2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _third(data), step=8, salt=\"q7\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _third(data), step=8, salt=\"q7\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_3_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which city's index changed the most in percentage terms, whether up or down, between the first month shown and the most recent month?",
+      "stem": "Which city's index changed the most in percentage terms, whether up or down, between the first month shown and the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    grid = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    c = (grid.iloc[:, -1] / grid.iloc[:, 0] - 1).abs().sort_values(ascending=False)\n    if abs(c.iloc[0] - c.iloc[1]) < 1e-9:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "18100205_3_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Looking down the column for the most recent month, how many index points separate the city with the highest index from the city with the lowest?",
+      "stem": "Looking down the column for the most recent month, how many index points separate the city with the highest index from the city with the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100205_3_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the cities whose index in the most recent month shown is above the average of all the cities shown for that month, which one has the lowest index?",
+      "stem": "Considering only the cities whose index in the most recent month shown is above the average of all the cities shown for that month, which one has the lowest index?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    s = v[v > v.mean()].sort_values()\n    if len(s) == 0 or (len(s) > 1 and s.iloc[0] == s.iloc[1]):\n        return None\n    return s.index[0]\n"
+    }
+  ]
+}

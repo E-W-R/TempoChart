@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100471_6",
+  "table_id": "14100471",
+  "chart_type": "funnel",
+  "time_mode": "latest_period",
+  "chart_sha256": "a4258343dceda6ee26b4c216f99237a86c383cb18c76f998fb39d88d9a96ec0b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "not_applicable",
+    "rank",
+    "range",
+    "rank",
+    "negated",
+    "either_or",
+    "ratio",
+    "comparison",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100471_6_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Express each bar below the top one as a percentage of the bar directly above it. What is the lowest of these percentages in the chart?",
+      "stem": "Express each bar below the top one as a percentage of the bar directly above it. What is the lowest of these percentages in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    s = [v[k] for k in [\"Population\", \"Labour force\", \"Employment\", \"Full-time employment\"]]\n    return float(min(100 * s[i + 1] / s[i] for i in range(3)))\n"
+    },
+    {
+      "id": "14100471_6_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the number of women among the recent immigrants employed full-time in the chart?",
+      "stem": "What is the number of women among the recent immigrants employed full-time in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100471_6_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the three drops in number of persons between one stage and the next, about how large is the second-largest drop?\nA) {o0:,.0f} thousand\nB) {o1:,.0f} thousand\nC) {o2:,.0f} thousand\nD) {o3:,.0f} thousand",
+      "stem": "Of the three drops in number of persons between one stage and the next, about how large is the second-largest drop?",
+      "options": {
+        "A": "{o0:,.0f} thousand",
+        "B": "{o1:,.0f} thousand",
+        "C": "{o2:,.0f} thousand",
+        "D": "{o3:,.0f} thousand"
+      },
+      "code": "def _pick(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    s = [v[k] for k in [\"Population\", \"Labour force\", \"Employment\", \"Full-time employment\"]]\n    d = sorted(s[i] - s[i + 1] for i in range(3))[1]\n    step = max(30, int(round(d * 0.25 / 10)) * 10)\n    return numeric_options(data, d, step=step, n=4, salt=\"q3\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100471_6_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "How many thousand persons separate the widest bar from the narrowest bar in the funnel?",
+      "stem": "How many thousand persons separate the widest bar from the narrowest bar in the funnel?",
+      "options": null,
+      "code": "def answer(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "14100471_6_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "For each of the three steps down the funnel, consider the percentage of the upper stage that remains in the stage directly below. Ranking these three percentages from highest to lowest, what is the one in second place?",
+      "stem": "For each of the three steps down the funnel, consider the percentage of the upper stage that remains in the stage directly below. Ranking these three percentages from highest to lowest, what is the one in second place?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    s = [v[k] for k in [\"Population\", \"Labour force\", \"Employment\", \"Full-time employment\"]]\n    return float(sorted(100 * s[i + 1] / s[i] for i in range(3))[1])\n"
+    },
+    {
+      "id": "14100471_6_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of persons in the \"Employed\" stage does not exceed {t:,.0f} thousand.",
+      "stem": "True or false: the number of persons in the \"Employed\" stage does not exceed {t:,.0f} thousand.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return {\"t\": round(v[\"Employment\"] * choose(data, [0.87, 0.92, 1.08, 1.13], salt=\"q6\"), -1)}\n\n\ndef answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return \"True\" if v[\"Employment\"] <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100471_6_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with {p:.0f}% of the \"Population aged 15+\" bar, is the width of the \"Employed full-time\" bar above or below that level?",
+      "stem": "Compared with {p:.0f}% of the \"Population aged 15+\" bar, is the width of the \"Employed full-time\" bar above or below that level?",
+      "options": null,
+      "code": "def _r(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return 100 * v[\"Full-time employment\"] / v[\"Population\"]\n\n\ndef fill(data):\n    return {\"p\": round(_r(data) * choose(data, [0.86, 0.91, 1.09, 1.14], salt=\"q7\"))}\n\n\ndef answer(data):\n    r, p = _r(data), fill(data)[\"p\"]\n    if r == p:\n        return None\n    return \"above\" if r > p else \"below\"\n"
+    },
+    {
+      "id": "14100471_6_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the recent immigrants in the labour force are employed full-time, based on the chart?",
+      "stem": "What percentage of the recent immigrants in the labour force are employed full-time, based on the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(100 * v[\"Full-time employment\"] / v[\"Labour force\"])\n"
+    },
+    {
+      "id": "14100471_6_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on numbers of persons, how does the drop from \"Population aged 15+\" to \"In the labour force\" compare with the drop from \"In the labour force\" to \"Employed\"?\nA) The first drop is less than 2.5 times the second\nB) The first drop is 2.5 to 3.5 times the second\nC) The first drop is more than 3.5 times the second",
+      "stem": "Focusing on numbers of persons, how does the drop from \"Population aged 15+\" to \"In the labour force\" compare with the drop from \"In the labour force\" to \"Employed\"?",
+      "options": {
+        "A": "The first drop is less than 2.5 times the second",
+        "B": "The first drop is 2.5 to 3.5 times the second",
+        "C": "The first drop is more than 3.5 times the second"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    second = v[\"Labour force\"] - v[\"Employment\"]\n    if second <= 0:\n        return None\n    r = (v[\"Population\"] - v[\"Labour force\"]) / second\n    return \"A\" if r < 2.5 else (\"B\" if r <= 3.5 else \"C\")\n"
+    },
+    {
+      "id": "14100471_6_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the \"Employed full-time\" stage gained {d:,.0f} thousand persons while the \"Employed\" stage stayed as shown, would the \"Employed full-time\" bar become wider than the \"Employed\" bar?",
+      "stem": "If the \"Employed full-time\" stage gained {d:,.0f} thousand persons while the \"Employed\" stage stayed as shown, would the \"Employed full-time\" bar become wider than the \"Employed\" bar?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return v[\"Employment\"] - v[\"Full-time employment\"]\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.5, 0.6, 1.4, 1.5], salt=\"q10\"), -1)}\n\n\ndef answer(data):\n    g, d = _gap(data), fill(data)[\"d\"]\n    if g == d:\n        return None\n    return \"Yes\" if d > g else \"No\"\n"
+    }
+  ]
+}

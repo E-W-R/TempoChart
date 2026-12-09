@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100223_7",
+  "table_id": "14100223",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "37b64d654e34d43414e5fc47a03180d1f41af57170ff7b0b4fa43b0b5ed0d03b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "rank",
+    "not_applicable",
+    "either_or",
+    "trend",
+    "extreme_of_calculation",
+    "negated",
+    "trend",
+    "ratio",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100223_7_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the industries that moved up in rank between the first year shown and the most recent year, which one is ranked highest in the most recent year?",
+      "stem": "Considering only the industries that moved up in rank between the first year shown and the most recent year, which one is ranked highest in the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\")\n    up = r.iloc[-1][r.iloc[-1] < r.iloc[0]].sort_values()\n    if len(up) == 0 or (len(up) > 1 and up.iloc[0] == up.iloc[1]):\n        return None\n    return up.index[0]\n"
+    },
+    {
+      "id": "14100223_7_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which industry holds eighth place in the most recent year shown?\nA) Transport & warehousing\nB) Finance & insurance\nC) Wholesale trade\nD) Admin. support & waste mgmt",
+      "stem": "Which industry holds eighth place in the most recent year shown?",
+      "options": {
+        "A": "Transport & warehousing",
+        "B": "Finance & insurance",
+        "C": "Wholesale trade",
+        "D": "Admin. support & waste mgmt"
+      },
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    opts = [\n        \"Transportation and warehousing [48-49]\",\n        \"Finance and insurance [52]\",\n        \"Wholesale trade [41]\",\n        \"Administrative and support, waste management and remediation services [56]\",\n    ]\n    held = list(r[r == 8].index)\n    if len(held) != 1 or held[0] not in opts:\n        return None\n    return \"ABCD\"[opts.index(held[0])]\n"
+    },
+    {
+      "id": "14100223_7_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the rank of the Retail trade industry in the most recent year shown?",
+      "stem": "What was the rank of the Retail trade industry in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100223_7_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent year shown, which is placed nearer the top of the ranking: Finance & insurance or Wholesale trade?",
+      "stem": "In the most recent year shown, which is placed nearer the top of the ranking: Finance & insurance or Wholesale trade?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    a, b = r[\"Finance and insurance [52]\"], r[\"Wholesale trade [41]\"]\n    if a == b:\n        return None\n    return \"Finance & insurance\" if a < b else \"Wholesale trade\"\n"
+    },
+    {
+      "id": "14100223_7_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "periods",
+      "scoring": "relative",
+      "text": "Take the industry ranked third in the most recent year shown. For how many consecutive years shown, up to and including the most recent one, has it held third place?",
+      "stem": "Take the industry ranked third in the most recent year shown. For how many consecutive years shown, up to and including the most recent one, has it held third place?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\")\n    held = list(r.columns[r.iloc[-1] == 3])\n    if len(held) != 1:\n        return None\n    count = 0\n    for v in r[held[0]].tolist()[::-1]:\n        if v != 3:\n            break\n        count += 1\n    return float(count)\n"
+    },
+    {
+      "id": "14100223_7_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Comparing each industry's rank in the first year shown with its rank in the most recent year, what is the largest number of places that any industry moved, in either direction?",
+      "stem": "Comparing each industry's rank in the first year shown with its rank in the most recent year, what is the largest number of places that any industry moved, in either direction?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\")\n    return float((r.iloc[-1] - r.iloc[0]).abs().max())\n"
+    },
+    {
+      "id": "14100223_7_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: fewer than {k:d} of the industries shown are not in the same rank in the most recent year as they were in the first year shown.",
+      "stem": "True or false: fewer than {k:d} of the industries shown are not in the same rank in the most recent year as they were in the first year shown.",
+      "options": null,
+      "code": "def _count(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\")\n    return int((r.iloc[-1] != r.iloc[0]).sum())\n\n\ndef fill(data):\n    c = _count(data)\n    k = choose(data, [c - 1, c, c + 1, c + 2], salt=\"q7\")\n    return {\"k\": int(min(10, max(2, k)))}\n\n\ndef answer(data):\n    return \"True\" if _count(data) < fill(data)[\"k\"] else \"False\"\n"
+    },
+    {
+      "id": "14100223_7_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How did the rank of Transport & warehousing change from the previous year shown to the most recent one?\nA) It moved up\nB) It moved down\nC) It stayed at the same rank",
+      "stem": "How did the rank of Transport & warehousing change from the previous year shown to the most recent one?",
+      "options": {
+        "A": "It moved up",
+        "B": "It moved down",
+        "C": "It stayed at the same rank"
+      },
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\")\n    s = r[\"Transportation and warehousing [48-49]\"]\n    d = s.iloc[-1] - s.iloc[-2]\n    if d < 0:\n        return \"A\"\n    return \"B\" if d > 0 else \"C\"\n"
+    },
+    {
+      "id": "14100223_7_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Counting every year from the first one shown to the most recent, in what percentage of the years did Accommodation & food rank above Public admin.?",
+      "stem": "Counting every year from the first one shown to the most recent, in what percentage of the years did Accommodation & food rank above Public admin.?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\")\n    above = r[\"Accommodation and food services [72]\"] < r[\"Public administration [91]\"]\n    return float(above.mean() * 100)\n"
+    },
+    {
+      "id": "14100223_7_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is Professional, scientific, tech. at least {d:d} places above Admin. support & waste mgmt in the most recent year shown?",
+      "stem": "Is Professional, scientific, tech. at least {d:d} places above Admin. support & waste mgmt in the most recent year shown?",
+      "options": null,
+      "code": "def _gap(data):\n    col = \"North American Industry Classification System (NAICS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    low = r[\"Administrative and support, waste management and remediation services [56]\"]\n    return int(low - r[\"Professional, scientific and technical services [54]\"])\n\n\ndef fill(data):\n    g = _gap(data)\n    d = choose(data, [g - 1, g, g + 1, g + 2], salt=\"q10\")\n    return {\"d\": int(max(2, d))}\n\n\ndef answer(data):\n    return \"Yes\" if _gap(data) >= fill(data)[\"d\"] else \"No\"\n"
+    }
+  ]
+}

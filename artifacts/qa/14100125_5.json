@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100125_5",
+  "table_id": "14100125",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "cedc9cfcf9b023cc5ce4f7671aa8f75d5c069b7fea8ee734d25efb88288fda90",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "range",
+    "negated",
+    "either_or",
+    "extreme_of_calculation",
+    "not_applicable",
+    "ratio",
+    "comparison",
+    "comparison",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100125_5_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Leaving out the largest rectangle in the Men+ group, what percentage of the remaining Men+ area does that group's second-largest rectangle take up?",
+      "stem": "Leaving out the largest rectangle in the Men+ group, what percentage of the remaining Men+ area does that group's second-largest rectangle take up?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Men+\")][\"VALUE\"].sort_values(ascending=False)\n    rest = v.iloc[1:]\n    return float(rest.iloc[0] / rest.sum() * 100)\n"
+    },
+    {
+      "id": "14100125_5_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Expressing each reason's rectangle in the Women+ group as a percentage of the total Women+ area, how many percentage points separate the largest share from the smallest?",
+      "stem": "Expressing each reason's rectangle in the Women+ group as a percentage of the total Women+ area, how many percentage points separate the largest share from the smallest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    s = v / v.sum() * 100\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    return float((v / v.sum() * 100).max())\n"
+    },
+    {
+      "id": "14100125_5_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: no single reason takes up more than {t:.0f}% of the Men+ area in the chart.",
+      "stem": "True or false: no single reason takes up more than {t:.0f}% of the Men+ area in the chart.",
+      "options": null,
+      "code": "def _top(data):\n    v = data[data[\"Gender\"].eq(\"Men+\")][\"VALUE\"]\n    return float(v.max() / v.sum() * 100)\n\n\ndef fill(data):\n    return {\"t\": round(_top(data) * choose(data, [0.78, 0.86, 1.16, 1.25], salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"True\" if _top(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100125_5_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "For which group is the Temporary layoff rectangle larger in area: Men+ or Women+?",
+      "stem": "For which group is the Temporary layoff rectangle larger in area: Men+ or Women+?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Reason\"].eq(\"Temporary layoff\")].set_index(\"Gender\")[\"VALUE\"]\n    if v[\"Men+\"] == v[\"Women+\"]:\n        return None\n    return \"Men+\" if v[\"Men+\"] > v[\"Women+\"] else \"Women+\"\n"
+    },
+    {
+      "id": "14100125_5_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing each reason's rectangle in the Men+ group with the same reason's rectangle in the Women+ group, which reason shows the biggest absolute difference in area?",
+      "stem": "Comparing each reason's rectangle in the Men+ group with the same reason's rectangle in the Women+ group, which reason shows the biggest absolute difference in area?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"Reason\", columns=\"Gender\", values=\"VALUE\", aggfunc=\"sum\", observed=True)\n    d = (p[\"Men+\"] - p[\"Women+\"]).abs().sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "14100125_5_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the Women+ area is taken up by the \"Have not worked in last year\" rectangle?",
+      "stem": "What percentage of the Women+ area is taken up by the \"Have not worked in last year\" rectangle?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100125_5_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on the rectangle areas, the Permanent layoff value for Men+ is how many times the Permanent layoff value for Women+?",
+      "stem": "Based on the rectangle areas, the Permanent layoff value for Men+ is how many times the Permanent layoff value for Women+?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Reason\"].eq(\"Permanent layoff\")].set_index(\"Gender\")[\"VALUE\"]\n    return float(v[\"Men+\"] / v[\"Women+\"])\n"
+    },
+    {
+      "id": "14100125_5_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the Men+ group as a whole cover more than {t:.0f}% of the treemap's total area?",
+      "stem": "Does the Men+ group as a whole cover more than {t:.0f}% of the treemap's total area?",
+      "options": null,
+      "code": "def _share(data):\n    return float(data[data[\"Gender\"].eq(\"Men+\")][\"VALUE\"].sum() / data[\"VALUE\"].sum() * 100)\n\n\ndef fill(data):\n    return {\"t\": round(_share(data) + choose(data, [-6, -4, 4, 6], salt=\"q8\"))}\n\n\ndef answer(data):\n    return \"Yes\" if _share(data) > fill(data)[\"t\"] else \"No\"\n"
+    },
+    {
+      "id": "14100125_5_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Within the Women+ group, how does the area of the Going to school rectangle compare with the areas of the Dissatisfied and Retired rectangles?\nA) Larger than both\nB) Between them\nC) Smaller than both",
+      "stem": "Within the Women+ group, how does the area of the Going to school rectangle compare with the areas of the Dissatisfied and Retired rectangles?",
+      "options": {
+        "A": "Larger than both",
+        "B": "Between them",
+        "C": "Smaller than both"
+      },
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")].set_index(\"Reason\")[\"VALUE\"]\n    g, d, r = v[\"Going to school\"], v[\"Dissatisfied\"], v[\"Retired\"]\n    if g == d or g == r:\n        return None\n    if g > max(d, r):\n        return \"A\"\n    return \"C\" if g < min(d, r) else \"B\"\n"
+    },
+    {
+      "id": "14100125_5_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the Women+ rectangles from largest to smallest, what share of the total Women+ area belongs to the one in third place?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Ranking the Women+ rectangles from largest to smallest, what share of the total Women+ area belongs to the one in third place?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _third(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"].sort_values(ascending=False)\n    return float(v.iloc[2] / v.sum() * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _third(data), step=3, salt=\"q10\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _third(data), step=3, salt=\"q10\")\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

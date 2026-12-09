@@ -1,0 +1,163 @@
+{
+  "chart_id": "25100015_9",
+  "table_id": "25100015",
+  "chart_type": "rose",
+  "time_mode": "time_axis",
+  "chart_sha256": "9054bbf501cb8f716ab2a76d11c7b6a1245be18cbb5945ee84d8a12a0a0b3e3d",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "extreme_of_calculation",
+    "trend",
+    "rank",
+    "trend",
+    "range",
+    "ratio",
+    "comparison",
+    "negated",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "25100015_9_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering the 12 months shown, is solar generation in the most recent month closer to the highest value or the lowest value?",
+      "stem": "Considering the 12 months shown, is solar generation in the most recent month closer to the highest value or the lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    up, down = s.max() - s.iloc[-1], s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "25100015_9_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "From the first month shown to the most recent one, which month had the largest increase in solar generation over the month before it?",
+      "stem": "From the first month shown to the most recent one, which month had the largest increase in solar generation over the month before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    d = s.diff().dropna().sort_values(ascending=False)\n    if d.iloc[0] <= 0 or d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "25100015_9_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many gigawatt hours did solar generation change from the previous month to the most recent month shown?\nA) {o0:+,.0f} GWh\nB) {o1:+,.0f} GWh\nC) {o2:+,.0f} GWh\nD) {o3:+,.0f} GWh",
+      "stem": "By about how many gigawatt hours did solar generation change from the previous month to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f} GWh",
+        "B": "{o1:+,.0f} GWh",
+        "C": "{o2:+,.0f} GWh",
+        "D": "{o3:+,.0f} GWh"
+      },
+      "code": "def _opts(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    step = max(1, round(s.max() * 0.08))\n    return numeric_options(data, s.iloc[-1] - s.iloc[-2], step=step, n=4, salt=\"q3\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "25100015_9_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest (1 = highest), what rank does the most recent month hold for solar generation among the 12 months shown?",
+      "stem": "Counting from the highest (1 = highest), what rank does the most recent month hold for solar generation among the 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    if (s == s.iloc[-1]).sum() > 1:\n        return None\n    return float((s > s.iloc[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "25100015_9_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "GWh",
+      "scoring": "span",
+      "text": "Comparing the first month shown with the most recent one, how large is the change in solar generation between them, in absolute terms (GWh)?",
+      "stem": "Comparing the first month shown with the most recent one, how large is the change in solar generation between them, in absolute terms (GWh)?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return float(abs(s.iloc[-1] - s.iloc[0]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "25100015_9_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "GWh",
+      "scoring": "span",
+      "text": "Focusing on the last 6 months shown, up to and including the most recent one, what is the difference in GWh between the highest and lowest monthly solar generation?",
+      "stem": "Focusing on the last 6 months shown, up to and including the most recent one, what is the difference in GWh between the highest and lowest monthly solar generation?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-6:] / 1000\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "25100015_9_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Solar generation in the most recent month shown is what percentage of the highest monthly value in the chart?\nA) Less than 35%\nB) At least 35% but less than 55%\nC) At least 55% but less than 75%\nD) 75% or more",
+      "stem": "Solar generation in the most recent month shown is what percentage of the highest monthly value in the chart?",
+      "options": {
+        "A": "Less than 35%",
+        "B": "At least 35% but less than 55%",
+        "C": "At least 55% but less than 75%",
+        "D": "75% or more"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    p = s.iloc[-1] / s.max() * 100\n    if p < 35:\n        return \"A\"\n    if p < 55:\n        return \"B\"\n    if p < 75:\n        return \"C\"\n    return \"D\"\n"
+    },
+    {
+      "id": "25100015_9_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: solar generation in the most recent month shown was greater than {t:,.0f} GWh.",
+      "stem": "True or false: solar generation in the most recent month shown was greater than {t:,.0f} GWh.",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    f = choose(data, [-0.1, -0.06, 0.06, 0.1], salt=\"q8\")\n    return {\"t\": round(s.iloc[-1] + f * s.max())}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return \"True\" if s.iloc[-1] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "25100015_9_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "How many of the 12 months shown, including the most recent one, did not reach half of the highest month's solar generation?",
+      "stem": "How many of the 12 months shown, including the most recent one, did not reach half of the highest month's solar generation?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[\"VALUE\"]\n    return float((s < s.max() / 2).sum())\n"
+    },
+    {
+      "id": "25100015_9_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the next month's solar generation differed from the most recent month's by {d:+,.0f} GWh, would it be above the average of the 12 months shown?",
+      "stem": "If the next month's solar generation differed from the most recent month's by {d:+,.0f} GWh, would it be above the average of the 12 months shown?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    f = choose(data, [-0.14, -0.08, 0.08, 0.14], salt=\"q10\")\n    return {\"d\": round(s.mean() - s.iloc[-1] + f * s.max())}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return \"Yes\" if s.iloc[-1] + fill(data)[\"d\"] > s.mean() else \"No\"\n"
+    }
+  ]
+}

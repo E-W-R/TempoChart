@@ -1,0 +1,162 @@
+{
+  "chart_id": "36100639_5",
+  "table_id": "36100639",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "536a0990f9a2a2bca8a6adb16f55aa282c673dddadab790f2042048db030b1b6",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "range",
+    "negated",
+    "trend",
+    "ratio",
+    "not_applicable",
+    "extreme_of_calculation",
+    "comparison",
+    "conditional",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "36100639_5_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "From the first month shown to the most recent one, did the majority of the seven credit types change rank or keep the same rank?",
+      "stem": "From the first month shown to the most recent one, did the majority of the seven credit types change rank or keep the same rank?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    r = d.pivot(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"r\").sort_index()\n    changed = int((r.iloc[-1] != r.iloc[0]).sum())\n    return \"change rank\" if changed > r.shape[1] / 2 else \"keep the same rank\"\n"
+    },
+    {
+      "id": "36100639_5_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Count each credit type's move in rank from the first month shown to the most recent month as positive if it moved up and negative if it moved down. How many places separate the highest and lowest of these seven changes?",
+      "stem": "Count each credit type's move in rank from the first month shown to the most recent month as positive if it moved up and negative if it moved down. How many places separate the highest and lowest of these seven changes?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    r = d.pivot(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"r\").sort_index()\n    c = r.iloc[0] - r.iloc[-1]\n    return float(c.max() - c.min())\n"
+    },
+    {
+      "id": "36100639_5_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in no earlier month shown was Credit cards (banks) ranked higher (closer to 1) than it was in the most recent month shown.",
+      "stem": "True or false: in no earlier month shown was Credit cards (banks) ranked higher (closer to 1) than it was in the most recent month shown.",
+      "options": null,
+      "code": "def answer(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    s = d[d[\"Credit liabilities of households\"].eq(\"Credit cards\")].sort_values(\"period_start\")[\"r\"]\n    return \"True\" if s.iloc[:-1].min() >= s.iloc[-1] else \"False\"\n"
+    },
+    {
+      "id": "36100639_5_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the rank of Other personal loans (banks) in the most recent month shown compare with its rank in the first month shown?\nA) It moved up\nB) It moved down\nC) It is the same",
+      "stem": "How does the rank of Other personal loans (banks) in the most recent month shown compare with its rank in the first month shown?",
+      "options": {
+        "A": "It moved up",
+        "B": "It moved down",
+        "C": "It is the same"
+      },
+      "code": "def answer(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    s = d[d[\"Credit liabilities of households\"].eq(\"Other personal loans\")].sort_values(\"period_start\")[\"r\"]\n    c = s.iloc[0] - s.iloc[-1]\n    return \"A\" if c > 0 else (\"B\" if c < 0 else \"C\")\n"
+    },
+    {
+      "id": "36100639_5_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Counting every month shown, including the most recent, in what percentage of them did Off balance-sheet NHA-MBS hold the same rank as it holds in the most recent month?",
+      "stem": "Counting every month shown, including the most recent, in what percentage of them did Off balance-sheet NHA-MBS hold the same rank as it holds in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    s = d[d[\"Credit liabilities of households\"].eq(\"Of which: off balance-sheet NHA-MBS\")].sort_values(\"period_start\")[\"r\"]\n    return float((s == s.iloc[-1]).mean() * 100)\n"
+    },
+    {
+      "id": "36100639_5_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What rank did residential mortgages held by chartered banks have in the most recent month shown?",
+      "stem": "What rank did residential mortgages held by chartered banks have in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "36100639_5_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "For each credit type, consider the number of places between its best and worst rank over the last 5 months shown, ending with the most recent. What is the largest such number among the seven types?",
+      "stem": "For each credit type, consider the number of places between its best and worst rank over the last 5 months shown, ending with the most recent. What is the largest such number among the seven types?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    r = d.pivot(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"r\").sort_index().iloc[-5:]\n    return float((r.max() - r.min()).max())\n"
+    },
+    {
+      "id": "36100639_5_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the difference in rank between Auto loans (banks) and Unincorporated business (banks) was exactly {d}.",
+      "stem": "True or false: in the most recent month shown, the difference in rank between Auto loans (banks) and Unincorporated business (banks) was exactly {d}.",
+      "options": null,
+      "code": "def _gap(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    r = latest.set_index(\"Credit liabilities of households\")[\"VALUE\"].rank(method=\"min\", ascending=False)\n    return int(abs(r[\"Of which: Auto loans\"] - r[\"Unincorporated business\"]))\n\n\ndef fill(data):\n    g = _gap(data)\n    low = g - 1 if g > 1 else g + 2\n    return {\"d\": choose(data, [g, low, g, g + 1], salt=\"q8\")}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) == fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "36100639_5_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the credit types whose labels are marked \"(banks)\", which one is third from the top in the most recent month shown?",
+      "stem": "Considering only the credit types whose labels are marked \"(banks)\", which one is third from the top in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    banks = [\n        \"Lines of credit, of which: excluding home equity lines of credit\",\n        \"Credit cards\",\n        \"Of which: Auto loans\",\n        \"Other personal loans\",\n        \"Unincorporated business\",\n    ]\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Credit liabilities of households\")[\"VALUE\"].reindex(banks).dropna().sort_values(ascending=False)\n    if len(v) < 5 or v.iloc[2] in (v.iloc[1], v.iloc[3]):\n        return None\n    return v.index[2]\n"
+    },
+    {
+      "id": "36100639_5_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Going from each month shown to the next, from the first through to the most recent, in how many of these steps did at least one credit type change rank?\nA) {o0}\nB) {o1}\nC) {o2}\nD) {o3}",
+      "stem": "Going from each month shown to the next, from the first through to the most recent, in how many of these steps did at least one credit type change rank?",
+      "options": {
+        "A": "{o0}",
+        "B": "{o1}",
+        "C": "{o2}",
+        "D": "{o3}"
+      },
+      "code": "def _count(data):\n    d = data.assign(r=data.groupby(\"period_start\")[\"VALUE\"].rank(method=\"min\", ascending=False))\n    r = d.pivot(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"r\").sort_index()\n    ch = r.diff().iloc[1:].fillna(0).ne(0).any(axis=1)\n    return int(ch.sum()), len(ch)\n\n\ndef _low(data):\n    v, n = _count(data)\n    return choose(data, list(range(max(0, v - 3), min(n - 3, v) + 1)), salt=\"q10\")\n\n\ndef fill(data):\n    lo = _low(data)\n    return {f\"o{i}\": lo + i for i in range(4)}\n\n\ndef answer(data):\n    return \"ABCD\"[_count(data)[0] - _low(data)]\n"
+    }
+  ]
+}

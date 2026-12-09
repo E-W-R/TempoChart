@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100056_3",
+  "table_id": "20100056",
+  "chart_type": "stacked_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "5a9faf72eaa0000baa9e71650e146e71ea8915d73493089bd0b7bef7381c3c51",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "trend",
+    "ratio",
+    "trend",
+    "extreme_of_calculation",
+    "comparison",
+    "negated",
+    "conditional",
+    "either_or",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100056_3_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the tallest, where does the most recent month's full bar rank among the last 12 months shown (including the most recent)?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "Counting from the tallest, where does the most recent month's full bar rank among the last 12 months shown (including the most recent)?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().iloc[-12:]\n    if (t.iloc[:-1] == t.iloc[-1]).any():\n        return None\n    r = int((t > t.iloc[-1]).sum())\n    return \"ABCD\"[r // 3]\n"
+    },
+    {
+      "id": "20100056_3_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Over the last 12 months shown, up to and including the most recent one, in how many months was the full stacked bar taller than in the month before?",
+      "stem": "Over the last 12 months shown, up to and including the most recent one, in how many months was the full stacked bar taller than in the month before?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    return float((t.diff().iloc[-12:] > 0).sum())\n"
+    },
+    {
+      "id": "20100056_3_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Focusing on the two upper segments of the most recent month's bar, what is the ratio of sales by Other motor vehicle dealers to sales of Parts, accessories & tires?",
+      "stem": "Focusing on the two upper segments of the most recent month's bar, what is the ratio of sales by Other motor vehicle dealers to sales of Parts, accessories & tires?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    return float(s[\"Other motor vehicle dealers [4412]\"] / s[\"Automotive parts, accessories and tire retailers [4413]\"])\n"
+    },
+    {
+      "id": "20100056_3_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: sales by Automobile dealers in the most recent month shown differed by more than {d:.0f}%, upward or downward, from the same month a year earlier.",
+      "stem": "True or false: sales by Automobile dealers in the most recent month shown differed by more than {d:.0f}%, upward or downward, from the same month a year earlier.",
+      "options": null,
+      "code": "def _change(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    s = data[data[n].eq(\"Automobile dealers [4411]\")].sort_values(\"period_start\")[\"VALUE\"]\n    return abs(s.iloc[-1] / s.iloc[-13] - 1) * 100\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_change(data) + choose(data, [-2, 2], salt=\"q4\")))}\n\n\ndef answer(data):\n    return \"True\" if _change(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_3_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the last 12 months shown, ending with the most recent, in which month did total sales of the three components change the most, up or down, compared with the month before?",
+      "stem": "Over the last 12 months shown, ending with the most recent, in which month did total sales of the three components change the most, up or down, compared with the month before?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    c = t.diff().abs().iloc[-12:].sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "20100056_3_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, by about how many billions of dollars did sales by Automobile dealers exceed those of the other two components combined?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "In the most recent month shown, by about how many billions of dollars did sales by Automobile dealers exceed those of the other two components combined?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _gap(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"] / 1e6\n    a = s[\"Automobile dealers [4411]\"]\n    return float(a - (s.sum() - a))\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _gap(data), step=2, salt=\"q6\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _gap(data), step=2, salt=\"q6\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100056_3_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that, in the most recent month shown, the combined sales of Other motor vehicle dealers and Parts, accessories & tires did not reach {p:.0f}% of sales by Automobile dealers?",
+      "stem": "Is it true that, in the most recent month shown, the combined sales of Other motor vehicle dealers and Parts, accessories & tires did not reach {p:.0f}% of sales by Automobile dealers?",
+      "options": null,
+      "code": "def _pct(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    a = s[\"Automobile dealers [4411]\"]\n    return float((s.sum() - a) / a * 100)\n\n\ndef fill(data):\n    return {\"p\": round(_pct(data) * choose(data, [0.8, 0.88, 1.12, 1.2], salt=\"q7\"))}\n\n\ndef answer(data):\n    return \"Yes\" if _pct(data) < fill(data)[\"p\"] else \"No\"\n"
+    },
+    {
+      "id": "20100056_3_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If sales by Automobile dealers fell by 5% from their most recent level while the other two components stayed the same, would the resulting full bar be shorter than every bar currently shown?",
+      "stem": "If sales by Automobile dealers fell by 5% from their most recent level while the other two components stayed the same, would the resulting full bar be shorter than every bar currently shown?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    new = t.iloc[-1] - 0.05 * s[\"Automobile dealers [4411]\"]\n    return \"Yes\" if new < t.min() else \"No\"\n"
+    },
+    {
+      "id": "20100056_3_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering all the months shown, is the height of the most recent month's full bar closer to that of the tallest bar or the shortest bar?",
+      "stem": "Considering all the months shown, is the height of the most recent month's full bar closer to that of the tallest bar or the shortest bar?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    up = t.max() - t.iloc[-1]\n    down = t.iloc[-1] - t.min()\n    if up == down:\n        return None\n    return \"the tallest bar\" if up < down else \"the shortest bar\"\n"
+    },
+    {
+      "id": "20100056_3_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, including the most recent, what is the difference between the highest and lowest monthly sales by Automobile dealers?",
+      "stem": "Over the last 12 months shown, including the most recent, what is the difference between the highest and lowest monthly sales by Automobile dealers?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    s = data[data[n].eq(\"Automobile dealers [4411]\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1e6\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1e6)\n"
+    }
+  ]
+}

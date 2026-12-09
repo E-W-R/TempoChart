@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100132_8",
+  "table_id": "10100132",
+  "chart_type": "diverging_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "2c91b8b1f734972b3f5934d7d825c7625559db2c5e3d69d278440e38ace3d117",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "negated",
+    "ratio",
+    "extreme_of_calculation",
+    "comparison",
+    "conditional",
+    "trend",
+    "either_or",
+    "trend",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100132_8_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the year-over-year percentage change in the Forestry price index in the most recent year shown?",
+      "stem": "What was the year-over-year percentage change in the Forestry price index in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100132_8_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Looking at the last 10 years shown, up to and including the most recent one, how many did not show an increase from a year earlier?",
+      "stem": "Looking at the last 10 years shown, up to and including the most recent one, how many did not show an increase from a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = ((s / s.shift(1) - 1) * 100).iloc[1:]\n    return float((c.iloc[-10:] <= 0).sum())\n"
+    },
+    {
+      "id": "10100132_8_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ignoring direction, the length of the most recent year's bar is how many times the length of the bar for the first year shown?\nA) Less than 0.5 times\nB) At least 0.5 but less than 1 time\nC) At least 1 but less than 2 times\nD) 2 times or more",
+      "stem": "Ignoring direction, the length of the most recent year's bar is how many times the length of the bar for the first year shown?",
+      "options": {
+        "A": "Less than 0.5 times",
+        "B": "At least 0.5 but less than 1 time",
+        "C": "At least 1 but less than 2 times",
+        "D": "2 times or more"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = ((s / s.shift(1) - 1) * 100).iloc[1:]\n    if c.iloc[0] == 0:\n        return None\n    r = abs(c.iloc[-1]) / abs(c.iloc[0])\n    return \"A\" if r < 0.5 else \"B\" if r < 1 else \"C\" if r < 2 else \"D\"\n"
+    },
+    {
+      "id": "10100132_8_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Across the last 8 years shown, ending with the most recent, take the gap between each pair of neighbouring bars (signed values, gap in either direction). How many percentage points is the largest of these gaps?",
+      "stem": "Across the last 8 years shown, ending with the most recent, take the gap between each pair of neighbouring bars (signed values, gap in either direction). How many percentage points is the largest of these gaps?",
+      "options": null,
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    return ((s / s.shift(1) - 1) * 100).iloc[1:]\n\n\ndef answer(data):\n    return float(_change(data).iloc[-8:].diff().abs().max())\n\n\ndef span(data):\n    c = _change(data)\n    return float(max(c.max(), 0) - min(c.min(), 0))\n"
+    },
+    {
+      "id": "10100132_8_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the year-over-year change in the most recent year shown was above {t:+.0f}%.",
+      "stem": "True or false: the year-over-year change in the most recent year shown was above {t:+.0f}%.",
+      "options": null,
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    return ((s / s.shift(1) - 1) * 100).iloc[1:]\n\n\ndef fill(data):\n    c = _change(data)\n    sp = max(c.max(), 0) - min(c.min(), 0)\n    off = max(2, 0.07 * sp)\n    return {\"t\": int(round(c.iloc[-1] + choose(data, [-off, off], salt=\"q5\")))}\n\n\ndef answer(data):\n    return \"True\" if _change(data).iloc[-1] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "10100132_8_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "relative",
+      "text": "If the price index had stood at 100 two years before the most recent period shown, what level would it have reached in the most recent period after the changes given by the last two bars, applied one after the other?",
+      "stem": "If the price index had stood at 100 two years before the most recent period shown, what level would it have reached in the most recent period after the changes given by the last two bars, applied one after the other?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = (s / s.shift(1) - 1).iloc[1:]\n    return float(100 * (1 + c.iloc[-2]) * (1 + c.iloc[-1]))\n"
+    },
+    {
+      "id": "10100132_8_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the previous year's bar to the most recent one, by about how many percentage points did the year-over-year change move?\nA) {o0:+.0f}\nB) {o1:+.0f}\nC) {o2:+.0f}\nD) {o3:+.0f}",
+      "stem": "From the previous year's bar to the most recent one, by about how many percentage points did the year-over-year change move?",
+      "options": {
+        "A": "{o0:+.0f}",
+        "B": "{o1:+.0f}",
+        "C": "{o2:+.0f}",
+        "D": "{o3:+.0f}"
+      },
+      "code": "def _opts(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = ((s / s.shift(1) - 1) * 100).iloc[1:]\n    sp = max(c.max(), 0) - min(c.min(), 0)\n    step = max(2, int(round(0.08 * sp)))\n    return numeric_options(data, float(c.iloc[-1] - c.iloc[-2]), step=step, salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100132_8_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on signed values, is the most recent year's change closer to the highest bar or the lowest bar among all the years shown?",
+      "stem": "Based on signed values, is the most recent year's change closer to the highest bar or the lowest bar among all the years shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = ((s / s.shift(1) - 1) * 100).iloc[1:]\n    up, down = c.max() - c.iloc[-1], c.iloc[-1] - c.min()\n    if up == down:\n        return None\n    return \"the highest bar\" if up < down else \"the lowest bar\"\n"
+    },
+    {
+      "id": "10100132_8_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Was the average year-over-year change (signed) higher over the last 5 years shown, ending with the most recent, than over the 5 years just before them?",
+      "stem": "Was the average year-over-year change (signed) higher over the last 5 years shown, ending with the most recent, than over the 5 years just before them?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = ((s / s.shift(1) - 1) * 100).iloc[1:]\n    a, b = c.iloc[-5:].mean(), c.iloc[-10:-5].mean()\n    if a == b:\n        return None\n    return \"Yes\" if a > b else \"No\"\n"
+    },
+    {
+      "id": "10100132_8_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest signed change (1 = largest increase), what rank does the most recent year hold among all the years shown?",
+      "stem": "Counting from the highest signed change (1 = largest increase), what rank does the most recent year hold among all the years shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = ((s / s.shift(1) - 1) * 100).iloc[1:]\n    if (c == c.iloc[-1]).sum() > 1:\n        return None\n    return float((c > c.iloc[-1]).sum() + 1)\n"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "33100163_6",
+  "table_id": "33100163",
+  "chart_type": "waterfall",
+  "time_mode": "time_axis",
+  "chart_sha256": "85a0c3bde82e5201b867ac6b6b3865d5777acfb5ec944ddfeda37b282b7834ae",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "comparison",
+    "range",
+    "negated",
+    "extreme_of_calculation",
+    "trend",
+    "rank",
+    "conditional",
+    "either_or",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "33100163_6_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Add up the sizes of all the monthly steps shown, up to and including the most recent month, counting increases and decreases alike. What percentage of that combined movement came from increases?",
+      "stem": "Add up the sizes of all the monthly steps shown, up to and including the most recent month, counting increases and decreases alike. What percentage of that combined movement came from increases?",
+      "options": null,
+      "code": "import numpy as np\n\n\ndef answer(data):\n    d = np.diff(data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float))\n    total = np.abs(d).sum()\n    if total == 0:\n        return None\n    return float(d[d > 0].sum() / total * 100)\n"
+    },
+    {
+      "id": "33100163_6_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, one New Zealand dollar was worth more than ${t:.3f} Canadian.",
+      "stem": "True or false: in the most recent month shown, one New Zealand dollar was worth more than ${t:.3f} Canadian.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    s = v.max() - v.min()\n    f = choose(data, [-0.14, -0.08, 0.08, 0.14], salt=\"q2\")\n    return {\"t\": round(float(v[-1] + f * s), 3)}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    t = fill(data)[\"t\"]\n    if v[-1] == t:\n        return None\n    return \"True\" if v[-1] > t else \"False\"\n"
+    },
+    {
+      "id": "33100163_6_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars",
+      "scoring": "span",
+      "text": "Across all the monthly rates traced by the chart, from the first month shown to the most recent, what is the difference between the highest and the lowest rate?",
+      "stem": "Across all the monthly rates traced by the chart, from the first month shown to the most recent, what is the difference between the highest and the lowest rate?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "33100163_6_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Considering every month after the first one shown, through the most recent month, in how many did the rate not end up above the dashed line?",
+      "stem": "Considering every month after the first one shown, through the most recent month, in how many did the rate not end up above the dashed line?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    return float((v[1:] <= v[0]).sum())\n"
+    },
+    {
+      "id": "33100163_6_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the monthly steps up to and including the most recent month, in which month was the step largest in size, whether an increase or a decrease?",
+      "stem": "Looking at the monthly steps up to and including the most recent month, in which month was the step largest in size, whether an increase or a decrease?",
+      "options": null,
+      "code": "import pandas as pd\nimport numpy as np\n\n\ndef answer(data):\n    d = data.sort_values(\"period_start\")\n    c = np.abs(np.diff(d[\"VALUE\"].to_numpy(dtype=float)))\n    o = np.sort(c)\n    if o[-1] == o[-2]:\n        return None\n    return pd.Timestamp(d[\"period_start\"].iloc[int(c.argmax()) + 1])\n"
+    },
+    {
+      "id": "33100163_6_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many Canadian dollars did the rate change from the first month shown to the most recent month?\nA) {o0:+.3f}\nB) {o1:+.3f}\nC) {o2:+.3f}\nD) {o3:+.3f}",
+      "stem": "By how many Canadian dollars did the rate change from the first month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+.3f}",
+        "B": "{o1:+.3f}",
+        "C": "{o2:+.3f}",
+        "D": "{o3:+.3f}"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    step = max(0.002, round(float(0.15 * (v.max() - v.min())), 3))\n    return numeric_options(data, float(v[-1] - v[0]), step=step, n=4, salt=\"q6\", ndigits=3)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 3) + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_6_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If the last 12 monthly steps shown are ordered from largest to smallest by size, ignoring direction, where does the most recent month's step fall?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "If the last 12 monthly steps shown are ordered from largest to smallest by size, ignoring direction, where does the most recent month's step fall?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "import numpy as np\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    c = np.abs(np.diff(v))[-12:]\n    if len(c) < 12 or (c[:-1] == c[-1]).any():\n        return None\n    r = int((c > c[-1]).sum()) + 1\n    return \"ABCD\"[(r - 1) // 3]\n"
+    },
+    {
+      "id": "33100163_6_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the rate changed by {d:+.3f} Canadian dollars from its most recent month's level, would it be above the midpoint between the highest and lowest monthly rates shown?",
+      "stem": "If the rate changed by {d:+.3f} Canadian dollars from its most recent month's level, would it be above the midpoint between the highest and lowest monthly rates shown?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    s = v.max() - v.min()\n    gap = (v.max() + v.min()) / 2 - v[-1]\n    ds = [float(gap + f * s) for f in (-0.22, -0.12, 0.12, 0.22)]\n    ds = [x for x in ds if abs(x) >= 0.04 * s]\n    return {\"d\": round(choose(data, ds, salt=\"q8\"), 3)}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    new, mid = v[-1] + fill(data)[\"d\"], (v.max() + v.min()) / 2\n    if new == mid:\n        return None\n    return \"Yes\" if new > mid else \"No\"\n"
+    },
+    {
+      "id": "33100163_6_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Regardless of direction, which month had the larger step: the most recent month or the previous month?",
+      "stem": "Regardless of direction, which month had the larger step: the most recent month or the previous month?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    a, b = abs(v[-1] - v[-2]), abs(v[-2] - v[-3])\n    if a == b:\n        return None\n    return \"the most recent month\" if a > b else \"the previous month\"\n"
+    },
+    {
+      "id": "33100163_6_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars",
+      "scoring": "span",
+      "text": "Focusing on the last three monthly steps shown, ending with the most recent month, how large was their combined net change in the rate, in absolute terms?",
+      "stem": "Focusing on the last three monthly steps shown, ending with the most recent month, how large was their combined net change in the rate, in absolute terms?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    return float(abs(v[-1] - v[-4]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    }
+  ]
+}

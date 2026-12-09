@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100245_4",
+  "table_id": "18100245",
+  "chart_type": "grouped_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "0a9c991aa0105b962e6db59674d0ccff223d0ab863c77d6a46403ee7605c65fc",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "trend",
+    "ratio",
+    "either_or",
+    "not_applicable",
+    "conditional",
+    "extreme_of_calculation",
+    "range",
+    "trend",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100245_4_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the most recent group of bars, what is the price of the second-most expensive of the three products?\nA) ${o0:.2f}\nB) ${o1:.2f}\nC) ${o2:.2f}\nD) ${o3:.2f}",
+      "stem": "Looking only at the most recent group of bars, what is the price of the second-most expensive of the three products?",
+      "options": {
+        "A": "${o0:.2f}",
+        "B": "${o1:.2f}",
+        "C": "${o2:.2f}",
+        "D": "${o3:.2f}"
+      },
+      "code": "def _opts(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    v = latest.sort_values(ascending=False).iloc[1]\n    return numeric_options(data, float(v), step=0.4, salt=\"q1\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100245_4_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: from the first year shown to the most recent one, the price of \"Butter, 454 grams\" rose by more than ${d:.2f}.",
+      "stem": "True or false: from the first year shown to the most recent one, the price of \"Butter, 454 grams\" rose by more than ${d:.2f}.",
+      "options": null,
+      "code": "def _change(data):\n    s = data[data[\"Products\"].eq(\"Butter, 454 grams\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    f = choose(data, [0.6, 0.8, 1.2, 1.4], salt=\"q2\")\n    return {\"d\": max(round(_change(data) * f, 2), 0.05)}\n\n\ndef answer(data):\n    return \"True\" if round(_change(data), 2) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100245_4_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "In the most recent year shown, the price of \"Cream, 1 litre\" was what percentage of the price of \"Butter, 454 grams\"?",
+      "stem": "In the most recent year shown, the price of \"Cream, 1 litre\" was what percentage of the price of \"Butter, 454 grams\"?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Products\")[\"VALUE\"]\n    return float(s[\"Cream, 1 litre\"] / s[\"Butter, 454 grams\"] * 100)\n"
+    },
+    {
+      "id": "18100245_4_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which price moved by more dollars, in either direction, between the previous year shown and the most recent one: \"Block cheese, 500 grams\" or \"Cream, 1 litre\"?",
+      "stem": "Which price moved by more dollars, in either direction, between the previous year shown and the most recent one: \"Block cheese, 500 grams\" or \"Cream, 1 litre\"?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Products\", values=\"VALUE\").sort_index()\n    c = (p.iloc[-1] - p.iloc[-2]).abs().round(4)\n    a, b = \"Block cheese, 500 grams\", \"Cream, 1 litre\"\n    if c[a] == c[b]:\n        return None\n    return a if c[a] > c[b] else b\n"
+    },
+    {
+      "id": "18100245_4_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average price of margarine (907 grams) in the most recent year shown?",
+      "stem": "What was the average price of margarine (907 grams) in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_4_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the cheapest product in the most recent year shown became {p}% more expensive while the others stayed the same, would it cost more than the priciest product of that year?",
+      "stem": "If the cheapest product in the most recent year shown became {p}% more expensive while the others stayed the same, would it cost more than the priciest product of that year?",
+      "options": null,
+      "code": "def _latest(data):\n    return data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n\n\ndef fill(data):\n    v = _latest(data)\n    need = (v.max() / v.min() - 1) * 100\n    return {\"p\": max(1, round(float(need) * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q6\")))}\n\n\ndef answer(data):\n    v = _latest(data)\n    return \"Yes\" if v.min() * (1 + fill(data)[\"p\"] / 100) > v.max() else \"No\"\n"
+    },
+    {
+      "id": "18100245_4_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering every group of bars from the first year shown through the most recent one, in which period was the gap between the highest and lowest of the three prices the widest?",
+      "stem": "Considering every group of bars from the first year shown through the most recent one, in which period was the gap between the highest and lowest of the three prices the widest?",
+      "options": null,
+      "code": "def answer(data):\n    g = data.groupby(\"period_start\")[\"VALUE\"]\n    gap = (g.max() - g.min()).round(4).sort_values(ascending=False)\n    if gap.iloc[0] == gap.iloc[1]:\n        return None\n    return gap.index[0]\n"
+    },
+    {
+      "id": "18100245_4_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "span",
+      "text": "Across all the years from the first shown to the most recent, how many dollars separate the highest and lowest prices of \"Block cheese, 500 grams\"?",
+      "stem": "Across all the years from the first shown to the most recent, how many dollars separate the highest and lowest prices of \"Block cheese, 500 grams\"?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Block cheese, 500 grams\")][\"VALUE\"]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "18100245_4_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the most recent price of \"Cream, 1 litre\" compare with its average over all the earlier years shown?\nA) More than 20% above that average\nB) More than 10% and up to 20% above it\nC) Between equal to it and 10% above it\nD) Below it",
+      "stem": "How does the most recent price of \"Cream, 1 litre\" compare with its average over all the earlier years shown?",
+      "options": {
+        "A": "More than 20% above that average",
+        "B": "More than 10% and up to 20% above it",
+        "C": "Between equal to it and 10% above it",
+        "D": "Below it"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Cream, 1 litre\")].sort_values(\"period_start\")[\"VALUE\"]\n    r = (s.iloc[-1] / s.iloc[:-1].mean() - 1) * 100\n    if r > 20:\n        return \"A\"\n    if r > 10:\n        return \"B\"\n    return \"C\" if r >= 0 else \"D\"\n"
+    },
+    {
+      "id": "18100245_4_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bars",
+      "scoring": "relative",
+      "text": "Take the second-tallest bar in the most recent group as a benchmark. Counting every bar in the chart, including the benchmark itself, how many are not taller than it?",
+      "stem": "Take the second-tallest bar in the most recent group as a benchmark. Counting every bar in the chart, including the benchmark itself, how many are not taller than it?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    b = latest.sort_values(ascending=False).iloc[1]\n    return float((data[\"VALUE\"] <= b).sum())\n"
+    }
+  ]
+}

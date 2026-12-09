@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100312_5",
+  "table_id": "23100312",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "29010933ae14020b442475e9a85207418aded3960c414cbf77d488c101c22de3",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "conditional",
+    "not_applicable",
+    "extreme_of_calculation",
+    "rank",
+    "comparison",
+    "either_or",
+    "negated",
+    "range",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100312_5_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the chart, the Other international tile for Montréal is how many times the size of the Transborder (U.S.) tile for Montréal?",
+      "stem": "In the chart, the Other international tile for Montréal is how many times the size of the Transborder (U.S.) tile for Montréal?",
+      "options": null,
+      "code": "def answer(data):\n    m = data[data[\"GEO\"].str.startswith(\"Montréal\")].set_index(\"Screened traffic\")[\"VALUE\"]\n    return float(m[\"Other International sector passengers\"] / m[\"Transborder sector passengers\"])\n"
+    },
+    {
+      "id": "23100312_5_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving out all of Toronto's tiles, about what percentage of the remaining area in the chart is Domestic?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Leaving out all of Toronto's tiles, about what percentage of the remaining area in the chart is Domestic?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _share(data):\n    d = data[~data[\"GEO\"].str.startswith(\"Toronto\")]\n    dom = d[d[\"Screened traffic\"].eq(\"Domestic sector passengers\")][\"VALUE\"].sum()\n    return 100 * dom / d[\"VALUE\"].sum()\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _share(data), step=9, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _share(data), step=9, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100312_5_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the Domestic sector's area is taken up by Edmonton's tile?",
+      "stem": "What percentage of the Domestic sector's area is taken up by Edmonton's tile?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100312_5_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose each airport's largest tile is divided by that same airport's smallest tile across the three sectors. Which airport has the lowest resulting ratio, meaning the most even split between sectors?",
+      "stem": "Suppose each airport's largest tile is divided by that same airport's smallest tile across the three sectors. Which airport has the lowest resulting ratio, meaning the most even split between sectors?",
+      "options": null,
+      "code": "def answer(data):\n    g = data.groupby(\"GEO\")[\"VALUE\"]\n    r = (g.max() / g.min()).sort_values()\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "23100312_5_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the Transborder (U.S.) tiles only, which airport ranks third from the largest?\nA) Toronto\nB) Vancouver\nC) Montréal\nD) Calgary",
+      "stem": "Among the Transborder (U.S.) tiles only, which airport ranks third from the largest?",
+      "options": {
+        "A": "Toronto",
+        "B": "Vancouver",
+        "C": "Montréal",
+        "D": "Calgary"
+      },
+      "code": "def answer(data):\n    v = data[data[\"Screened traffic\"].eq(\"Transborder sector passengers\")]\n    v = v.set_index(\"GEO\")[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[2] in (v.iloc[1], v.iloc[3]):\n        return None\n    letters = {\"Toronto\": \"A\", \"Vancouver\": \"B\", \"Montréal\": \"C\", \"Calgary\": \"D\"}\n    for name, letter in letters.items():\n        if v.index[2].startswith(name):\n            return letter\n"
+    },
+    {
+      "id": "23100312_5_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Domestic tile for Vancouver is more than {t:.0f}% as large as the Domestic tile for Toronto.",
+      "stem": "True or false: the Domestic tile for Vancouver is more than {t:.0f}% as large as the Domestic tile for Toronto.",
+      "options": null,
+      "code": "def _pct(data):\n    v = data[data[\"Screened traffic\"].eq(\"Domestic sector passengers\")].set_index(\"GEO\")[\"VALUE\"]\n    van = v[\"Vancouver International, British Columbia\"]\n    tor = v[\"Toronto/Lester B Pearson International, Ontario\"]\n    return 100 * van / tor\n\n\ndef fill(data):\n    return {\"t\": round(_pct(data) * choose(data, [0.8, 0.87, 1.13, 1.2], salt=\"q6\"))}\n\n\ndef answer(data):\n    return \"True\" if _pct(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "23100312_5_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which tile covers more area in the chart: Calgary's Domestic tile or Montréal's Other international tile?",
+      "stem": "Which tile covers more area in the chart: Calgary's Domestic tile or Montréal's Other international tile?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index([\"GEO\", \"Screened traffic\"])[\"VALUE\"]\n    c = v[(\"Calgary International, Alberta\", \"Domestic sector passengers\")]\n    m = v[(\"Montréal/Pierre Elliott Trudeau International, Quebec\", \"Other International sector passengers\")]\n    if c == m:\n        return None\n    return \"Calgary's Domestic tile\" if c > m else \"Montréal's Other international tile\"\n"
+    },
+    {
+      "id": "23100312_5_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Adding Vancouver's tiles across the three sectors, is it true that they do not reach {t:.0f}% of the chart's total area?",
+      "stem": "Adding Vancouver's tiles across the three sectors, is it true that they do not reach {t:.0f}% of the chart's total area?",
+      "options": null,
+      "code": "def _pct(data):\n    van = data[data[\"GEO\"].str.startswith(\"Vancouver\")][\"VALUE\"].sum()\n    return 100 * van / data[\"VALUE\"].sum()\n\n\ndef fill(data):\n    return {\"t\": round(_pct(data) + choose(data, [-6, -4, 4, 6], salt=\"q8\"))}\n\n\ndef answer(data):\n    return \"Yes\" if _pct(data) < fill(data)[\"t\"] else \"No\"\n"
+    },
+    {
+      "id": "23100312_5_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Focusing on the Other international sector, how many percentage points separate the largest and smallest airport tiles when each is expressed as a share of that sector?",
+      "stem": "Focusing on the Other international sector, how many percentage points separate the largest and smallest airport tiles when each is expressed as a share of that sector?",
+      "options": null,
+      "code": "def _shares(data):\n    v = data[data[\"Screened traffic\"].eq(\"Other International sector passengers\")][\"VALUE\"]\n    return 100 * v / v.sum()\n\n\ndef answer(data):\n    s = _shares(data)\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(_shares(data).max())\n"
+    },
+    {
+      "id": "23100312_5_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Based on the total area of each sector, what is the difference in percentage points between the largest and the smallest sector's share of the whole chart?",
+      "stem": "Based on the total area of each sector, what is the difference in percentage points between the largest and the smallest sector's share of the whole chart?",
+      "options": null,
+      "code": "def _shares(data):\n    t = data.groupby(\"Screened traffic\")[\"VALUE\"].sum()\n    return 100 * t / t.sum()\n\n\ndef answer(data):\n    s = _shares(data)\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(_shares(data).max())\n"
+    }
+  ]
+}

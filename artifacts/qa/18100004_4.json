@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_4",
+  "table_id": "18100004",
+  "chart_type": "bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "fe75b1270a5157b61e0ab4ecc580105ca4cf60263edc24ed33ccb142339380be",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "rank",
+    "ratio",
+    "negated",
+    "negated",
+    "conditional",
+    "extreme_of_calculation",
+    "either_or",
+    "comparison",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_4_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Focusing on Nfld. & Labrador, P.E.I., Nova Scotia and New Brunswick, how many index points separate the highest of these four from the lowest in the chart?",
+      "stem": "Focusing on Nfld. & Labrador, P.E.I., Nova Scotia and New Brunswick, how many index points separate the highest of these four from the lowest in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    v = s.loc[[\"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\", \"New Brunswick\"]]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100004_4_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving CANADA out of the ordering, about what is the index value of the province with the third-lowest shelter price index in the chart?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Leaving CANADA out of the ordering, about what is the index value of the province with the third-lowest shelter price index in the chart?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"GEO\"].ne(\"Canada\")][\"VALUE\"].sort_values()\n    return numeric_options(data, v.iloc[2], step=6, salt=\"q2\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_4_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Measuring each province's shelter price increase as the number of points its index stands above the base of 100, how many times as large is the increase in the top province as in the bottom province in the chart?",
+      "stem": "Measuring each province's shelter price increase as the number of points its index stands above the base of 100, how many times as large is the increase in the top province as in the bottom province in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"GEO\"].ne(\"Canada\")][\"VALUE\"] - 100\n    if v.min() <= 0:\n        return None\n    return float(v.max() / v.min())\n"
+    },
+    {
+      "id": "18100004_4_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the ten provinces in the chart do not have a shelter price index above the CANADA level?",
+      "stem": "How many of the ten provinces in the chart do not have a shelter price index above the CANADA level?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    c = s[\"Canada\"]\n    return float((s.drop(\"Canada\") <= c).sum())\n"
+    },
+    {
+      "id": "18100004_4_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: neither P.E.I. nor New Brunswick has a shelter price index above {t:,.0f} in the chart.",
+      "stem": "True or false: neither P.E.I. nor New Brunswick has a shelter price index above {t:,.0f} in the chart.",
+      "options": null,
+      "code": "def _top(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return max(s[\"Prince Edward Island\"], s[\"New Brunswick\"])\n\n\ndef fill(data):\n    return {\"t\": round(_top(data) * choose(data, [0.95, 0.97, 1.03, 1.05], salt=\"q5\"))}\n\n\ndef answer(data):\n    return \"True\" if _top(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100004_4_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the index of the lowest-ranked province in the chart rose by {d:,.0f} points while everything else stayed the same, would it exceed the CANADA index?",
+      "stem": "If the index of the lowest-ranked province in the chart rose by {d:,.0f} points while everything else stayed the same, would it exceed the CANADA index?",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return s[\"Canada\"] - s.drop(\"Canada\").min()\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.75, 0.85, 1.15, 1.25], salt=\"q6\"))}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > round(_gap(data), 6) else \"No\"\n"
+    },
+    {
+      "id": "18100004_4_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province's shelter price index has the smallest gap, in either direction, to the CANADA index in the chart?",
+      "stem": "Which province's shelter price index has the smallest gap, in either direction, to the CANADA index in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    g = (s.drop(\"Canada\") - s[\"Canada\"]).abs().round(6).sort_values()\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "18100004_4_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the chart, is Saskatchewan's shelter price index closer to that of Manitoba or British Columbia?",
+      "stem": "In the chart, is Saskatchewan's shelter price index closer to that of Manitoba or British Columbia?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    a = round(abs(s[\"Saskatchewan\"] - s[\"Manitoba\"]), 6)\n    b = round(abs(s[\"Saskatchewan\"] - s[\"British Columbia\"]), 6)\n    if a == b:\n        return None\n    return \"Manitoba\" if a < b else \"British Columbia\"\n"
+    },
+    {
+      "id": "18100004_4_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the chart, what is Ontario's shelter price index minus Quebec's, in index points?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Based on the chart, what is Ontario's shelter price index minus Quebec's, in index points?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return numeric_options(data, s[\"Ontario\"] - s[\"Quebec\"], step=6, salt=\"q9\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_4_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the rented accommodation price index for Nova Scotia in the chart?",
+      "stem": "What is the rented accommodation price index for Nova Scotia in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

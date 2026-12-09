@@ -1,0 +1,52 @@
+{
+  "table_id": "14100058",
+  "created": "2026-12-01T01:22:20+00:00",
+  "slots": [
+    {
+      "chart_id": "14100058_6",
+      "table_id": "14100058",
+      "slot": 6,
+      "library": "matplotlib",
+      "style": {
+        "style": "fivethirtyeight"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ],
+      "chart_type": "diverging_bar",
+      "time_mode": "latest_period",
+      "map_kind": null
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "9a518bc92fc4c032bb5a1970c01359f990851390369d540e58f8268f83a21c62",
+    "user": "## Table\n\nTable 14100058: Unemployment by type of work sought and search method, monthly, unadjusted for seasonality\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Type of work sought and search method, Gender, Age group, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Persons in thousands\n2147 of 3861 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 50.8 years. Available series have 2.7-50.8 years of unbroken data up to the latest period (median 50.8, middle half 18.5-50.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador\n    - Prince Edward Island\n    - Nova Scotia\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia\n\nDimension 'Type of work sought and search method' (13 members):\n  - Total unemployed\n    - Future job starter {~34 y}\n    - On temporary layoff\n    - Looked for full-time work\n    - Looked for part-time work\n      - Looked-checked with employers directly\n      - Looked-used public employment agency\n      - Looked-looked at job ads\n      - Looked-checked with private employment agency {~12 y}\n      - Looked-checked with union {~9 y}\n      - Looked-checked with friends or relatives {~20 y}\n      - Looked-placed or answered ads\n      - Looked-used other methods {~30 y}\n\nDimension 'Gender' (3 members):\n  - Total - Gender\n    - Men+\n    - Women+\n\nDimension 'Age group' (9 members):\n  - 15 years and over\n  - 15 to 24 years\n  - 25 years and over\n  - 25 to 44 years\n  - 45 years and over\n  - 25 to 54 years\n  - 55 years and over {~24 y}\n  - 55 to 64 years {~27 y}\n  - 65 years and over {~9 y}\n\n## Chart slot\n\nSlot 6: library **matplotlib** (draw returns a matplotlib Figure); style preset style='fivethirtyeight'. Look ideas: label series directly at the end of their lines or next to their marks instead of a legend; a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n\nChart type: **`diverging_bar`**. Write `CHART_TYPE = \"diverging_bar\"` and `TIME_MODE = \"latest_period\"`.\n\n### Guide to `diverging_bar`\n\nHorizontal or vertical bars on both sides of a zero line.\n\n- `two_period`: the change (or percentage change) of each of 5–12 categories from an earlier period, usually the same month a year earlier, to the latest. Compute it in `draw`. Categories share one unit. Percentage changes suit categories of different sizes. For rates, use changes in percentage points.\n- `latest_period`: two groups back to back (such as a population pyramid: men to the left, women to the right, by age group), both drawn from zero, with the axis labelled by absolute values on both sides.\n- `time_axis`: the period-to-period or year-over-year change of one series over 6–36 periods, positive up and negative down. (For year-over-year change, `select` must include the extra 12 earlier periods, so show at most 24 changes.)\n- Two colours, for positive and negative or for the two groups, with a legend, and a clear zero line. Limits computed from the data, with positive and negative sides on the same scale. Category labels must not collide with the bars: put them at the axis edge.\n- The title or axis title says what the change is measured against.\n\n### Limits for this type\n\n- At most 13 members of a varying dimension and 26 series (combinations) in all.\n\n## Charts this table already has\n\nShow something different: other members, another dimension or comparison, or another time span.\n\n- bar: This ranks the ten provinces by total unemployed persons aged 15 and over in the latest month, with Ontario highlighted, so questions about rank and gaps between provinces are easy to answer.\n- line: This follows unemployed youth (ages 15 to 24) in Canada over decades, taking the same calendar month each year, which shows long cycles and how the latest value compares with past peaks and troughs.\n- stacked_bar: For the latest month, this splits unemployed Canadians in three age groups into men and women, which supports questions on group size and on each gender's share within an age group.\n- radar: Compares how many unemployed men and women in Canada used each of five job-search methods in the latest month, so readers can ask which methods lead and where the gender gap is widest or reverses.\n"
+  },
+  "response": {
+    "id": "998a57b6-2ef2-4b9f-a4c8-a809ed841b73",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3341,
+      "cache_creation_input_tokens": 2253,
+      "cache_read_input_tokens": 3994
+    },
+    "cost_usd": 0.08565079999999999,
+    "duration_ms": 30224,
+    "text": "<chart slot=\"1\">\n<idea>For the latest month, youth (15 to 24) and adults (25 and over) are set back to back across six job-search methods in Canada, inviting questions on method rankings and age gaps.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom matplotlib.ticker import MaxNLocator\n\nCHART_TYPE = \"diverging_bar\"\nTIME_MODE = \"latest_period\"\n\nMETHOD = \"Type of work sought and search method\"\nYOUTH, ADULT = \"15 to 24 years\", \"25 years and over\"\nLABELS = {\n    \"Looked-checked with employers directly\": \"Contacted\\nemployers directly\",\n    \"Looked-used public employment agency\": \"Public employment\\nagency\",\n    \"Looked-looked at job ads\": \"Looked at\\njob ads\",\n    \"Looked-checked with friends or relatives\": \"Friends or\\nrelatives\",\n    \"Looked-placed or answered ads\": \"Placed or\\nanswered ads\",\n    \"Looked-used other methods\": \"Other\\nmethods\",\n}\nCOLORS = {YOUTH: \"#c8553d\", ADULT: \"#2a6f7f\"}\n\n\ndef select(df: pd.DataFrame) -> pd.DataFrame:\n    return df[\n        df[\"GEO\"].eq(\"Canada\")\n        & df[\"Gender\"].eq(\"Total - Gender\")\n        & df[\"Age group\"].isin([YOUTH, ADULT])\n        & df[METHOD].isin(list(LABELS))\n        & df[\"period_start\"].eq(df[\"period_start\"].max())\n    ]\n\n\ndef draw(data: pd.DataFrame):\n    when = data[\"period_start\"].max().strftime(\"%B %Y\")\n    wide = data.pivot(index=METHOD, columns=\"Age group\", values=\"VALUE\")\n    order = wide.sum(axis=1).sort_values(kind=\"stable\").index\n    wide = wide.loc[order]\n    n = len(wide)\n    y = list(range(n))\n\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    fig.get_layout_engine().set(h_pad=0.14, w_pad=0.12)\n\n    top = max(float(wide.to_numpy().max()), 1.0)\n    lim = top * 1.08\n    half = [t for t in MaxNLocator(nbins=4, steps=[1, 2, 5, 10]).tick_values(0, top)\n            if 0 <= t <= lim]\n    ticks = sorted({-t for t in half if t > 0} | set(half))\n\n    for group, sign in ((YOUTH, -1), (ADULT, 1)):\n        ax.barh(y, sign * wide[group].to_numpy(), height=0.62,\n                color=COLORS[group], zorder=3)\n        ax.text(sign * lim / 2, n - 0.2, group, ha=\"center\", va=\"center\",\n                fontsize=11, fontweight=\"bold\", color=COLORS[group], zorder=5,\n                bbox=dict(facecolor=ax.get_facecolor(), edgecolor=\"none\", pad=2))\n    ax.axvline(0, color=\"#222222\", linewidth=1.5, zorder=4)\n\n    ax.set_xlim(-lim, lim)\n    ax.set_ylim(-0.6, n + 0.2)\n    ax.set_xticks(ticks)\n    ax.set_xticklabels([f\"{abs(t):,g}\" for t in ticks], fontsize=9)\n    ax.set_yticks(y)\n    ax.set_yticklabels([LABELS[m] for m in order], fontsize=9)\n    ax.tick_params(length=0)\n    ax.grid(False, axis=\"y\")\n    ax.grid(True, axis=\"x\", color=\"#cfcfcf\", linewidth=0.8)\n    ax.set_axisbelow(True)\n    for side in ax.spines:\n        ax.spines[side].set_visible(False)\n    ax.set_xlabel(\"Unemployed persons (thousands)\", fontsize=10)\n\n    title = \"How unemployed Canadians look for work, by age\"\n    fig.suptitle(title, fontsize=13, fontweight=\"bold\")\n    ax.set_title(f\"Unemployed persons using each method, {when}\\n\"\n                 \"Not seasonally adjusted; people may use several methods\",\n                 fontsize=9, color=\"#444444\")\n\n    spec = {\n        \"title\": title,\n        \"x\": \"unemployed persons\",\n        \"y\": \"job search method\",\n        \"unit\": \"thousands of persons\",\n        \"encoding\": {\"y\": METHOD, \"color\": \"Age group\"},\n        \"labels\": {k: v.replace(\"\\n\", \" \") for k, v in LABELS.items()},\n    }\n    return fig, spec\n```\n</chart>"
+  }
+}

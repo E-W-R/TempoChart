@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100125_3",
+  "table_id": "14100125",
+  "chart_type": "stacked_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "42c94021a7669614eac7fbb61252c0ba67a9736551687a4b4e4a242049701e62",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "conditional",
+    "rank",
+    "trend",
+    "comparison",
+    "extreme_of_calculation",
+    "ratio",
+    "not_applicable",
+    "trend",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100125_3_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the Dissatisfied segment did not reach {p:.0f}% of the size of the Retired segment.",
+      "stem": "True or false: in the most recent month shown, the Dissatisfied segment did not reach {p:.0f}% of the size of the Retired segment.",
+      "options": null,
+      "code": "def _pct(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Reason\")[\"VALUE\"]\n    return float(v[\"Dissatisfied\"] / v[\"Retired\"] * 100)\n\n\ndef fill(data):\n    return {\"p\": int(round(_pct(data) * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q1\")))}\n\n\ndef answer(data):\n    return \"True\" if _pct(data) < fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "14100125_3_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "relative",
+      "text": "Leaving out the largest segment of the most recent month's bar, what is the average size of the remaining segments, in thousands of persons?",
+      "stem": "Leaving out the largest segment of the most recent month's bar, what is the average size of the remaining segments, in thousands of persons?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values()\n    return float(v.iloc[:-1].mean())\n"
+    },
+    {
+      "id": "14100125_3_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the largest segment, where does Going to school rank among the reasons in the most recent month's bar?\nA) First\nB) Second\nC) Third\nD) Fourth or lower",
+      "stem": "Counting from the largest segment, where does Going to school rank among the reasons in the most recent month's bar?",
+      "options": {
+        "A": "First",
+        "B": "Second",
+        "C": "Third",
+        "D": "Fourth or lower"
+      },
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Reason\")[\"VALUE\"]\n    g = v[\"Going to school\"]\n    others = v.drop(\"Going to school\")\n    if (others == g).any():\n        return None\n    return \"ABCD\"[min(int((others > g).sum()), 3)]\n"
+    },
+    {
+      "id": "14100125_3_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Focusing on the full height of the stacked bars, by how many thousand persons did the total change, in absolute terms, from the previous month to the most recent month shown?",
+      "stem": "Focusing on the full height of the stacked bars, by how many thousand persons did the total change, in absolute terms, from the previous month to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    return float(abs(t.iloc[-1] - t.iloc[-2]))\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max())\n"
+    },
+    {
+      "id": "14100125_3_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the Personal or family segment larger in the most recent month shown than it was in the same month a year earlier?",
+      "stem": "Is the Personal or family segment larger in the most recent month shown than it was in the same month a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Reason\"].eq(\"Personal or family reasons\")].set_index(\"period_start\")[\"VALUE\"]\n    last = s.index.max()\n    a, b = s[last], s[last - pd.DateOffset(years=1)]\n    if a == b:\n        return None\n    return \"Yes\" if a > b else \"No\"\n"
+    },
+    {
+      "id": "14100125_3_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which reason's segment changed the most, in either direction and measured in thousands of persons, between the previous month and the most recent month shown?",
+      "stem": "Which reason's segment changed the most, in either direction and measured in thousands of persons, between the previous month and the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot_table(index=\"period_start\", columns=\"Reason\", values=\"VALUE\").sort_index()\n    c = (w.iloc[-1] - w.iloc[-2]).abs().round(6).sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "14100125_3_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the most recent month's whole bar do the Retired and Going to school segments make up together?",
+      "stem": "What percentage of the most recent month's whole bar do the Retired and Going to school segments make up together?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Reason\")[\"VALUE\"]\n    return float((v[\"Retired\"] + v[\"Going to school\"]) / v.sum() * 100)\n"
+    },
+    {
+      "id": "14100125_3_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of persons, in thousands, in the Permanent layoff category in the most recent month shown?",
+      "stem": "What was the number of persons, in thousands, in the Permanent layoff category in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100125_3_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on total bar heights, by about what percentage did the most recent month differ from the average of the last 12 months shown (the most recent month included)?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "Based on total bar heights, by about what percentage did the most recent month differ from the average of the last 12 months shown (the most recent month included)?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _opts(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    v = (t.iloc[-1] / t.iloc[-12:].mean() - 1) * 100\n    return numeric_options(data, float(v), step=8, salt=\"q9\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": int(round(o)) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100125_3_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at every month from the first shown to the most recent, is the total height of the most recent bar closer to that of the tallest bar or the shortest bar?",
+      "stem": "Looking at every month from the first shown to the most recent, is the total height of the most recent bar closer to that of the tallest bar or the shortest bar?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    up, down = t.max() - t.iloc[-1], t.iloc[-1] - t.min()\n    if abs(up - down) < 1e-9:\n        return None\n    return \"the tallest bar\" if up < down else \"the shortest bar\"\n"
+    }
+  ]
+}

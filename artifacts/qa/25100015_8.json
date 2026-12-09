@@ -1,0 +1,163 @@
+{
+  "chart_id": "25100015_8",
+  "table_id": "25100015",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "5e3b7cd07eeb25b7d6738052fcb0a9e7f2f1ee834bd1e3ed8264cbe109bc2aa5",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "extreme_of_calculation",
+    "either_or",
+    "range",
+    "negated",
+    "comparison",
+    "ratio",
+    "conditional",
+    "not_applicable",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "25100015_8_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province has the fifth-largest rectangle in the chart?\nA) Alberta\nB) British Columbia\nC) Manitoba\nD) Newfoundland and Labrador\nE) Saskatchewan",
+      "stem": "Which province has the fifth-largest rectangle in the chart?",
+      "options": {
+        "A": "Alberta",
+        "B": "British Columbia",
+        "C": "Manitoba",
+        "D": "Newfoundland and Labrador",
+        "E": "Saskatchewan"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"].sort_values(ascending=False)\n    opts = [\"Alberta\", \"British Columbia\", \"Manitoba\", \"Newfoundland and Labrador\", \"Saskatchewan\"]\n    if s.iloc[4] == s.iloc[5] or s.iloc[4] == s.iloc[3] or s.index[4] not in opts:\n        return None\n    return \"ABCDE\"[opts.index(s.index[4])]\n"
+    },
+    {
+      "id": "25100015_8_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For each region, consider the share of the region's total area taken by its largest province. In which region is that share the highest?\nA) Western\nB) Central\nC) Atlantic",
+      "stem": "For each region, consider the share of the region's total area taken by its largest province. In which region is that share the highest?",
+      "options": {
+        "A": "Western",
+        "B": "Central",
+        "C": "Atlantic"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    groups = [\n        [\"British Columbia\", \"Alberta\", \"Saskatchewan\", \"Manitoba\"],\n        [\"Ontario\", \"Quebec\"],\n        [\"New Brunswick\", \"Nova Scotia\", \"Newfoundland and Labrador\"],\n    ]\n    shares = [s[g].max() / s[g].sum() for g in groups]\n    top = max(shares)\n    if shares.count(top) > 1:\n        return None\n    return \"ABC\"[shares.index(top)]\n"
+    },
+    {
+      "id": "25100015_8_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the rectangles of Alberta and British Columbia put together, is Ontario's rectangle larger or smaller?",
+      "stem": "Compared with the rectangles of Alberta and British Columbia put together, is Ontario's rectangle larger or smaller?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    other = s[\"Alberta\"] + s[\"British Columbia\"]\n    if s[\"Ontario\"] == other:\n        return None\n    return \"larger\" if s[\"Ontario\"] > other else \"smaller\"\n"
+    },
+    {
+      "id": "25100015_8_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Focusing on the Western region, how many percentage points separate its largest and smallest provinces, with each measured as a share of the whole treemap?",
+      "stem": "Focusing on the Western region, how many percentage points separate its largest and smallest provinces, with each measured as a share of the whole treemap?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    p = s / s.sum() * 100\n    w = p[[\"British Columbia\", \"Alberta\", \"Saskatchewan\", \"Manitoba\"]]\n    return float(w.max() - w.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / data[\"VALUE\"].sum() * 100)\n"
+    },
+    {
+      "id": "25100015_8_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the provinces shown do not reach one quarter of the area of Quebec's rectangle?",
+      "stem": "How many of the provinces shown do not reach one quarter of the area of Quebec's rectangle?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return float((s < s[\"Quebec\"] / 4).sum())\n"
+    },
+    {
+      "id": "25100015_8_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Central provinces' combined share of the total area exceeds the Western provinces' combined share by more than {d:.0f} percentage points.",
+      "stem": "True or false: the Central provinces' combined share of the total area exceeds the Western provinces' combined share by more than {d:.0f} percentage points.",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    p = s / s.sum() * 100\n    west = p[[\"British Columbia\", \"Alberta\", \"Saskatchewan\", \"Manitoba\"]].sum()\n    return p[[\"Ontario\", \"Quebec\"]].sum() - west\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q6\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "25100015_8_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Quebec's rectangle is how many times as large as Alberta's?",
+      "stem": "Quebec's rectangle is how many times as large as Alberta's?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return float(s[\"Quebec\"] / s[\"Alberta\"])\n"
+    },
+    {
+      "id": "25100015_8_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Alberta's generation rose by {p:.0f}% while every other province stayed the same, would its rectangle become larger than Ontario's?",
+      "stem": "If Alberta's generation rose by {p:.0f}% while every other province stayed the same, would its rectangle become larger than Ontario's?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    need = (s[\"Ontario\"] / s[\"Alberta\"] - 1) * 100\n    return {\"p\": max(5, round(need * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q8\")))}\n\n\ndef answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    new = s[\"Alberta\"] * (1 + fill(data)[\"p\"] / 100)\n    return \"Yes\" if new > s[\"Ontario\"] else \"No\"\n"
+    },
+    {
+      "id": "25100015_8_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the total area is taken up by Prince Edward Island?",
+      "stem": "What percentage of the total area is taken up by Prince Edward Island?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "25100015_8_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which covers more of the treemap: the Atlantic provinces combined or British Columbia alone?",
+      "stem": "Which covers more of the treemap: the Atlantic provinces combined or British Columbia alone?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    a = s[[\"New Brunswick\", \"Nova Scotia\", \"Newfoundland and Labrador\"]].sum()\n    b = s[\"British Columbia\"]\n    if a == b:\n        return None\n    return \"the Atlantic provinces combined\" if a > b else \"British Columbia alone\"\n"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100266_4",
+  "table_id": "18100266",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "cfebc5c763464d6e4bb5ed6f5cc79c7dce0f8f5a3cd46727fb1f7b1bc810f74d",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "ratio",
+    "comparison",
+    "rank",
+    "negated",
+    "trend",
+    "not_applicable",
+    "extreme_of_calculation",
+    "trend",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100266_4_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, ending at the most recent month, what is the range (highest minus lowest) of the Precious metal products index?",
+      "stem": "Over the last 12 months shown, ending at the most recent month, what is the range (highest minus lowest) of the Precious metal products index?",
+      "options": null,
+      "code": "def answer(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    m = \"Basic and semi-finished products of gold, silver, and platinum group metals, and their alloys [32612]\"\n    s = data[data[P].eq(m)].sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100266_4_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Looking only at the most recent month shown, the highest index among the eight products is how many times the lowest one?",
+      "stem": "Looking only at the most recent month shown, the highest index among the eight products is how many times the lowest one?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() / v.min())\n"
+    },
+    {
+      "id": "18100266_4_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Aviation fuel index was above {t:,.0f} in the most recent month shown.",
+      "stem": "True or false: the Aviation fuel index was above {t:,.0f} in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    s = data[data[P].eq(\"Aviation fuel [26131]\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.8, 0.9, 1.1, 1.2], salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100266_4_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which product has the third-highest index in the most recent month shown?",
+      "stem": "Which product has the third-highest index in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(P)[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[2] == v.iloc[1] or v.iloc[2] == v.iloc[3]:\n        return None\n    return v.index[2]\n"
+    },
+    {
+      "id": "18100266_4_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that in none of the 11 months before the most recent month shown was the Ammonia & fertilizers index higher than in the most recent month?",
+      "stem": "Is it true that in none of the 11 months before the most recent month shown was the Ammonia & fertilizers index higher than in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    s = data[data[P].eq(\"Ammonia and chemical fertilizers [27211]\")].sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    return \"No\" if (s.iloc[:-1] > s.iloc[-1]).any() else \"Yes\"\n"
+    },
+    {
+      "id": "18100266_4_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the first month shown to the most recent one, by about how many index points did Other non-ferrous metals change?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "From the first month shown to the most recent one, by about how many index points did Other non-ferrous metals change?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    m = \"Basic and semi-finished products of non-ferrous metals and non-ferrous metal alloys (except gold, silver, platinum group metals and aluminum) [32611]\"\n    s = data[data[P].eq(m)].sort_values(\"period_start\")[\"VALUE\"]\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    step = max(5, int(round(sp * 0.1 / 5)) * 5)\n    return numeric_options(data, float(s.iloc[-1] - s.iloc[0]), step=step, salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100266_4_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the index for basic and semi-finished aluminum products in the most recent month shown?",
+      "stem": "What was the index for basic and semi-finished aluminum products in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100266_4_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the following products, which had the largest change in index points, whether up or down, from the previous month shown to the most recent month?\nA) Aviation fuel\nB) Asphalt products\nC) Precious metal products\nD) Ammonia & fertilizers",
+      "stem": "Among the following products, which had the largest change in index points, whether up or down, from the previous month shown to the most recent month?",
+      "options": {
+        "A": "Aviation fuel",
+        "B": "Asphalt products",
+        "C": "Precious metal products",
+        "D": "Ammonia & fertilizers"
+      },
+      "code": "def answer(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    ms = [\n        \"Aviation fuel [26131]\",\n        \"Asphalt (except natural) and asphalt products [26211]\",\n        \"Basic and semi-finished products of gold, silver, and platinum group metals, and their alloys [32612]\",\n        \"Ammonia and chemical fertilizers [27211]\",\n    ]\n    g = data.pivot(index=\"period_start\", columns=P, values=\"VALUE\").sort_index()[ms]\n    c = (g.iloc[-1] - g.iloc[-2]).abs().round(6)\n    if (c == c.max()).sum() > 1:\n        return None\n    return \"ABCD\"[ms.index(c.idxmax())]\n"
+    },
+    {
+      "id": "18100266_4_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "How far has the Canola oil (crude/industrial) index risen from its lowest point in the last 12 months shown to the most recent month?",
+      "stem": "How far has the Canola oil (crude/industrial) index risen from its lowest point in the last 12 months shown to the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    m = \"Canola or rapeseed oil (crude, once-refined, fuel-grade or industrial) [182133]\"\n    s = data[data[P].eq(m)].sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    return float(s.iloc[-1] - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100266_4_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering all months from the first shown to the most recent, is the most recent Asphalt products index closer to its highest value or its lowest value?",
+      "stem": "Considering all months from the first shown to the most recent, is the most recent Asphalt products index closer to its highest value or its lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    P = \"North American Product Classification System (NAPCS)\"\n    m = \"Asphalt (except natural) and asphalt products [26211]\"\n    s = data[data[P].eq(m)].sort_values(\"period_start\")[\"VALUE\"]\n    up = round(float(s.max() - s.iloc[-1]), 6)\n    down = round(float(s.iloc[-1] - s.min()), 6)\n    if up == down:\n        return None\n    return \"its highest value\" if up < down else \"its lowest value\"\n"
+    }
+  ]
+}

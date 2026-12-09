@@ -1,0 +1,162 @@
+{
+  "chart_id": "10100132_7",
+  "table_id": "10100132",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "b1238d580bef53ca20699eaeb8e80ef94f55997bace93a2b8c0083405470d4f5",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "extreme_of_calculation",
+    "range",
+    "either_or",
+    "ratio",
+    "conditional",
+    "not_applicable",
+    "trend",
+    "trend",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100132_7_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent year shown, the ranks of Energy and Forestry were exactly {k} place(s) apart.",
+      "stem": "True or false: in the most recent year shown, the ranks of Energy and Forestry were exactly {k} place(s) apart.",
+      "options": null,
+      "code": "def _d(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    return int(abs(r[\"Energy\"] - r[\"Forestry\"]))\n\n\ndef fill(data):\n    d = _d(data)\n    other = [x for x in (d - 1, d + 1) if 1 <= x <= 5]\n    wrong = choose(data, other, salt=\"q1w\")\n    return {\"k\": choose(data, [d, wrong], salt=\"q1\") if d >= 1 else wrong}\n\n\ndef answer(data):\n    return \"True\" if _d(data) == fill(data)[\"k\"] else \"False\"\n"
+    },
+    {
+      "id": "10100132_7_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Comparing each line's rank in the first year shown with its rank in the most recent year, what is the largest number of places that any line moved, whether up or down?",
+      "stem": "Comparing each line's rank in the first year shown with its rank in the most recent year, what is the largest number of places that any line moved, whether up or down?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, ascending=False, method=\"min\")\n    return float((r.iloc[-1] - r.iloc[0]).abs().max())\n"
+    },
+    {
+      "id": "10100132_7_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the last 10 years shown, ending with the most recent, how many places separate the best and worst ranks held by Energy?\nA) {o0}\nB) {o1}\nC) {o2}\nD) {o3}",
+      "stem": "Over the last 10 years shown, ending with the most recent, how many places separate the best and worst ranks held by Energy?",
+      "options": {
+        "A": "{o0}",
+        "B": "{o1}",
+        "C": "{o2}",
+        "D": "{o3}"
+      },
+      "code": "def _v(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, ascending=False, method=\"min\")[\"Energy\"].iloc[-10:]\n    return int(r.max() - r.min())\n\n\ndef fill(data):\n    v = _v(data)\n    start = choose(data, list(range(max(0, v - 3), min(2, v) + 1)), salt=\"q3\")\n    return {f\"o{i}\": start + i for i in range(4)}\n\n\ndef answer(data):\n    return \"ABCD\"[_v(data) - fill(data)[\"o0\"]]\n"
+    },
+    {
+      "id": "10100132_7_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at where Total (all) sits in the most recent year shown, are there more lines above it or more lines below it?",
+      "stem": "Looking at where Total (all) sits in the most recent year shown, are there more lines above it or more lines below it?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    t = v[\"Total, all commodities\"]\n    above, below = int((v > t).sum()), int((v < t).sum())\n    if above == below:\n        return None\n    return \"more lines above it\" if above > below else \"more lines below it\"\n"
+    },
+    {
+      "id": "10100132_7_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Of all the years shown, from the first through the most recent, in what percentage was Energy ranked above Metals & minerals?",
+      "stem": "Of all the years shown, from the first through the most recent, in what percentage was Energy ranked above Metals & minerals?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, ascending=False, method=\"min\")\n    return float((r[\"Energy\"] < r[\"Metals and Minerals\"]).mean() * 100)\n"
+    },
+    {
+      "id": "10100132_7_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Total (all) moved up {k} place(s) from its rank in the most recent year shown, would that be a better rank than it held in any of the earlier years shown?",
+      "stem": "If Total (all) moved up {k} place(s) from its rank in the most recent year shown, would that be a better rank than it held in any of the earlier years shown?",
+      "options": null,
+      "code": "def _r(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    return p.rank(axis=1, ascending=False, method=\"min\")[\"Total, all commodities\"].astype(int)\n\n\ndef fill(data):\n    last = int(_r(data).iloc[-1])\n    return {\"k\": choose(data, [k for k in (1, 2) if k < last] or [1], salt=\"q6\")}\n\n\ndef answer(data):\n    r = _r(data)\n    new = int(r.iloc[-1]) - fill(data)[\"k\"]\n    if new < 1:\n        return None\n    return \"Yes\" if new < r.iloc[:-1].min() else \"No\"\n"
+    },
+    {
+      "id": "10100132_7_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What rank did the \"Total excluding energy\" line hold in the most recent year shown?",
+      "stem": "What rank did the \"Total excluding energy\" line hold in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100132_7_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "periods",
+      "scoring": "relative",
+      "text": "Counting back from and including the most recent year shown, for how many consecutive years shown has Fish held the same rank as it does in the most recent year?",
+      "stem": "Counting back from and including the most recent year shown, for how many consecutive years shown has Fish held the same rank as it does in the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, ascending=False, method=\"min\")[\"Fish\"].tolist()\n    n = 0\n    for x in reversed(r):\n        if x != r[-1]:\n            break\n        n += 1\n    return float(n)\n"
+    },
+    {
+      "id": "10100132_7_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How did Forestry's rank in the most recent year compare with its rank in the first year shown?\nA) It had moved up\nB) It had moved down\nC) It was at the same rank",
+      "stem": "How did Forestry's rank in the most recent year compare with its rank in the first year shown?",
+      "options": {
+        "A": "It had moved up",
+        "B": "It had moved down",
+        "C": "It was at the same rank"
+      },
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    r = p.rank(axis=1, ascending=False, method=\"min\")[\"Forestry\"]\n    if r.iloc[-1] < r.iloc[0]:\n        return \"A\"\n    return \"B\" if r.iloc[-1] > r.iloc[0] else \"C\"\n"
+    },
+    {
+      "id": "10100132_7_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which line occupies third place in the most recent year shown?",
+      "stem": "Which line occupies third place in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    r = v.rank(ascending=False, method=\"min\")\n    hit = r[r.eq(3)]\n    return hit.index[0] if len(hit) == 1 else None\n"
+    }
+  ]
+}

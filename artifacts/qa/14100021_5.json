@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100021_5",
+  "table_id": "14100021",
+  "chart_type": "funnel",
+  "time_mode": "latest_period",
+  "chart_sha256": "8dbbfb795267a3c4ad93bf646c553a8e031301625af7d35334d6685e643b27db",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "ratio",
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "conditional",
+    "either_or",
+    "comparison",
+    "range",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100021_5_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Expressed as a percentage of the bar for the population aged 15 to 24, is the Employed bar above {p:.0f}% or below {p:.0f}%? Answer \"above\" or \"below\".",
+      "stem": "Expressed as a percentage of the bar for the population aged 15 to 24, is the Employed bar above {p:.0f}% or below {p:.0f}%? Answer \"above\" or \"below\".",
+      "options": null,
+      "code": "def _share(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(v[\"Employment\"] / v[\"Population\"] * 100)\n\n\ndef fill(data):\n    return {\"p\": round(_share(data) + choose(data, [-7, -5, 5, 7], salt=\"q1\"))}\n\n\ndef answer(data):\n    return \"above\" if _share(data) > fill(data)[\"p\"] else \"below\"\n"
+    },
+    {
+      "id": "14100021_5_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The population aged 15 to 24 is how many times the number of people employed full-time in the chart?",
+      "stem": "The population aged 15 to 24 is how many times the number of people employed full-time in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(v[\"Population\"] / v[\"Full-time employment\"])\n"
+    },
+    {
+      "id": "14100021_5_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For each of the three steps down the funnel, take the drop as a percentage of the stage before it. About how large is the biggest of these percentage drops?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "For each of the three steps down the funnel, take the drop as a percentage of the stage before it. About how large is the biggest of these percentage drops?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _largest(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    s = [float(v[k]) for k in [\"Population\", \"Labour force\", \"Employment\", \"Full-time employment\"]]\n    return max((a - b) / a * 100 for a, b in zip(s, s[1:]))\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _largest(data), step=6, salt=\"q3\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _largest(data), step=6, salt=\"q3\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100021_5_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of young people in the labour force did not reach {t:,.0f} thousand.",
+      "stem": "True or false: the number of young people in the labour force did not reach {t:,.0f} thousand.",
+      "options": null,
+      "code": "def _lf(data):\n    return float(data.set_index(\"Labour force characteristics\")[\"VALUE\"][\"Labour force\"])\n\n\ndef fill(data):\n    return {\"t\": round(_lf(data) * choose(data, [0.88, 0.93, 1.07, 1.12], salt=\"q4\"), -1)}\n\n\ndef answer(data):\n    return \"True\" if _lf(data) < fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100021_5_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of employed full-time students aged 15 to 24 in Ontario in the month shown?",
+      "stem": "What was the number of employed full-time students aged 15 to 24 in Ontario in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100021_5_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If {d:,.0f} thousand of the people who are employed but not full-time switched to full-time work, with total employment unchanged, would the Employed full-time bar be more than two-thirds as wide as the Employed bar?",
+      "stem": "If {d:,.0f} thousand of the people who are employed but not full-time switched to full-time work, with total employment unchanged, would the Employed full-time bar be more than two-thirds as wide as the Employed bar?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(v[\"Employment\"] * 2 / 3 - v[\"Full-time employment\"])\n\n\ndef fill(data):\n    g = _gap(data)\n    d = round(g + choose(data, [-100, -80, 80, 100], salt=\"q6\"), -1)\n    if d <= 0:\n        d = round(g + 80, -1)\n    return {\"d\": d}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100021_5_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the drop from the population aged 15 to 24 to those in the labour force, is it larger or smaller than {t:,.0f} thousand persons?",
+      "stem": "Looking at the drop from the population aged 15 to 24 to those in the labour force, is it larger or smaller than {t:,.0f} thousand persons?",
+      "options": null,
+      "code": "def _drop(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(v[\"Population\"] - v[\"Labour force\"])\n\n\ndef fill(data):\n    return {\"t\": round(_drop(data) * choose(data, [0.85, 0.9, 1.1, 1.15], salt=\"q7\"), -1)}\n\n\ndef answer(data):\n    return \"larger\" if _drop(data) > fill(data)[\"t\"] else \"smaller\"\n"
+    },
+    {
+      "id": "14100021_5_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "How many more young people, in thousands, were in the labour force than were employed full-time?",
+      "stem": "How many more young people, in thousands, were in the labour force than were employed full-time?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    return float(v[\"Labour force\"] - v[\"Full-time employment\"])\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "14100021_5_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Consider the three drops between consecutive stages of the funnel, in thousands of persons. What is the difference between the largest and the smallest of these drops?",
+      "stem": "Consider the three drops between consecutive stages of the funnel, in thousands of persons. What is the difference between the largest and the smallest of these drops?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    s = [float(v[k]) for k in [\"Population\", \"Labour force\", \"Employment\", \"Full-time employment\"]]\n    drops = [a - b for a, b in zip(s, s[1:])]\n    return float(max(drops) - min(drops))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "14100021_5_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When the absolute drops between consecutive stages are ranked from largest to smallest, approximately how big is the one in second place?\nA) {o0:,.0f} thousand\nB) {o1:,.0f} thousand\nC) {o2:,.0f} thousand\nD) {o3:,.0f} thousand",
+      "stem": "When the absolute drops between consecutive stages are ranked from largest to smallest, approximately how big is the one in second place?",
+      "options": {
+        "A": "{o0:,.0f} thousand",
+        "B": "{o1:,.0f} thousand",
+        "C": "{o2:,.0f} thousand",
+        "D": "{o3:,.0f} thousand"
+      },
+      "code": "def _second(data):\n    v = data.set_index(\"Labour force characteristics\")[\"VALUE\"]\n    s = [float(v[k]) for k in [\"Population\", \"Labour force\", \"Employment\", \"Full-time employment\"]]\n    return sorted((a - b for a, b in zip(s, s[1:])), reverse=True)[1]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _second(data), step=80, salt=\"q10\", ndigits=-1)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _second(data), step=80, salt=\"q10\", ndigits=-1)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

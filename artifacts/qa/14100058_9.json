@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100058_9",
+  "table_id": "14100058",
+  "chart_type": "waterfall",
+  "time_mode": "time_axis",
+  "chart_sha256": "063e27559f99a8242c20c6f880256b82c95c795382ba6f261f1c26752eb730e3",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "range",
+    "negated",
+    "ratio",
+    "not_applicable",
+    "either_or",
+    "conditional",
+    "rank",
+    "trend",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100058_9_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at all 12 monthly changes shown, up to and including the most recent month's, in which month did the number looking for full-time work rise the most from the month before?",
+      "stem": "Looking at all 12 monthly changes shown, up to and including the most recent month's, in which month did the number looking for full-time work rise the most from the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    ch = s.diff().dropna().sort_values(ascending=False)\n    if ch.iloc[0] <= 0 or ch.iloc[0] == ch.iloc[1]:\n        return None\n    return ch.index[0]\n"
+    },
+    {
+      "id": "14100058_9_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Over the last 6 months shown, ending with the most recent one, how far apart were the highest and lowest monthly levels of people looking for full-time work?",
+      "stem": "Over the last 6 months shown, ending with the most recent one, how far apart were the highest and lowest monthly levels of people looking for full-time work?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-6:]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100058_9_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: none of the last 6 monthly changes shown, ending with the most recent month's, was larger than {t:,.0f} thousand persons in either direction.",
+      "stem": "True or false: none of the last 6 monthly changes shown, ending with the most recent month's, was larger than {t:,.0f} thousand persons in either direction.",
+      "options": null,
+      "code": "def _biggest(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.diff().iloc[-6:].abs().max())\n\n\ndef fill(data):\n    return {\"t\": round(_biggest(data) * choose(data, [0.75, 0.8, 1.2, 1.25], salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"True\" if _biggest(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100058_9_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the level bars at the two ends of the chart, by about what percentage did the number looking for full-time work change from the first month shown to the most recent month?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "Comparing the level bars at the two ends of the chart, by about what percentage did the number looking for full-time work change from the first month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _pct(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float((v.iloc[-1] / v.iloc[0] - 1) * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=3, salt=\"q4\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=3, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100058_9_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of unemployed Canadians looking for part-time work in the most recent month shown?",
+      "stem": "What was the number of unemployed Canadians looking for part-time work in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100058_9_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent month's level closer to the highest level or to the lowest level among the 13 months shown?",
+      "stem": "Is the most recent month's level closer to the highest level or to the lowest level among the 13 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    up = v.max() - v.iloc[-1]\n    down = v.iloc[-1] - v.min()\n    if up == down:\n        return None\n    return \"the highest level\" if up < down else \"the lowest level\"\n"
+    },
+    {
+      "id": "14100058_9_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the number looking for full-time work changed by {d:+,.0f} thousand from its most recent level, would it be above the level reached three months before the most recent month?",
+      "stem": "If the number looking for full-time work changed by {d:+,.0f} thousand from its most recent level, would it be above the level reached three months before the most recent month?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    span_ = v.max() - v.min()\n    f = choose(data, [-0.18, -0.12, 0.12, 0.18], salt=\"q7\")\n    return {\"d\": round(v.iloc[-4] - v.iloc[-1] + f * span_)}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    new = v.iloc[-1] + fill(data)[\"d\"]\n    if new == v.iloc[-4]:\n        return None\n    return \"Yes\" if new > v.iloc[-4] else \"No\"\n"
+    },
+    {
+      "id": "14100058_9_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest, what rank does the most recent month's level hold among the levels of the 13 months shown?",
+      "stem": "Counting from the highest, what rank does the most recent month's level hold among the levels of the 13 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if (v == v.iloc[-1]).sum() > 1:\n        return None\n    return float((v > v.iloc[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "14100058_9_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which description fits the last two monthly changes, with the most recent month's change coming second?\nA) An increase followed by another increase\nB) An increase followed by a decrease\nC) A decrease followed by an increase\nD) A decrease followed by another decrease",
+      "stem": "Which description fits the last two monthly changes, with the most recent month's change coming second?",
+      "options": {
+        "A": "An increase followed by another increase",
+        "B": "An increase followed by a decrease",
+        "C": "A decrease followed by an increase",
+        "D": "A decrease followed by another decrease"
+      },
+      "code": "def answer(data):\n    ch = data.sort_values(\"period_start\")[\"VALUE\"].diff()\n    a, b = ch.iloc[-2], ch.iloc[-1]\n    if a == 0 or b == 0:\n        return None\n    if a > 0:\n        return \"A\" if b > 0 else \"B\"\n    return \"C\" if b > 0 else \"D\"\n"
+    },
+    {
+      "id": "14100058_9_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Whether up or down, how large was the step from the previous month's level to the most recent month's level?",
+      "stem": "Whether up or down, how large was the step from the previous month's level to the most recent month's level?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(abs(v.iloc[-1] - v.iloc[-2]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    }
+  ]
+}

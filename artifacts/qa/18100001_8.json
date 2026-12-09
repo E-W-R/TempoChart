@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100001_8",
+  "table_id": "18100001",
+  "chart_type": "ridgeline",
+  "time_mode": "window",
+  "chart_sha256": "25dcf264bf587e9f1a593fde5ce975f1900e4e1e51ad5e3b3129f43e2c97bdeb",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "either_or",
+    "ratio",
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "conditional",
+    "comparison",
+    "rank",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_8_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Whitehorse's diesel price in the most recent month shown is how many times its own median over the last 120 months shown?",
+      "stem": "Whitehorse's diesel price in the most recent month shown is how many times its own median over the last 120 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Whitehorse, Yukon\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.median())\n"
+    },
+    {
+      "id": "18100001_8_q02",
+      "n": 2,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing each city's price in the most recent month shown with its own median over the last 120 months shown, which city's latest price lies further from its median in cents per litre: Halifax or Calgary?",
+      "stem": "Comparing each city's price in the most recent month shown with its own median over the last 120 months shown, which city's latest price lies further from its median in cents per litre: Halifax or Calgary?",
+      "options": null,
+      "code": "def _gap(data, geo):\n    s = data[data[\"GEO\"].eq(geo)].sort_values(\"period_start\")[\"VALUE\"]\n    return abs(s.iloc[-1] - s.median())\n\n\ndef answer(data):\n    h = _gap(data, \"Halifax, Nova Scotia\")\n    c = _gap(data, \"Calgary, Alberta\")\n    if h == c:\n        return None\n    return \"Halifax\" if h > c else \"Calgary\"\n"
+    },
+    {
+      "id": "18100001_8_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, the diesel price in St. John's was about what percentage of the price in Winnipeg?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "In the most recent month shown, the diesel price in St. John's was about what percentage of the price in Winnipeg?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _pct(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return v[\"St. John's, Newfoundland and Labrador\"] / v[\"Winnipeg, Manitoba\"] * 100\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=8, salt=\"q3\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=8, salt=\"q3\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100001_8_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Take each city's price in the most recent month shown minus its median over the last 120 months shown. Which city has the highest result?",
+      "stem": "Take each city's price in the most recent month shown minus its median over the last 120 months shown. Which city has the highest result?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\").groupby(\"GEO\")[\"VALUE\"]\n    diff = (d.last() - d.median()).sort_values(ascending=False)\n    if diff.iloc[0] == diff.iloc[1]:\n        return None\n    return diff.index[0]\n"
+    },
+    {
+      "id": "18100001_8_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "cities",
+      "scoring": "relative",
+      "text": "How many of the eight cities did not have a diesel price above the eight-city average of the prices marked for the most recent month shown?",
+      "stem": "How many of the eight cities did not have a diesel price above the eight-city average of the prices marked for the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v <= v.mean()).sum())\n"
+    },
+    {
+      "id": "18100001_8_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the diesel price in Edmonton in the most recent month shown?",
+      "stem": "What was the diesel price in Edmonton in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_8_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the city with the lowest diesel price in the most recent month shown saw its price rise by {d:.0f} cents per litre while all others stayed the same, would it be above the city that currently has the second-highest price?",
+      "stem": "If the city with the lowest diesel price in the most recent month shown saw its price rise by {d:.0f} cents per litre while all others stayed the same, would it be above the city that currently has the second-highest price?",
+      "options": null,
+      "code": "def _latest(data):\n    return data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values()\n\n\ndef fill(data):\n    v = _latest(data)\n    gap = v.iloc[-2] - v.iloc[0]\n    m = max(5.0, 0.25 * gap)\n    return {\"d\": max(1, round(gap + choose(data, [-m, m], salt=\"q7\")))}\n\n\ndef answer(data):\n    v = _latest(data)\n    return \"Yes\" if v.iloc[0] + fill(data)[\"d\"] > v.iloc[-2] else \"No\"\n"
+    },
+    {
+      "id": "18100001_8_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Toronto's diesel price in the most recent month shown was higher than {t:.0f} cents per litre.",
+      "stem": "True or false: Toronto's diesel price in the most recent month shown was higher than {t:.0f} cents per litre.",
+      "options": null,
+      "code": "def _v(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return v[\"Toronto, Ontario\"]\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.92, 0.95, 1.05, 1.08], salt=\"q8\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100001_8_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does Montréal rank among the eight cities by diesel price in the most recent month shown?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth\nD) Seventh or eighth",
+      "stem": "Counting from the highest, where does Montréal rank among the eight cities by diesel price in the most recent month shown?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth",
+        "D": "Seventh or eighth"
+      },
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    m = v[\"Montréal, Quebec\"]\n    above = int((v > m).sum())\n    ties = int((v == m).sum()) - 1\n    if above // 2 != (above + ties) // 2:\n        return None\n    return \"ABCD\"[above // 2]\n"
+    },
+    {
+      "id": "18100001_8_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Across the eight cities, what is the range of diesel prices (highest minus lowest) in the most recent month shown?",
+      "stem": "Across the eight cities, what is the range of diesel prices (highest minus lowest) in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    g = data.sort_values(\"period_start\").groupby(\"GEO\")[\"VALUE\"]\n    m = pd.concat([g.last(), g.median()])\n    return float(m.max() - m.min())\n"
+    }
+  ]
+}

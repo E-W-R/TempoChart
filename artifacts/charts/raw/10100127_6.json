@@ -1,0 +1,52 @@
+{
+  "table_id": "10100127",
+  "created": "2026-12-01T01:19:34+00:00",
+  "slots": [
+    {
+      "chart_id": "10100127_6",
+      "table_id": "10100127",
+      "slot": 6,
+      "library": "plotly",
+      "style": {
+        "template": "simple_white"
+      },
+      "look_ideas": [
+        "time ticks at round intervals suited to the span (years or decades for long histories)",
+        "emphasise one series in a strong colour and mute the others"
+      ],
+      "chart_type": "treemap",
+      "time_mode": "latest_period",
+      "map_kind": null
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "9a518bc92fc4c032bb5a1970c01359f990851390369d540e58f8268f83a21c62",
+    "user": "## Table\n\nTable 10100127: Canada's official international reserves, millions of United States dollars, Bank of Canada, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Type of reserve, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Dollars (millions)\nEvery combination of the members below is available.\nHistory (current data): the table goes back about 75.8 years. Available series have 4.4-75.8 years of unbroken data up to the latest period (median 73.8, middle half 56.8-73.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (1 members):\n  - Canada\n\nDimension 'Type of reserve' (7 members):\n  - Total, Canada's official international reserves\n    - Convertible foreign currencies, United States dollars\n    - Convertible foreign currencies, other than United States\n    - Gold\n    - Special drawing rights\n    - Reserve position in the International Monetary Fund (IMF)\n    - Other reserve assets {~4 y}\n\n## Chart slot\n\nSlot 6: library **plotly** (draw returns a plotly go.Figure); style preset template='simple_white'. Look ideas: time ticks at round intervals suited to the span (years or decades for long histories); emphasise one series in a strong colour and mute the others.\n\nChart type: **`treemap`**. Write `CHART_TYPE = \"treemap\"` and `TIME_MODE = \"latest_period\"`.\n\n### Guide to `treemap`\n\nRectangles whose area is the value: 4–16 categories, or two levels (2–4 groups × 3–8 members).\n\n- Members are siblings that form parts of something (never a parent together with its children), in one additive unit, all positive in every snapshot.\n- Label each rectangle with its name, wrapped or shortened to fit (`spec[\"labels\"]`). A rectangle too small for its name gets a short code or number-free abbreviation and a legend entry, so every category can be identified. Choose font size and wrapping from the rectangle's size at run time. Text contrasts with its fill.\n- Two levels: colour by group with a legend or group header, thicker borders between groups.\n- Nothing else shows the magnitude, so questions are about shares of the whole and ratios: the title says what the total area represents and the period. Never write values or percentages.\n- Merge nothing and drop nothing: everything `select` returns is drawn. Avoid selections where one member holds over 70% or where several would be slivers.\n- plotly: `go.Treemap(labels=..., parents=..., values=..., branchvalues=\"total\", textinfo=\"label\", pathbar_visible=False)`. Other libraries: `treemap_layout(values, 0, 0, w, h)` from `tempochart.charts.helpers`, with w:h equal to the plot's aspect ratio, then draw the rectangles with hidden axes.\n\n### Limits for this type\n\n- At most 16 members of a varying dimension and 32 series (combinations) in all.\n- 4 to 32 series (combinations of the varying dimensions).\n\n## Charts this table already has\n\nShow something different: other members, another dimension or comparison, or another time span.\n\n- line: Canada's total official international reserves across their full unbroken monthly history, with the latest month marked so its level can be compared with any earlier point.\n- pie: Donut of the composition of Canada's reserves by asset type in the latest month, inviting questions on which asset dominates and how the shares rank.\n- multi_line: Four main reserve components over the last three years, labelled directly at their line ends, so readers can compare their latest levels and recent direction.\n- diverging_bar: Back-to-back bars for the latest month set Canada's foreign-currency holdings (left) against its IMF assets and gold (right), so readers can rank the assets and compare both sides on one mirrored scale.\n"
+  },
+  "response": {
+    "id": "2b539392-eef9-4658-89d3-58eb95712637",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4059,
+      "cache_creation_input_tokens": 1926,
+      "cache_read_input_tokens": 3994
+    },
+    "cost_usd": 0.0973948,
+    "duration_ms": 38328,
+    "text": "<chart slot=\"1\">\n<idea>A treemap of Canada's foreign-currency and IMF-related reserve assets in the latest month, with US dollar holdings emphasised, so readers can judge shares of the whole and ratios between holdings.</idea>\n```python\nimport math\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"treemap\"\nTIME_MODE = \"latest_period\"\n\nDIM = \"Type of reserve\"\nUSD = \"Convertible foreign currencies, United States dollars\"\nOTH = \"Convertible foreign currencies, other than United States\"\nSDR = \"Special drawing rights\"\nIMF = \"Reserve position in the International Monetary Fund (IMF)\"\n\nSHORT = {\n    USD: \"US dollars\",\n    OTH: \"Other foreign currencies\",\n    SDR: \"Special drawing rights\",\n    IMF: \"IMF\",\n}\nWRAPPED = {\n    USD: \"US dollars\",\n    OTH: \"Other foreign<br>currencies\",\n    SDR: \"Special<br>drawing<br>rights\",\n    IMF: \"IMF\",\n}\nFILL = {USD: \"#8C2D19\", OTH: \"#E3C9B5\", SDR: \"#CBD3CF\", IMF: \"#E9E2C8\"}\nINK = {USD: \"#FFFFFF\", OTH: \"#33261F\", SDR: \"#24302C\", IMF: \"#33301F\"}\n\n\ndef select(df: pd.DataFrame) -> pd.DataFrame:\n    latest = df[\"period_start\"].max()\n    keep = (\n        df[\"GEO\"].eq(\"Canada\")\n        & df[DIM].isin([USD, OTH, SDR, IMF])\n        & df[\"period_start\"].eq(latest)\n    )\n    return df[keep]\n\n\ndef draw(data: pd.DataFrame):\n    d = data.sort_values(\"VALUE\", ascending=False)\n    names = d[DIM].tolist()\n    values = d[\"VALUE\"].astype(float).tolist()\n    total = sum(values)\n    sizes = [int(min(24, 10 + 18 * math.sqrt(max(v, 0) / total))) for v in values]\n\n    month = data[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"Canada's currency and IMF reserve assets, {month}\"\n    subtitle = \"Area = value in US$ millions; whole = the four asset types shown\"\n\n    fig = go.Figure(\n        go.Treemap(\n            labels=[WRAPPED[n] for n in names],\n            parents=[\"\"] * len(names),\n            values=values,\n            branchvalues=\"total\",\n            textinfo=\"label\",\n            textposition=\"middle center\",\n            textfont=dict(size=sizes, color=[INK[n] for n in names]),\n            pathbar_visible=False,\n            tiling=dict(packing=\"squarify\", pad=3),\n            marker=dict(\n                colors=[FILL[n] for n in names],\n                line=dict(color=\"#FFFFFF\", width=1),\n                pad=dict(t=0, l=0, r=0, b=0),\n            ),\n            root=dict(color=\"#FFFFFF\"),\n            hoverinfo=\"skip\",\n        )\n    )\n    fig.update_layout(\n        title=dict(\n            text=f\"<b>{title}</b><br><span style='font-size:13px;color:#555555'>{subtitle}</span>\",\n            font=dict(size=18, color=\"#2B1D17\"),\n            x=0.025,\n            xanchor=\"left\",\n            y=0.95,\n            yanchor=\"top\",\n        ),\n        margin=dict(l=16, r=16, t=82, b=58),\n        paper_bgcolor=\"#FFFFFF\",\n    )\n    fig.add_annotation(\n        text=(\n            \"IMF = reserve position in the International Monetary Fund.<br>\"\n            \"Gold and other reserve assets are not included.\"\n        ),\n        xref=\"paper\",\n        yref=\"paper\",\n        x=0,\n        y=0,\n        xanchor=\"left\",\n        yanchor=\"top\",\n        yshift=-8,\n        align=\"left\",\n        showarrow=False,\n        font=dict(size=12, color=\"#555555\"),\n    )\n\n    spec = {\n        \"title\": title,\n        \"x\": \"type of reserve (rectangles)\",\n        \"y\": \"value of reserves (area)\",\n        \"unit\": \"millions of US dollars\",\n        \"encoding\": {\"color\": DIM},\n        \"labels\": SHORT,\n    }\n    return fig, spec\n```\n</chart>"
+  }
+}

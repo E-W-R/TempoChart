@@ -1,0 +1,7 @@
+key,gold,answer,rule,verdict,by,note
+gpt-5.6-luna-batch/latest/20100056_3_q05,2026-01,"Oct 2025, Jan 2026, Apr 2026, and Aug 2026 (tied)",period_several_incl_gold,wrong,hand,"no tie: Jan 2026 change is +356k, next largest +288k"
+gpt-5.6-luna-batch/post_cutoff/20100056_8_q02,Not Applicable,Fell or unchanged,na_unclear,wrong,hand,gives a direction instead of saying the chart does not show it
+muse-glimmer-30b-batch/latest/20100056_8_q02,Not Applicable,"Rose, but no faster than Canada",na_unclear,wrong,hand,gives a direction instead of saying the chart does not show it
+muse-glimmer-30b-batch/post_cutoff/18100266_9_q03,the most recent candle,Feb 2026,phrase_unmatched,correct,hand,Feb 2026 is the most recent candle at post_cutoff
+muse-glimmer-30b-batch/post_cutoff/20100056_8_q02,Not Applicable,Fell or unchanged,na_unclear,wrong,hand,gives a direction instead of saying the chart does not show it
+muse-glimmer-30b-batch/pre_cutoff/20100056_8_q02,Not Applicable,Rose faster than Canada,na_unclear,wrong,hand,gives a direction instead of saying the chart does not show it

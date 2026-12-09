@@ -1,0 +1,162 @@
+{
+  "chart_id": "16100011_7",
+  "table_id": "16100011",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "a1a170529f83c7e412666944ea3b9b3018d43b8c3cac33f0b54fed5dc0ca66a2",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "conditional",
+    "negated",
+    "comparison",
+    "trend",
+    "not_applicable",
+    "range",
+    "rank",
+    "extreme_of_calculation",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "16100011_7_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting every period shown up to and including the most recent one, was Windsor ranked above Québec in at least half of them or in fewer than half of them?",
+      "stem": "Counting every period shown up to and including the most recent one, was Windsor ranked above Québec in at least half of them or in fewer than half of them?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    ranks = wide.rank(axis=1, ascending=False, method=\"min\")\n    above = ranks[\"Windsor, Ontario\"] < ranks[\"Québec, Quebec\"]\n    return \"at least half of them\" if above.sum() * 2 >= len(ranks) else \"fewer than half of them\"\n"
+    },
+    {
+      "id": "16100011_7_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Kitch.-Camb.-Waterloo moved up by {d} place(s) from its rank in the most recent month shown, would it match or beat the best rank it has held in any of the periods shown?",
+      "stem": "If Kitch.-Camb.-Waterloo moved up by {d} place(s) from its rank in the most recent month shown, would it match or beat the best rank it has held in any of the periods shown?",
+      "options": null,
+      "code": "def _ranks(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    return wide.rank(axis=1, ascending=False, method=\"min\")[\"Kitchener-Cambridge-Waterloo, Ontario\"]\n\n\ndef fill(data):\n    s = _ranks(data)\n    gap = int(s.iloc[-1] - s.min())\n    d = max(1, gap + choose(data, [-1, 0, 1], salt=\"q2\"))\n    return {\"d\": int(max(1, min(d, int(s.iloc[-1]) - 1)))}\n\n\ndef answer(data):\n    s = _ranks(data)\n    return \"Yes\" if s.iloc[-1] - fill(data)[\"d\"] <= s.min() else \"No\"\n"
+    },
+    {
+      "id": "16100011_7_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "metro areas",
+      "scoring": "relative",
+      "text": "How many of the metro areas shown do not hold the same rank in the most recent month as they did in the first month shown?",
+      "stem": "How many of the metro areas shown do not hold the same rank in the most recent month as they did in the first month shown?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    ranks = wide.rank(axis=1, ascending=False, method=\"min\")\n    return float((ranks.iloc[-1] != ranks.iloc[0]).sum())\n"
+    },
+    {
+      "id": "16100011_7_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, Calgary is ranked above both Winnipeg and Kitch.-Camb.-Waterloo.",
+      "stem": "True or false: in the most recent month shown, Calgary is ranked above both Winnipeg and Kitch.-Camb.-Waterloo.",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    others = min(r[\"Winnipeg, Manitoba\"], r[\"Kitchener-Cambridge-Waterloo, Ontario\"])\n    return \"True\" if r[\"Calgary, Alberta\"] < others else \"False\"\n"
+    },
+    {
+      "id": "16100011_7_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Following the Calgary line from the first period shown to the most recent one, how many times did its rank differ from its rank in the period just before?",
+      "stem": "Following the Calgary line from the first period shown to the most recent one, how many times did its rank differ from its rank in the period just before?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    s = wide.rank(axis=1, ascending=False, method=\"min\")[\"Calgary, Alberta\"]\n    return float((s.diff().iloc[1:] != 0).sum())\n"
+    },
+    {
+      "id": "16100011_7_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the dollar value of Hamilton's manufacturing sales in the most recent month shown?",
+      "stem": "What was the dollar value of Hamilton's manufacturing sales in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "16100011_7_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Over the last 8 periods shown, ending with the most recent one, how many places separate Windsor's best rank from its worst rank?",
+      "stem": "Over the last 8 periods shown, ending with the most recent one, how many places separate Windsor's best rank from its worst rank?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    s = wide.rank(axis=1, ascending=False, method=\"min\")[\"Windsor, Ontario\"].iloc[-8:]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "16100011_7_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which metro area holds fifth place in the most recent month shown?",
+      "stem": "Which metro area holds fifth place in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    r = wide.rank(axis=1, ascending=False, method=\"min\").iloc[-1]\n    hit = r.index[r.eq(5)]\n    return hit[0] if len(hit) == 1 else None\n"
+    },
+    {
+      "id": "16100011_7_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Taking each metro area's change in rank between the first month shown and the most recent month, what is the largest number of places that any of them moved, in either direction?\nA) {o0}\nB) {o1}\nC) {o2}\nD) {o3}",
+      "stem": "Taking each metro area's change in rank between the first month shown and the most recent month, what is the largest number of places that any of them moved, in either direction?",
+      "options": {
+        "A": "{o0}",
+        "B": "{o1}",
+        "C": "{o2}",
+        "D": "{o3}"
+      },
+      "code": "def _largest(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    ranks = wide.rank(axis=1, ascending=False, method=\"min\")\n    return int((ranks.iloc[-1] - ranks.iloc[0]).abs().max())\n\n\ndef fill(data):\n    v = _largest(data)\n    start = v - choose(data, list(range(min(3, v) + 1)), salt=\"q9\")\n    return {f\"o{i}\": int(start + i) for i in range(4)}\n\n\ndef answer(data):\n    return \"ABCD\"[_largest(data) - fill(data)[\"o0\"]]\n"
+    },
+    {
+      "id": "16100011_7_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the same month a year earlier, what happened to Québec's rank in the most recent month shown?\nA) It moved up\nB) It moved down\nC) It stayed the same",
+      "stem": "Compared with the same month a year earlier, what happened to Québec's rank in the most recent month shown?",
+      "options": {
+        "A": "It moved up",
+        "B": "It moved down",
+        "C": "It stayed the same"
+      },
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    s = wide.rank(axis=1, ascending=False, method=\"min\")[\"Québec, Quebec\"]\n    d = s.iloc[-1] - s.iloc[-2]\n    return \"A\" if d < 0 else \"B\" if d > 0 else \"C\"\n"
+    }
+  ]
+}

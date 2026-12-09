@@ -1,0 +1,162 @@
+{
+  "chart_id": "23100079_8",
+  "table_id": "23100079",
+  "chart_type": "waterfall",
+  "time_mode": "time_axis",
+  "chart_sha256": "7161dd81814f1d144c73b159ac2c6a4fcbf479d2b330faa13ff66017ddbd71e6",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "negated",
+    "conditional",
+    "either_or",
+    "ratio",
+    "rank",
+    "extreme_of_calculation",
+    "trend",
+    "trend",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_8_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of hours flown by major Canadian airlines in the most recent month shown?",
+      "stem": "What was the number of hours flown by major Canadian airlines in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100079_8_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the step for the most recent month did not move the level by more than {t:,.0f} million litres in either direction.",
+      "stem": "True or false: the step for the most recent month did not move the level by more than {t:,.0f} million litres in either direction.",
+      "options": null,
+      "code": "def _size(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1000\n    return abs(float(v[-1] - v[-2]))\n\n\ndef fill(data):\n    s = _size(data)\n    return {\"t\": max(1, round(s * choose(data, [0.6, 0.8, 1.2, 1.4], salt=\"neg\")))}\n\n\ndef answer(data):\n    s, t = _size(data), fill(data)[\"t\"]\n    if s == t:\n        return None\n    return \"True\" if s < t else \"False\"\n"
+    },
+    {
+      "id": "23100079_8_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "millions of litres",
+      "scoring": "relative",
+      "text": "If the largest monthly increase among the 12 steps up to the most recent month had not happened and every other step stayed the same, what level would the end bar reach?",
+      "stem": "If the largest monthly increase among the 12 steps up to the most recent month had not happened and every other step stayed the same, what level would the end bar reach?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1000\n    steps = v[1:] - v[:-1]\n    if steps.max() <= 0:\n        return None\n    return float(v[-1] - steps.max())\n"
+    },
+    {
+      "id": "23100079_8_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering the levels reached in all 13 months shown, is the most recent month's level closer to the highest level or to the lowest level?",
+      "stem": "Considering the levels reached in all 13 months shown, is the most recent month's level closer to the highest level or to the lowest level?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1000\n    up, down = v.max() - v[-1], v[-1] - v.min()\n    if up == down:\n        return None\n    return \"the highest level\" if up < down else \"the lowest level\"\n"
+    },
+    {
+      "id": "23100079_8_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Adding up the steps from the first month shown to the most recent one, the combined size of all the decreases equals what percentage of the combined size of all the increases?",
+      "stem": "Adding up the steps from the first month shown to the most recent one, the combined size of all the decreases equals what percentage of the combined size of all the increases?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1000\n    steps = v[1:] - v[:-1]\n    inc, dec = steps[steps > 0].sum(), -steps[steps < 0].sum()\n    if inc == 0 or dec == 0:\n        return None\n    return float(100 * dec / inc)\n"
+    },
+    {
+      "id": "23100079_8_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest, what rank does the most recent month's level hold among the levels of the 13 months shown (1 = highest)?",
+      "stem": "Counting from the highest, what rank does the most recent month's level hold among the levels of the 13 months shown (1 = highest)?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    if (v[:-1] == v[-1]).any():\n        return None\n    return float((v > v[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "23100079_8_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the 12 monthly steps ending with the most recent month, which month had the largest decrease from the month before?",
+      "stem": "Over the 12 monthly steps ending with the most recent month, which month had the largest decrease from the month before?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")\n    steps = d.set_index(\"period_start\")[\"VALUE\"].diff().dropna().sort_values()\n    if steps.iloc[0] >= 0 or steps.iloc[0] == steps.iloc[1]:\n        return None\n    return pd.Timestamp(steps.index[0])\n"
+    },
+    {
+      "id": "23100079_8_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many million litres did turbo fuel consumption change from the previous month to the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many million litres did turbo fuel consumption change from the previous month to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1000\n    step = max(2, int(round((v.max() - v.min()) * 0.12)))\n    return numeric_options(data, float(v[-1] - v[-2]), step=step, salt=\"chg\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o + 0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_8_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the most recent monthly step go in the same direction (increase or decrease) as the step just before it?",
+      "stem": "Does the most recent monthly step go in the same direction (increase or decrease) as the step just before it?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    a, b = v[-1] - v[-2], v[-2] - v[-3]\n    if a == 0 or b == 0:\n        return None\n    return \"Yes\" if (a > 0) == (b > 0) else \"No\"\n"
+    },
+    {
+      "id": "23100079_8_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the level in the most recent month shown compare with two earlier levels: the dotted starting level and the level two months before the most recent month?\nA) Above both\nB) Between them\nC) Below both",
+      "stem": "How does the level in the most recent month shown compare with two earlier levels: the dotted starting level and the level two months before the most recent month?",
+      "options": {
+        "A": "Above both",
+        "B": "Between them",
+        "C": "Below both"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    x, a, b = v[-1], v[0], v[-3]\n    if x == a or x == b:\n        return None\n    if x > max(a, b):\n        return \"A\"\n    return \"C\" if x < min(a, b) else \"B\"\n"
+    }
+  ]
+}

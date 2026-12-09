@@ -1,0 +1,3 @@
+- Two series on two separate value axes. Always say which series is meant by its legend label, and answer in that axis's unit. Never compare the two series' values, heights or crossings with each other, and never say which is "higher": the axes differ. Comparing their directions, percentage changes, peaks' positions or ranks within each series is fine.
+- Use both series across the questions, and combine them in some (in how many of the last 12 months did both rise; what was one series when the other peaked).
+- `span(data)`: for the bars, 0 to their maximum; for the line, its lowest to highest value plotted.

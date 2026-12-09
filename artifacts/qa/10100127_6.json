@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100127_6",
+  "table_id": "10100127",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "e6ba10d67e7212ab7367ba67af339980e41b81d31259144c572206f1d9d490da",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "rank",
+    "range",
+    "either_or",
+    "conditional",
+    "ratio",
+    "either_or",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100127_6_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which rectangle's share of the whole treemap is closest to exactly one quarter?\nA) US dollars\nB) Other foreign currencies\nC) Special drawing rights\nD) IMF",
+      "stem": "Which rectangle's share of the whole treemap is closest to exactly one quarter?",
+      "options": {
+        "A": "US dollars",
+        "B": "Other foreign currencies",
+        "C": "Special drawing rights",
+        "D": "IMF"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"Type of reserve\")[\"VALUE\"].astype(float)\n    order = [\n        \"Convertible foreign currencies, United States dollars\",\n        \"Convertible foreign currencies, other than United States\",\n        \"Special drawing rights\",\n        \"Reserve position in the International Monetary Fund (IMF)\",\n    ]\n    gap = (v / v.sum() - 0.25).abs()\n    s = gap.sort_values()\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return \"ABCD\"[order.index(s.index[0])]\n"
+    },
+    {
+      "id": "10100127_6_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Other foreign currencies rectangle does not take up more than {p:.0f}% of the treemap's total area.",
+      "stem": "True or false: the Other foreign currencies rectangle does not take up more than {p:.0f}% of the treemap's total area.",
+      "options": null,
+      "code": "def _share(data):\n    v = data.set_index(\"Type of reserve\")[\"VALUE\"].astype(float)\n    return 100 * v[\"Convertible foreign currencies, other than United States\"] / v.sum()\n\n\ndef fill(data):\n    return {\"p\": round(_share(data) * choose(data, [0.7, 0.8, 1.2, 1.3], salt=\"q2\"))}\n\n\ndef answer(data):\n    return \"False\" if _share(data) > fill(data)[\"p\"] else \"True\"\n"
+    },
+    {
+      "id": "10100127_6_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the whole treemap is made up of euro holdings?",
+      "stem": "What percentage of the whole treemap is made up of euro holdings?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100127_6_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the rectangles by area, approximately what share of the whole does the second-largest one hold?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Ranking the rectangles by area, approximately what share of the whole does the second-largest one hold?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _share(data):\n    v = data[\"VALUE\"].astype(float).sort_values(ascending=False)\n    return 100 * v.iloc[1] / v.sum()\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _share(data), step=5, salt=\"q4\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _share(data), step=5, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_6_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "How many percentage points separate the largest and smallest rectangles' shares of the whole?",
+      "stem": "How many percentage points separate the largest and smallest rectangles' shares of the whole?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].astype(float)\n    s = 100 * v / v.sum()\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"].astype(float)\n    return float(100 * v.max() / v.sum())\n"
+    },
+    {
+      "id": "10100127_6_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which covers the greater area in the chart: Other foreign currencies, or Special drawing rights and IMF combined?",
+      "stem": "Which covers the greater area in the chart: Other foreign currencies, or Special drawing rights and IMF combined?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Type of reserve\")[\"VALUE\"].astype(float)\n    a = v[\"Convertible foreign currencies, other than United States\"]\n    b = v[\"Special drawing rights\"] + v[\"Reserve position in the International Monetary Fund (IMF)\"]\n    if a == b:\n        return None\n    return \"Other foreign currencies\" if a > b else \"Special drawing rights and IMF combined\"\n"
+    },
+    {
+      "id": "10100127_6_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the US dollars holding shrank by 20% while the other three holdings stayed the same, what percentage of the new whole would US dollars make up?",
+      "stem": "If the US dollars holding shrank by 20% while the other three holdings stayed the same, what percentage of the new whole would US dollars make up?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Type of reserve\")[\"VALUE\"].astype(float)\n    u = v[\"Convertible foreign currencies, United States dollars\"]\n    return float(100 * 0.8 * u / (v.sum() - 0.2 * u))\n"
+    },
+    {
+      "id": "10100127_6_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Judging by area, the US dollars holding is how many times the Special drawing rights holding?",
+      "stem": "Judging by area, the US dollars holding is how many times the Special drawing rights holding?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Type of reserve\")[\"VALUE\"].astype(float)\n    return float(v[\"Convertible foreign currencies, United States dollars\"] / v[\"Special drawing rights\"])\n"
+    },
+    {
+      "id": "10100127_6_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Taken together, is the share of the whole held by the two largest rectangles above or below {p:.0f}%?",
+      "stem": "Taken together, is the share of the whole held by the two largest rectangles above or below {p:.0f}%?",
+      "options": null,
+      "code": "def _share(data):\n    v = data[\"VALUE\"].astype(float).sort_values(ascending=False)\n    return 100 * v.iloc[:2].sum() / v.sum()\n\n\ndef fill(data):\n    return {\"p\": round(_share(data) + choose(data, [-10, -6, 6, 10], salt=\"q9\"))}\n\n\ndef answer(data):\n    return \"above\" if _share(data) > fill(data)[\"p\"] else \"below\"\n"
+    },
+    {
+      "id": "10100127_6_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the US dollars rectangle cover more area than Other foreign currencies and Special drawing rights put together?",
+      "stem": "Does the US dollars rectangle cover more area than Other foreign currencies and Special drawing rights put together?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Type of reserve\")[\"VALUE\"].astype(float)\n    a = v[\"Convertible foreign currencies, United States dollars\"]\n    b = v[\"Convertible foreign currencies, other than United States\"] + v[\"Special drawing rights\"]\n    if a == b:\n        return None\n    return \"Yes\" if a > b else \"No\"\n"
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "table_id": "33100163",
+  "built_at": "2026-11-21T02:54:38+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 27,
+    "n_series_eligible": 21,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "33100163",
+    "title": "Monthly average foreign exchange rates in Canadian dollars, Bank of Canada",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Type of currency",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Dollars",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Dollars",
+    "n_series": 21,
+    "n_combinations": 21,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 9.8,
+      "series_years": {
+        "min": 9.8,
+        "p25": 9.8,
+        "median": 9.8,
+        "p75": 9.8,
+        "max": 9.8
+      },
+      "series_periods": {
+        "min": 118,
+        "p25": 118,
+        "median": 118,
+        "p75": 118,
+        "max": 118
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Type of currency",
+        "n_members": 21,
+        "members": [
+          {
+            "name": "Australian dollar, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Brazilian real, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Chinese renminbi, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "European euro, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Hong Kong dollar, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Indian rupee, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Indonesian rupiah, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Japanese yen, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Mexican peso, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "New Zealand dollar, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Norwegian krone, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Peruvian new sol, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Singapore dollar, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "South African rand, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "South Korean won, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Swedish krona, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Swiss franc, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Taiwanese dollar, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "Turkish lira, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "U.K. pound sterling, monthly average",
+            "depth": 0
+          },
+          {
+            "name": "U.S. dollar, monthly average",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    111666251,
+    111666252,
+    111666253,
+    111666254,
+    111666255,
+    111666256,
+    111666257,
+    111666258,
+    111666260,
+    111666261,
+    111666262,
+    111666263,
+    111666266,
+    111666267,
+    111666268,
+    111666269,
+    111666270,
+    111666271,
+    111666273,
+    111666274,
+    111666275
+  ]
+}

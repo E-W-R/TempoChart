@@ -1,0 +1,162 @@
+{
+  "chart_id": "23100079_3",
+  "table_id": "23100079",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "8a3ee33a869a89aa3f78c00e77345a7477b72574d12a2472a0bb326408a514ce",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "conditional",
+    "not_applicable",
+    "extreme_of_calculation",
+    "comparison",
+    "trend",
+    "range",
+    "negated",
+    "ratio",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_3_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how much have monthly operating revenues risen from the lowest point on the chart to the most recent month shown?\nA) ${o0:.1f} billion\nB) ${o1:.1f} billion\nC) ${o2:.1f} billion\nD) ${o3:.1f} billion",
+      "stem": "By about how much have monthly operating revenues risen from the lowest point on the chart to the most recent month shown?",
+      "options": {
+        "A": "${o0:.1f} billion",
+        "B": "${o1:.1f} billion",
+        "C": "${o2:.1f} billion",
+        "D": "${o3:.1f} billion"
+      },
+      "code": "def _rise(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1e6\n    return float(s.iloc[-1] - s.min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _rise(data), step=0.3, salt=\"q1\", ndigits=1)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _rise(data), step=0.3, salt=\"q1\", ndigits=1)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_3_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "relative",
+      "text": "Assuming operating revenues change next month by the same dollar amount as they did from the previous month to the most recent month shown, what would next month's revenues be, in billions of dollars?",
+      "stem": "Assuming operating revenues change next month by the same dollar amount as they did from the previous month to the most recent month shown, what would next month's revenues be, in billions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1e6\n    return float(2 * s.iloc[-1] - s.iloc[-2])\n"
+    },
+    {
+      "id": "23100079_3_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of passengers carried by major Canadian airlines in the most recent month shown?",
+      "stem": "What was the number of passengers carried by major Canadian airlines in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100079_3_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the last 6 months shown, up to and including the most recent one, in which month did operating revenues change the most, in either direction, compared with the month before?",
+      "stem": "Focusing on the last 6 months shown, up to and including the most recent one, in which month did operating revenues change the most, in either direction, compared with the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    d = s.diff().abs().iloc[-6:].sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "23100079_3_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the operating revenues of major Canadian airlines were above ${t:.1f} billion in the most recent month shown.",
+      "stem": "True or false: the operating revenues of major Canadian airlines were above ${t:.1f} billion in the most recent month shown.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1] / 1e6\n    return {\"t\": round(float(v) * choose(data, [0.87, 0.93, 1.07, 1.13], salt=\"q5\"), 1)}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1] / 1e6\n    return \"True\" if v > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "23100079_3_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How do operating revenues in the most recent month compare with their average over the last 12 months shown (including the most recent one)?\nA) More than 5% above the average\nB) Within 5% of the average\nC) More than 5% below the average",
+      "stem": "How do operating revenues in the most recent month compare with their average over the last 12 months shown (including the most recent one)?",
+      "options": {
+        "A": "More than 5% above the average",
+        "B": "Within 5% of the average",
+        "C": "More than 5% below the average"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    r = s.iloc[-1] / s.mean() - 1\n    if r > 0.05:\n        return \"A\"\n    return \"C\" if r < -0.05 else \"B\"\n"
+    },
+    {
+      "id": "23100079_3_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, ending with the most recent one, how far apart were the highest and lowest monthly operating revenues, in billions of dollars?",
+      "stem": "Over the last 12 months shown, ending with the most recent one, how far apart were the highest and lowest monthly operating revenues, in billions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1e6\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1e6)\n"
+    },
+    {
+      "id": "23100079_3_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that operating revenues in the most recent month did not reach {p:.0f}% of the highest level shown on the chart?",
+      "stem": "Is it true that operating revenues in the most recent month did not reach {p:.0f}% of the highest level shown on the chart?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    r = float(s.iloc[-1] / s.max() * 100)\n    opts = [round(r + k) for k in (-8, -4, 4, 8) if round(r + k) <= 99]\n    return {\"p\": choose(data, opts, salt=\"q8\")}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    r = float(s.iloc[-1] / s.max() * 100)\n    return \"Yes\" if r < fill(data)[\"p\"] else \"No\"\n"
+    },
+    {
+      "id": "23100079_3_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Operating revenues in the most recent month shown were how many times their level in the first month shown?",
+      "stem": "Operating revenues in the most recent month shown were how many times their level in the first month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.iloc[0])\n"
+    },
+    {
+      "id": "23100079_3_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest (1 = highest), what rank does the most recent month hold for operating revenues among the last 12 months shown?",
+      "stem": "Counting from the highest (1 = highest), what rank does the most recent month hold for operating revenues among the last 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    if (s.iloc[:-1] == s.iloc[-1]).any():\n        return None\n    return float((s > s.iloc[-1]).sum() + 1)\n"
+    }
+  ]
+}

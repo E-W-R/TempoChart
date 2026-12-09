@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_8",
+  "table_id": "18100004",
+  "chart_type": "bubble",
+  "time_mode": "latest_period",
+  "chart_sha256": "b9405123d3b842b1465c68919519503194a8189c2fa90bee1a5936fd8bb3785e",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "extreme_of_calculation",
+    "rank",
+    "range",
+    "either_or",
+    "not_applicable",
+    "comparison",
+    "negated",
+    "ratio",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_8_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the provinces whose rented accommodation index is above the average of the nine provinces shown, which one has the lowest owned accommodation index?",
+      "stem": "Considering only the provinces whose rented accommodation index is above the average of the nine provinces shown, which one has the lowest owned accommodation index?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    r = w[\"Rented accommodation\"]\n    s = w.loc[r > r.mean(), \"Owned accommodation\"].sort_values()\n    if len(s) == 0 or (len(s) > 1 and s.iloc[0] == s.iloc[1]):\n        return None\n    return s.index[0]\n"
+    },
+    {
+      "id": "18100004_8_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Take each province's distance, above or below, from the nine-province average of the owned accommodation index: how many index points is the largest such distance in the chart?",
+      "stem": "Take each province's distance, above or below, from the nine-province average of the owned accommodation index: how many index points is the largest such distance in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Products and product groups\"].eq(\"Owned accommodation\")][\"VALUE\"]\n    return float((v - v.mean()).abs().max())\n\n\ndef span(data):\n    v = data[data[\"Products and product groups\"].eq(\"Owned accommodation\")][\"VALUE\"]\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "18100004_8_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the provinces from highest to lowest owned accommodation index, what is the index value of the province in third place?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Ranking the provinces from highest to lowest owned accommodation index, what is the index value of the province in third place?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"Products and product groups\"].eq(\"Owned accommodation\")][\"VALUE\"].sort_values(ascending=False)\n    step = max(2, round((v.iloc[0] - v.iloc[-1]) * 0.12))\n    return numeric_options(data, v.iloc[2], step=step, salt=\"q3\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_8_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "How many index points separate the provinces with the highest and lowest rented accommodation indexes in the chart?",
+      "stem": "How many index points separate the provinces with the highest and lowest rented accommodation indexes in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Products and product groups\"].eq(\"Rented accommodation\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    v = data[data[\"Products and product groups\"].eq(\"Rented accommodation\")][\"VALUE\"]\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "18100004_8_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "On the rented accommodation axis, is the gap between the two highest provinces larger or smaller than the gap between the two lowest provinces?",
+      "stem": "On the rented accommodation axis, is the gap between the two highest provinces larger or smaller than the gap between the two lowest provinces?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Products and product groups\"].eq(\"Rented accommodation\")][\"VALUE\"].sort_values()\n    top = round(v.iloc[-1] - v.iloc[-2], 6)\n    low = round(v.iloc[1] - v.iloc[0], 6)\n    if top == low:\n        return None\n    return \"larger\" if top > low else \"smaller\"\n"
+    },
+    {
+      "id": "18100004_8_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the price index for total shelter, with all its components combined, in Manitoba in the chart?",
+      "stem": "What is the price index for total shelter, with all its components combined, in Manitoba in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100004_8_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: British Columbia's owned accommodation index is higher than {t:,.0f} in the chart.",
+      "stem": "True or false: British Columbia's owned accommodation index is higher than {t:,.0f} in the chart.",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Products and product groups\"].eq(\"Owned accommodation\")].set_index(\"GEO\")[\"VALUE\"]\n    f = choose(data, [-0.2, -0.1, 0.1, 0.2], salt=\"q7\")\n    return {\"t\": round(s[\"British Columbia\"] + f * (s.max() - s.min()))}\n\n\ndef answer(data):\n    s = data[data[\"Products and product groups\"].eq(\"Owned accommodation\")].set_index(\"GEO\")[\"VALUE\"]\n    return \"True\" if s[\"British Columbia\"] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100004_8_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the provinces shown do not reach the nine-province average on either axis, being below average for both rented and owned accommodation?",
+      "stem": "How many of the provinces shown do not reach the nine-province average on either axis, being below average for both rented and owned accommodation?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    r, o = w[\"Rented accommodation\"], w[\"Owned accommodation\"]\n    return float(((r < r.mean()) & (o < o.mean())).sum())\n"
+    },
+    {
+      "id": "18100004_8_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Judging by bubble area, the highest water, fuel and electricity index among the provinces is about how many times the lowest one?\nA) {o0:.2f} times\nB) {o1:.2f} times\nC) {o2:.2f} times\nD) {o3:.2f} times",
+      "stem": "Judging by bubble area, the highest water, fuel and electricity index among the provinces is about how many times the lowest one?",
+      "options": {
+        "A": "{o0:.2f} times",
+        "B": "{o1:.2f} times",
+        "C": "{o2:.2f} times",
+        "D": "{o3:.2f} times"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"Products and product groups\"].eq(\"Water, fuel and electricity\")][\"VALUE\"]\n    r = v.max() / v.min()\n    step = max(0.05, round((r - 1) * 0.3, 2))\n    return numeric_options(data, r, step=step, salt=\"q9\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_8_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it correct that neither Quebec nor Saskatchewan has a rented accommodation index above {t:,.0f} in the chart?",
+      "stem": "Is it correct that neither Quebec nor Saskatchewan has a rented accommodation index above {t:,.0f} in the chart?",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Products and product groups\"].eq(\"Rented accommodation\")].set_index(\"GEO\")[\"VALUE\"]\n    f = choose(data, [-0.14, -0.08, 0.08, 0.14], salt=\"q10\")\n    return {\"t\": round(max(s[\"Quebec\"], s[\"Saskatchewan\"]) + f * (s.max() - s.min()))}\n\n\ndef answer(data):\n    s = data[data[\"Products and product groups\"].eq(\"Rented accommodation\")].set_index(\"GEO\")[\"VALUE\"]\n    return \"Yes\" if max(s[\"Quebec\"], s[\"Saskatchewan\"]) <= fill(data)[\"t\"] else \"No\"\n"
+    }
+  ]
+}

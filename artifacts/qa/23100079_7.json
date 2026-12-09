@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100079_7",
+  "table_id": "23100079",
+  "chart_type": "rose",
+  "time_mode": "time_axis",
+  "chart_sha256": "850d87abe36fad21d158bc53de01be653d345f35b411e044eb114061bcb0211b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "conditional",
+    "not_applicable",
+    "comparison",
+    "trend",
+    "trend",
+    "rank",
+    "range",
+    "extreme_of_calculation",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_7_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: passenger-kilometres flown in the most recent month shown did not reach {t:,.0f} billion.",
+      "stem": "True or false: passenger-kilometres flown in the most recent month shown did not reach {t:,.0f} billion.",
+      "options": null,
+      "code": "def fill(data):\n    v = float(data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1]) / 1e6\n    return {\"t\": round(v * choose(data, [0.85, 0.9, 1.1, 1.15], salt=\"q1\"))}\n\n\ndef answer(data):\n    v = float(data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1]) / 1e6\n    return \"True\" if v < fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "23100079_7_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "billions of passenger-kilometres",
+      "scoring": "relative",
+      "text": "Assuming passenger-kilometres change next month by the same absolute amount as they did from the previous month to the most recent month shown, what would next month's value be, in billions?",
+      "stem": "Assuming passenger-kilometres change next month by the same absolute amount as they did from the previous month to the most recent month shown, what would next month's value be, in billions?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1e6\n    return float(2 * v[-1] - v[-2])\n"
+    },
+    {
+      "id": "23100079_7_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of available seat-kilometres offered by major Canadian airlines in the most recent month shown?",
+      "stem": "What was the number of available seat-kilometres offered by major Canadian airlines in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100079_7_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent month's value higher than the average of all 12 months shown?",
+      "stem": "Is the most recent month's value higher than the average of all 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if v.iloc[-1] == v.mean():\n        return None\n    return \"Yes\" if v.iloc[-1] > v.mean() else \"No\"\n"
+    },
+    {
+      "id": "23100079_7_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Going clockwise from the first month shown to the most recent one, roughly how much did monthly passenger-kilometres change overall?\nA) {o0:+,.0f} billion\nB) {o1:+,.0f} billion\nC) {o2:+,.0f} billion\nD) {o3:+,.0f} billion",
+      "stem": "Going clockwise from the first month shown to the most recent one, roughly how much did monthly passenger-kilometres change overall?",
+      "options": {
+        "A": "{o0:+,.0f} billion",
+        "B": "{o1:+,.0f} billion",
+        "C": "{o2:+,.0f} billion",
+        "D": "{o3:+,.0f} billion"
+      },
+      "code": "def _pick(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1e6\n    return numeric_options(data, float(v[-1] - v[0]), step=2, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_7_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which description fits the movement in passenger-kilometres from the previous month to the most recent month shown?\nA) Fell by more than 10%\nB) Fell by 10% or less\nC) Rose by 10% or less, or did not change\nD) Rose by more than 10%",
+      "stem": "Which description fits the movement in passenger-kilometres from the previous month to the most recent month shown?",
+      "options": {
+        "A": "Fell by more than 10%",
+        "B": "Fell by 10% or less",
+        "C": "Rose by 10% or less, or did not change",
+        "D": "Rose by more than 10%"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    p = (v[-1] / v[-2] - 1) * 100\n    if p < -10:\n        return \"A\"\n    if p < 0:\n        return \"B\"\n    if p <= 10:\n        return \"C\"\n    return \"D\"\n"
+    },
+    {
+      "id": "23100079_7_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest (1 = highest), what rank does the most recent month hold among the 12 months shown?",
+      "stem": "Counting from the highest (1 = highest), what rank does the most recent month hold among the 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    if (v[:-1] == v[-1]).any():\n        return None\n    return float((v > v[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "23100079_7_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of passenger-kilometres",
+      "scoring": "span",
+      "text": "Over the 12 months ending with the most recent one, how many billions of passenger-kilometres separate the longest wedge from the shortest?",
+      "stem": "Over the 12 months ending with the most recent one, how many billions of passenger-kilometres separate the longest wedge from the shortest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"] / 1e6\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1e6)\n"
+    },
+    {
+      "id": "23100079_7_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the other 11 months shown, which one differs most, in either direction, from the most recent month's passenger-kilometres?",
+      "stem": "Of the other 11 months shown, which one differs most, in either direction, from the most recent month's passenger-kilometres?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    gaps = (s.iloc[:-1] - s.iloc[-1]).abs().sort_values(ascending=False)\n    if gaps.iloc[0] == gaps.iloc[1]:\n        return None\n    return pd.Timestamp(gaps.index[0])\n"
+    },
+    {
+      "id": "23100079_7_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Compare the orange wedge with the one directly opposite it, six months earlier: the most recent month's value is how many times the value of that earlier month?",
+      "stem": "Compare the orange wedge with the one directly opposite it, six months earlier: the most recent month's value is how many times the value of that earlier month?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    return float(v[-1] / v[-7])\n"
+    }
+  ]
+}

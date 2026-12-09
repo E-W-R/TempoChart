@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100017_9",
+  "table_id": "14100017",
+  "chart_type": "box",
+  "time_mode": "window",
+  "chart_sha256": "1c523d37d7d0b4934bed7dccf7965e39f535d889cf895720b19e276a257697d1",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "rank",
+    "either_or",
+    "extreme_of_calculation",
+    "conditional",
+    "range",
+    "ratio",
+    "extreme_of_calculation",
+    "not_applicable",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100017_9_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the provinces shown have a most recent month's marker that does not lie above their own median line for the last 60 months shown?",
+      "stem": "How many of the provinces shown have a most recent month's marker that does not lie above their own median line for the last 60 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[\"period_start\"].max()\n    now = data[data[\"period_start\"].eq(last)].set_index(\"GEO\")[\"VALUE\"]\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    return float((now <= med.reindex(now.index)).sum())\n"
+    },
+    {
+      "id": "14100017_9_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the markers for the most recent month, what is approximately the third-highest participation rate among the provinces shown?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Looking only at the markers for the most recent month, what is approximately the third-highest participation rate among the provinces shown?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _v(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(now.sort_values(ascending=False).iloc[2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _v(data), step=2, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _v(data), step=2, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100017_9_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, which is further, in absolute terms, from the median line of its own box: the Que. marker or the Man. marker?",
+      "stem": "In the most recent month shown, which is further, in absolute terms, from the median line of its own box: the Que. marker or the Man. marker?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[\"period_start\"].max()\n    d = {}\n    for g in [\"Quebec\", \"Manitoba\"]:\n        s = data[data[\"GEO\"].eq(g)]\n        d[g] = round(abs(s[s[\"period_start\"].eq(last)][\"VALUE\"].iloc[0] - s[\"VALUE\"].median()), 6)\n    if d[\"Quebec\"] == d[\"Manitoba\"]:\n        return None\n    return \"the Que. marker\" if d[\"Quebec\"] > d[\"Manitoba\"] else \"the Man. marker\"\n"
+    },
+    {
+      "id": "14100017_9_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the four provinces listed, which one has the largest vertical distance between its most recent month's marker and the end of its own upper whisker?\nA) N.S.\nB) Ont.\nC) Sask.\nD) B.C.",
+      "stem": "Among the four provinces listed, which one has the largest vertical distance between its most recent month's marker and the end of its own upper whisker?",
+      "options": {
+        "A": "N.S.",
+        "B": "Ont.",
+        "C": "Sask.",
+        "D": "B.C."
+      },
+      "code": "def answer(data):\n    last = data[\"period_start\"].max()\n    gaps = []\n    for g in [\"Nova Scotia\", \"Ontario\", \"Saskatchewan\", \"British Columbia\"]:\n        s = data[data[\"GEO\"].eq(g)]\n        x = s[\"VALUE\"].to_numpy()\n        q1, q3 = np.percentile(x, [25, 75])\n        w = max(x[x <= q3 + 1.5 * (q3 - q1)].max(), q3)\n        gaps.append(round(abs(w - s[s[\"period_start\"].eq(last)][\"VALUE\"].iloc[0]), 6))\n    if sorted(gaps)[-1] == sorted(gaps)[-2]:\n        return None\n    return \"ABCD\"[int(np.argmax(gaps))]\n"
+    },
+    {
+      "id": "14100017_9_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the lowest of the most recent month's markers were {d:.0f} percentage points higher and the others stayed where they are, would it be above the marker that is currently the highest?",
+      "stem": "If the lowest of the most recent month's markers were {d:.0f} percentage points higher and the others stayed where they are, would it be above the marker that is currently the highest?",
+      "options": null,
+      "code": "def _gap(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(now.max() - now.min())\n\n\ndef fill(data):\n    g = _gap(data)\n    opts = [round(g + k) for k in (-3, -2, 2, 3) if round(g + k) >= 1]\n    return {\"d\": choose(data, opts, salt=\"q5\")}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100017_9_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Over the last 60 months shown, ending at the most recent one, how many percentage points separate the highest provincial median line from the lowest?",
+      "stem": "Over the last 60 months shown, ending at the most recent one, how many percentage points separate the highest provincial median line from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    return float(med.max() - med.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100017_9_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the markers for the most recent month, the youth participation rate in N.L. is what percentage of the rate in Que.?",
+      "stem": "Based on the markers for the most recent month, the youth participation rate in N.L. is what percentage of the rate in Que.?",
+      "options": null,
+      "code": "def answer(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(now[\"Newfoundland and Labrador\"] / now[\"Quebec\"] * 100)\n"
+    },
+    {
+      "id": "14100017_9_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province has the longest box, measured from lower quartile to upper quartile, over the last 60 months shown up to the most recent one?",
+      "stem": "Which province has the longest box, measured from lower quartile to upper quartile, over the last 60 months shown up to the most recent one?",
+      "options": null,
+      "code": "def answer(data):\n    q = data.groupby(\"GEO\")[\"VALUE\"]\n    iqr = (q.quantile(0.75) - q.quantile(0.25)).round(6).sort_values(ascending=False)\n    if iqr.iloc[0] == iqr.iloc[1]:\n        return None\n    return iqr.index[0]\n"
+    },
+    {
+      "id": "14100017_9_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the participation rate of young women in Ont. in the most recent month shown?",
+      "stem": "What was the participation rate of young women in Ont. in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100017_9_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the youth participation rate in Alta. was above {t:.0f}% in the most recent month shown.",
+      "stem": "True or false: the youth participation rate in Alta. was above {t:.0f}% in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(now[\"Alberta\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) + choose(data, [-3, -2, 2, 3], salt=\"q10\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    }
+  ]
+}

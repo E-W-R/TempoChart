@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100065_6",
+  "table_id": "14100065",
+  "chart_type": "histogram",
+  "time_mode": "window",
+  "chart_sha256": "ba9e54662809c8564eb919594ec97a5199259992760551e86a7c1b700b8760ac",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "extreme_of_calculation",
+    "not_applicable",
+    "conditional",
+    "negated",
+    "extreme_of_calculation",
+    "range",
+    "comparison",
+    "either_or",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100065_6_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the bars by height, how many bars are strictly taller than the one that holds the most recent month's value?\nA) None\nB) 1 or 2\nC) 3 or 4\nD) 5 or more",
+      "stem": "Ranking the bars by height, how many bars are strictly taller than the one that holds the most recent month's value?",
+      "options": {
+        "A": "None",
+        "B": "1 or 2",
+        "C": "3 or 4",
+        "D": "5 or more"
+      },
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    edges = bin_edges(v)\n    counts, _ = np.histogram(v, bins=edges)\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    taller = int((counts > counts[hit]).sum())\n    if taller == 0:\n        return \"A\"\n    if taller <= 2:\n        return \"B\"\n    return \"C\" if taller <= 4 else \"D\"\n"
+    },
+    {
+      "id": "14100065_6_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "span",
+      "text": "For the last 120 months shown, ending at the most recent one, take the difference in height between each pair of neighbouring bars. How many months is the largest such difference?",
+      "stem": "For the last 120 months shown, ending at the most recent one, take the difference in height between each pair of neighbouring bars. How many months is the largest such difference?",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef _counts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    return np.histogram(v, bins=bin_edges(v))[0]\n\n\ndef answer(data):\n    return float(np.abs(np.diff(_counts(data))).max())\n\n\ndef span(data):\n    return float(_counts(data).max())\n"
+    },
+    {
+      "id": "14100065_6_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of temporary employees with union coverage in Newfoundland and Labrador in the most recent month shown?",
+      "stem": "What was the number of temporary employees with union coverage in Newfoundland and Labrador in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100065_6_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the most recent month's value were changed by {d:+g} thousand persons, with the bars left as drawn, would it fall within the range of a bar taller than the one it falls in now?",
+      "stem": "If the most recent month's value were changed by {d:+g} thousand persons, with the bars left as drawn, would it fall within the range of a bar taller than the one it falls in now?",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef _bins(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    edges = bin_edges(v)\n    counts, _ = np.histogram(v, bins=edges)\n    return v[-1], edges, counts\n\n\ndef _hit(x, edges):\n    return min(int(np.searchsorted(edges, round(float(x), 6), side=\"right\")) - 1, len(edges) - 2)\n\n\ndef fill(data):\n    latest, edges, counts = _bins(data)\n    k = choose(data, [1, 2, 3], salt=\"q4\")\n    sign = 1 if _hit(latest, edges) < len(counts) / 2 else -1\n    return {\"d\": round(sign * k * float(edges[1] - edges[0]), 3)}\n\n\ndef answer(data):\n    latest, edges, counts = _bins(data)\n    new = _hit(latest + fill(data)[\"d\"], edges)\n    return \"Yes\" if counts[new] > counts[_hit(latest, edges)] else \"No\"\n"
+    },
+    {
+      "id": "14100065_6_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bins",
+      "scoring": "relative",
+      "text": "Based on the last 120 months shown, up to the most recent one, how many of the bins along the horizontal axis (counting any empty ones) do not reach half the height of the tallest bar?",
+      "stem": "Based on the last 120 months shown, up to the most recent one, how many of the bins along the horizontal axis (counting any empty ones) do not reach half the height of the tallest bar?",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    counts, _ = np.histogram(v, bins=bin_edges(v))\n    return float((counts < counts.max() / 2).sum())\n"
+    },
+    {
+      "id": "14100065_6_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Adding up the heights of every set of three side-by-side bars, what is the largest total number of months found in any such set over the last 120 months shown, ending at the most recent one?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Adding up the heights of every set of three side-by-side bars, what is the largest total number of months found in any such set over the last 120 months shown, ending at the most recent one?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef _options(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    counts, _ = np.histogram(v, bins=bin_edges(v))\n    best = int(max(counts[i:i + 3].sum() for i in range(len(counts) - 2)))\n    return numeric_options(data, best, step=max(2, round(best * 0.1)), salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _options(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _options(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_6_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "span",
+      "text": "Focusing on the bin that holds the most recent month's value and the bin or bins directly beside it, what is the difference between the highest and lowest number of months among them?",
+      "stem": "Focusing on the bin that holds the most recent month's value and the bin or bins directly beside it, what is the difference between the highest and lowest number of months among them?",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    edges = bin_edges(v)\n    counts, _ = np.histogram(v, bins=edges)\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    near = counts[max(hit - 1, 0):hit + 2]\n    return float(near.max() - near.min())\n\n\ndef span(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    return float(np.histogram(v, bins=bin_edges(v))[0].max())\n"
+    },
+    {
+      "id": "14100065_6_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of temporary employees in the most recent month shown was above {t:g} thousand.",
+      "stem": "True or false: the number of temporary employees in the most recent month shown was above {t:g} thousand.",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    edges = bin_edges(v)\n    digits = next((d for d in (0, 1, 2) if np.allclose(np.round(edges, d), edges)), 3)\n    off = choose(data, [-0.14, -0.08, 0.08, 0.14], salt=\"q8\")\n    return {\"t\": round(float(v[-1] + off * (edges[-1] - edges[0])), digits)}\n\n\ndef answer(data):\n    latest = float(data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1])\n    return \"True\" if latest > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100065_6_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving aside the bar that holds the most recent month's value, do more of the last 120 months shown fall in bars to the left of it or to the right of it?",
+      "stem": "Leaving aside the bar that holds the most recent month's value, do more of the last 120 months shown fall in bars to the left of it or to the right of it?",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    edges = bin_edges(v)\n    counts, _ = np.histogram(v, bins=edges)\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    left, right = counts[:hit].sum(), counts[hit + 1:].sum()\n    if left == right:\n        return None\n    return \"to the left of it\" if left > right else \"to the right of it\"\n"
+    },
+    {
+      "id": "14100065_6_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The number of months in the tallest bar is how many times the number of months in the bar that holds the most recent month's value?",
+      "stem": "The number of months in the tallest bar is how many times the number of months in the bar that holds the most recent month's value?",
+      "options": null,
+      "code": "def bin_edges(values):\n    lo, hi = float(values.min()), float(values.max())\n    if hi <= lo:\n        hi = lo + 1.0\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(round(lo / step, 9))\n            b = math.ceil(round(hi / step, 9))\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 10) < best[0]):\n                best = (abs(n - 10), np.round(np.arange(a, b + 1) * step, 6))\n    return best[1]\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    edges = bin_edges(v)\n    counts, _ = np.histogram(v, bins=edges)\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return float(counts.max() / counts[hit])\n"
+    }
+  ]
+}

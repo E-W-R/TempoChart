@@ -1,0 +1,162 @@
+{
+  "chart_id": "20100085_3",
+  "table_id": "20100085",
+  "chart_type": "pie",
+  "time_mode": "latest_period",
+  "chart_sha256": "0e0f7a36cfd866d53f9e864f7ba11a7104f4726e74a1515c00ad120942ee857b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "ratio",
+    "range",
+    "comparison",
+    "either_or",
+    "not_applicable",
+    "ratio",
+    "conditional",
+    "rank",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_3_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which origin's share of dollar sales in the chart is furthest from an equal one-third split among the three origins?",
+      "stem": "Which origin's share of dollar sales in the chart is furthest from an equal one-third split among the three origins?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Origin of manufacture\")[\"VALUE\"]\n    d = (s / s.sum() - 1 / 3).abs().sort_values(ascending=False)\n    if len(d) < 3 or d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "20100085_3_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "How many times as large as the smallest slice is the largest slice in the chart?",
+      "stem": "How many times as large as the smallest slice is the largest slice in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return float(data[\"VALUE\"].max() / data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "20100085_3_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Taking each slice as a percentage of the whole donut, how many percentage points separate the highest share from the lowest?",
+      "stem": "Taking each slice as a percentage of the whole donut, how many percentage points separate the highest share from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[\"VALUE\"] / data[\"VALUE\"].sum() * 100\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float((data[\"VALUE\"] / data[\"VALUE\"].sum() * 100).max())\n"
+    },
+    {
+      "id": "20100085_3_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Other overseas countries accounted for more than {t:.0f}% of the dollar sales shown in the chart.",
+      "stem": "True or false: Other overseas countries accounted for more than {t:.0f}% of the dollar sales shown in the chart.",
+      "options": null,
+      "code": "def _share(data):\n    s = data.set_index(\"Origin of manufacture\")[\"VALUE\"]\n    return s[\"Other countries\"] / s.sum() * 100\n\n\ndef fill(data):\n    v = _share(data)\n    return {\"t\": round(v * choose(data, [0.85, 0.92, 1.08, 1.15], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _share(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100085_3_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the North America slice in the chart closer in size to the slice for Japan or Other overseas countries?",
+      "stem": "Is the North America slice in the chart closer in size to the slice for Japan or Other overseas countries?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Origin of manufacture\")[\"VALUE\"]\n    a = abs(s[\"North America\"] - s[\"Japan\"])\n    b = abs(s[\"North America\"] - s[\"Other countries\"])\n    if a == b:\n        return None\n    return \"Japan\" if a < b else \"Other overseas countries\"\n"
+    },
+    {
+      "id": "20100085_3_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of new passenger cars made in Japan that were sold in Canada in the month shown?",
+      "stem": "What was the number of new passenger cars made in Japan that were sold in Canada in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_3_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the donut, about what percentage of the dollar sales came from Japan and Other overseas countries combined?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Based on the donut, about what percentage of the dollar sales came from Japan and Other overseas countries combined?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _pick(data):\n    s = data.set_index(\"Origin of manufacture\")[\"VALUE\"]\n    v = (s[\"Japan\"] + s[\"Other countries\"]) / s.sum() * 100\n    return numeric_options(data, v, step=6, salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_3_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the North America slice were removed from the chart, what percentage of the remaining dollar sales would Japan hold?",
+      "stem": "If the North America slice were removed from the chart, what percentage of the remaining dollar sales would Japan hold?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Origin of manufacture\")[\"VALUE\"]\n    return float(s[\"Japan\"] / (s[\"Japan\"] + s[\"Other countries\"]) * 100)\n"
+    },
+    {
+      "id": "20100085_3_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ordering the origins by their share of dollar sales in the chart, which one takes the middle position?\nA) Other overseas countries\nB) North America\nC) Japan",
+      "stem": "Ordering the origins by their share of dollar sales in the chart, which one takes the middle position?",
+      "options": {
+        "A": "Other overseas countries",
+        "B": "North America",
+        "C": "Japan"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"Origin of manufacture\")[\"VALUE\"].sort_values(ascending=False)\n    if len(s) != 3 or s.nunique() < 3:\n        return None\n    return {\"Other countries\": \"A\", \"North America\": \"B\", \"Japan\": \"C\"}[s.index[1]]\n"
+    },
+    {
+      "id": "20100085_3_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that no origin in the chart holds more than {t:.0f}% of the dollar sales?",
+      "stem": "Is it true that no origin in the chart holds more than {t:.0f}% of the dollar sales?",
+      "options": null,
+      "code": "def _top(data):\n    return float(data[\"VALUE\"].max() / data[\"VALUE\"].sum() * 100)\n\n\ndef fill(data):\n    return {\"t\": round(_top(data) * choose(data, [0.86, 0.93, 1.07, 1.14], salt=\"q10\"))}\n\n\ndef answer(data):\n    return \"No\" if _top(data) > fill(data)[\"t\"] else \"Yes\"\n"
+    }
+  ]
+}

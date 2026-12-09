@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100036_4",
+  "table_id": "14100036",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "f25e9527d8e006d12fac88aa97baeb741a82f5e98ab91ee821b0fdedc7bcdfa0",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "trend",
+    "rank",
+    "range",
+    "comparison",
+    "trend",
+    "either_or",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_4_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "hours",
+      "scoring": "span",
+      "text": "Looking at the last 12 months shown, ending with the most recent one, how large was the biggest drop in average weekly hours from one month to the next?",
+      "stem": "Looking at the last 12 months shown, ending with the most recent one, how large was the biggest drop in average weekly hours from one month to the next?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    drop = -s.diff().min()\n    if not drop > 0:\n        return None\n    return float(drop)\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100036_4_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in none of the last 12 months shown, including the most recent, were average weekly hours below {t:.0f}.",
+      "stem": "True or false: in none of the last 12 months shown, including the most recent, were average weekly hours below {t:.0f}.",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return {\"t\": int(round(s.min() + choose(data, [-1.5, -0.8, 0.8, 1.5], salt=\"q2\")))}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return \"False\" if (s < fill(data)[\"t\"]).any() else \"True\"\n"
+    },
+    {
+      "id": "14100036_4_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What were the average actual weekly hours of self-employed construction workers in the most recent month shown?",
+      "stem": "What were the average actual weekly hours of self-employed construction workers in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100036_4_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many hours did the average work week change from the previous month shown to the most recent (outlined) month?\nA) {o0:+.0f}\nB) {o1:+.0f}\nC) {o2:+.0f}\nD) {o3:+.0f}",
+      "stem": "By about how many hours did the average work week change from the previous month shown to the most recent (outlined) month?",
+      "options": {
+        "A": "{o0:+.0f}",
+        "B": "{o1:+.0f}",
+        "C": "{o2:+.0f}",
+        "D": "{o3:+.0f}"
+      },
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[-2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=2, salt=\"q4\")\n    return {f\"o{i}\": int(o) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=2, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100036_4_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest, what rank does the outlined most recent month hold among all the cells in its own column of the heatmap?",
+      "stem": "Counting from the highest, what rank does the outlined most recent month hold among all the cells in its own column of the heatmap?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    col = s[s.index.month == s.index[-1].month]\n    return float(1 + (col > col.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "14100036_4_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "hours",
+      "scoring": "span",
+      "text": "Within the column that contains the outlined most recent month, what is the difference between the highest and lowest average weekly hours across all the years shown, including the most recent?",
+      "stem": "Within the column that contains the outlined most recent month, what is the difference between the highest and lowest average weekly hours across all the years shown, including the most recent?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    col = s[s.index.month == s.index[-1].month]\n    return float(col.max() - col.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100036_4_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Are average weekly hours in the most recent month shown higher than the average for that same calendar month over the five preceding years?",
+      "stem": "Are average weekly hours in the most recent month shown higher than the average for that same calendar month over the five preceding years?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    col = s[s.index.month == s.index[-1].month]\n    if len(col) < 6:\n        return None\n    return \"Yes\" if col.iloc[-1] > col.iloc[-6:-1].mean() else \"No\"\n"
+    },
+    {
+      "id": "14100036_4_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "For each of the last 12 months shown, up to and including the most recent, compare average weekly hours with the month just before: in how many of these 12 months did hours increase?",
+      "stem": "For each of the last 12 months shown, up to and including the most recent, compare average weekly hours with the month just before: in how many of these 12 months did hours increase?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-13:]\n    return float((s.diff().iloc[1:] > 0).sum())\n"
+    },
+    {
+      "id": "14100036_4_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the last 12 months shown, are average hours in the most recent month closer to the highest value or the lowest value of that 12-month window?",
+      "stem": "Based on the last 12 months shown, are average hours in the most recent month closer to the highest value or the lowest value of that 12-month window?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if abs(up - down) < 1e-9:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "14100036_4_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If average weekly hours fell by {p}% from their level in the most recent month shown, about how many hours per week would that be?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "If average weekly hours fell by {p}% from their level in the most recent month shown, about how many hours per week would that be?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _opts(data):\n    p = choose(data, [5, 10, 15, 20], salt=\"q10p\")\n    v = float(data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1]) * (1 - p / 100)\n    opts, k = numeric_options(data, v, step=2, salt=\"q10\")\n    return p, opts, k\n\n\ndef fill(data):\n    p, opts, _ = _opts(data)\n    out = {f\"o{i}\": int(o) for i, o in enumerate(opts)}\n    out[\"p\"] = p\n    return out\n\n\ndef answer(data):\n    return \"ABCDE\"[_opts(data)[2]]\n"
+    }
+  ]
+}

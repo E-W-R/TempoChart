@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100223_3",
+  "table_id": "14100223",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "03598319e41c16ddb0039024485dc9dcea4058236abac150f1129111be838dc9",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "rank",
+    "ratio",
+    "either_or",
+    "trend",
+    "not_applicable",
+    "negated",
+    "comparison",
+    "range",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100223_3_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Looking at the 12 month-to-month changes that end with the most recent month shown, how large is the biggest one in absolute size, whether up or down (in thousands of employees)?",
+      "stem": "Looking at the 12 month-to-month changes that end with the most recent month shown, how large is the biggest one in absolute size, whether up or down (in thousands of employees)?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return float(v.diff().iloc[-12:].abs().max())\n\n\ndef span(data):\n    v = data[\"VALUE\"] / 1000\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "14100223_3_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent month rank in payroll employment among the last 12 months shown?\nA) First\nB) Second or third\nC) Fourth to sixth\nD) Seventh or lower",
+      "stem": "Counting from the highest, where does the most recent month rank in payroll employment among the last 12 months shown?",
+      "options": {
+        "A": "First",
+        "B": "Second or third",
+        "C": "Fourth to sixth",
+        "D": "Seventh or lower"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    last = v.iloc[-1]\n    if (v.iloc[:-1] == last).any():\n        return None\n    r = int((v > last).sum()) + 1\n    if r == 1:\n        return \"A\"\n    if r <= 3:\n        return \"B\"\n    return \"C\" if r <= 6 else \"D\"\n"
+    },
+    {
+      "id": "14100223_3_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Taking the distance from the lowest to the highest employment level among all months shown as 100%, at what percentage of the way up from the lowest level does the most recent month sit?",
+      "stem": "Taking the distance from the lowest to the highest employment level among all months shown as 100%, at what percentage of the way up from the lowest level does the most recent month sit?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if v.max() == v.min():\n        return None\n    return float((v.iloc[-1] - v.min()) / (v.max() - v.min()) * 100)\n"
+    },
+    {
+      "id": "14100223_3_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compare the net change in employment over the 6 months leading up to the most recent month shown with the net change over the 6 months before that. Ignoring direction, which was larger: \"the latest 6 months\" or \"the earlier 6 months\"?",
+      "stem": "Compare the net change in employment over the 6 months leading up to the most recent month shown with the net change over the 6 months before that. Ignoring direction, which was larger: \"the latest 6 months\" or \"the earlier 6 months\"?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    a = abs(v.iloc[-1] - v.iloc[-7])\n    b = abs(v.iloc[-7] - v.iloc[-13])\n    if a == b:\n        return None\n    return \"the latest 6 months\" if a > b else \"the earlier 6 months\"\n"
+    },
+    {
+      "id": "14100223_3_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many thousand employees did payroll employment change from the same month a year earlier to the most recent month shown?\nA) {o0:+,.0f} thousand\nB) {o1:+,.0f} thousand\nC) {o2:+,.0f} thousand\nD) {o3:+,.0f} thousand",
+      "stem": "By about how many thousand employees did payroll employment change from the same month a year earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f} thousand",
+        "B": "{o1:+,.0f} thousand",
+        "C": "{o2:+,.0f} thousand",
+        "D": "{o3:+,.0f} thousand"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    step = max(10, int(round((v.max() - v.min()) * 0.15, -1)))\n    return numeric_options(data, v.iloc[-1] - v.iloc[-13], step=step, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100223_3_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of payroll employees in Canada's goods producing industries in the most recent month shown?",
+      "stem": "What was the number of payroll employees in Canada's goods producing industries in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100223_3_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "In how many of the last 12 months shown, including the most recent one, did payroll employment not rise above its level in the month before?",
+      "stem": "In how many of the last 12 months shown, including the most recent one, did payroll employment not rise above its level in the month before?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float((v.diff().iloc[-12:] <= 0).sum())\n"
+    },
+    {
+      "id": "14100223_3_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: payroll employment in the most recent month shown was above {t:,.0f} thousand.",
+      "stem": "True or false: payroll employment in the most recent month shown was above {t:,.0f} thousand.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    s = v.max() - v.min()\n    return {\"t\": round(v.iloc[-1] + s * choose(data, [-0.15, -0.07, 0.07, 0.15], salt=\"q8\"))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return \"True\" if v.iloc[-1] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100223_3_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Within the last 12 months shown, up to and including the most recent, how many thousand employees separate the highest and lowest employment levels?",
+      "stem": "Within the last 12 months shown, up to and including the most recent, how many thousand employees separate the highest and lowest employment levels?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1000\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"] / 1000\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "14100223_3_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If employment dropped by {d:,.0f} thousand from its level in the most recent month shown, would it be below its lowest level of the last 12 months shown?",
+      "stem": "If employment dropped by {d:,.0f} thousand from its level in the most recent month shown, would it be below its lowest level of the last 12 months shown?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1000\n    return v.iloc[-1] - v.min()\n\n\ndef fill(data):\n    f = choose(data, [0.6, 0.8, 1.2, 1.4], salt=\"q10\")\n    return {\"d\": max(5, round(_gap(data) * f))}\n\n\ndef answer(data):\n    g = _gap(data)\n    d = fill(data)[\"d\"]\n    if d == g:\n        return None\n    return \"Yes\" if d > g else \"No\"\n"
+    }
+  ]
+}

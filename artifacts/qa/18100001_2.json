@@ -1,0 +1,162 @@
+{
+  "chart_id": "18100001_2",
+  "table_id": "18100001",
+  "chart_type": "grouped_bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "fbb31f83c58446c2814ed9556e7df835707fcccc9726088c6616d6c15b76cf47",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "comparison",
+    "either_or",
+    "extreme_of_calculation",
+    "rank",
+    "not_applicable",
+    "conditional",
+    "ratio",
+    "negated",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_2_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Focusing on the Diesel bars only, how many cents per litre separate the dearest city from the cheapest one in the chart?",
+      "stem": "Focusing on the Diesel bars only, how many cents per litre separate the dearest city from the cheapest one in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Type of fuel\"].str.startswith(\"Diesel\")][\"VALUE\"]\n    return float(d.max() - d.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "18100001_2_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Diesel price in Toronto is higher than {t:,.0f} cents per litre.",
+      "stem": "True or false: the Diesel price in Toronto is higher than {t:,.0f} cents per litre.",
+      "options": null,
+      "code": "def _v(data):\n    d = data[data[\"Type of fuel\"].str.startswith(\"Diesel\")]\n    return float(d.set_index(\"GEO\")[\"VALUE\"][\"Toronto, Ontario\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.92, 0.96, 1.04, 1.08], salt=\"q2\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100001_2_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which city has the wider gap, in either direction, between its Regular gasoline and Diesel prices: Halifax or Winnipeg?",
+      "stem": "Which city has the wider gap, in either direction, between its Regular gasoline and Diesel prices: Halifax or Winnipeg?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"GEO\", columns=\"Type of fuel\", values=\"VALUE\")\n    r = [c for c in p.columns if c.startswith(\"Regular\")][0]\n    d = [c for c in p.columns if c.startswith(\"Diesel\")][0]\n    g = (p[d] - p[r]).abs().round(6)\n    h, w = g[\"Halifax, Nova Scotia\"], g[\"Winnipeg, Manitoba\"]\n    if h == w:\n        return None\n    return \"Halifax\" if h > w else \"Winnipeg\"\n"
+    },
+    {
+      "id": "18100001_2_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Take the absolute difference between the Regular gasoline and Diesel prices within each city: how large is the biggest of these six differences?",
+      "stem": "Take the absolute difference between the Regular gasoline and Diesel prices within each city: how large is the biggest of these six differences?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"GEO\", columns=\"Type of fuel\", values=\"VALUE\")\n    r = [c for c in p.columns if c.startswith(\"Regular\")][0]\n    d = [c for c in p.columns if c.startswith(\"Diesel\")][0]\n    return float((p[d] - p[r]).abs().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "18100001_2_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the third-highest Regular gasoline price among the cities in the chart, in cents per litre?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "What is the third-highest Regular gasoline price among the cities in the chart, in cents per litre?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _v(data):\n    r = data[data[\"Type of fuel\"].str.startswith(\"Regular\")][\"VALUE\"]\n    return float(r.sort_values(ascending=False).iloc[2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _v(data), step=9, salt=\"q5\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _v(data), step=9, salt=\"q5\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100001_2_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the price of premium gasoline in Montréal in the chart?",
+      "stem": "What is the price of premium gasoline in Montréal in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_2_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If Calgary's Regular gasoline price rose by 10% while all other prices stayed the same, where would it stand relative to the Regular gasoline prices of Halifax and Montréal?\nA) Above both\nB) Between them\nC) Below both",
+      "stem": "If Calgary's Regular gasoline price rose by 10% while all other prices stayed the same, where would it stand relative to the Regular gasoline prices of Halifax and Montréal?",
+      "options": {
+        "A": "Above both",
+        "B": "Between them",
+        "C": "Below both"
+      },
+      "code": "def answer(data):\n    r = data[data[\"Type of fuel\"].str.startswith(\"Regular\")].set_index(\"GEO\")[\"VALUE\"]\n    c = round(float(r[\"Calgary, Alberta\"]) * 1.1, 6)\n    a, b = float(r[\"Halifax, Nova Scotia\"]), float(r[\"Montréal, Quebec\"])\n    if c == a or c == b:\n        return None\n    if c > max(a, b):\n        return \"A\"\n    return \"C\" if c < min(a, b) else \"B\"\n"
+    },
+    {
+      "id": "18100001_2_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Expressed as a percentage of Calgary's Diesel price, how high is Vancouver's Diesel price?",
+      "stem": "Expressed as a percentage of Calgary's Diesel price, how high is Vancouver's Diesel price?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Type of fuel\"].str.startswith(\"Diesel\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(d[\"Vancouver, British Columbia\"] / d[\"Calgary, Alberta\"] * 100)\n"
+    },
+    {
+      "id": "18100001_2_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that in none of the cities shown is Regular gasoline more expensive than Diesel?",
+      "stem": "Is it true that in none of the cities shown is Regular gasoline more expensive than Diesel?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"GEO\", columns=\"Type of fuel\", values=\"VALUE\")\n    r = [c for c in p.columns if c.startswith(\"Regular\")][0]\n    d = [c for c in p.columns if c.startswith(\"Diesel\")][0]\n    return \"No\" if (p[r] > p[d]).any() else \"Yes\"\n"
+    },
+    {
+      "id": "18100001_2_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the Regular gasoline bars of the six cities, is Toronto's price closer to the highest price or the lowest price?",
+      "stem": "Among the Regular gasoline bars of the six cities, is Toronto's price closer to the highest price or the lowest price?",
+      "options": null,
+      "code": "def answer(data):\n    r = data[data[\"Type of fuel\"].str.startswith(\"Regular\")].set_index(\"GEO\")[\"VALUE\"]\n    t = float(r[\"Toronto, Ontario\"])\n    up, down = round(float(r.max()) - t, 6), round(t - float(r.min()), 6)\n    if up == down:\n        return None\n    return \"the highest price\" if up < down else \"the lowest price\"\n"
+    }
+  ]
+}

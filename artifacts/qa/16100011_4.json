@@ -1,0 +1,163 @@
+{
+  "chart_id": "16100011_4",
+  "table_id": "16100011",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "d36684d8580c4a6e17d25178605218c9bd7f9f9f3168fd88ae01c2917c6f9d05",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "trend",
+    "rank",
+    "comparison",
+    "extreme_of_calculation",
+    "conditional",
+    "not_applicable",
+    "negated",
+    "range",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "16100011_4_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the last 12 months shown, up to and including the most recent one, in which month did Windsor record its highest manufacturing sales?",
+      "stem": "Over the last 12 months shown, up to and including the most recent one, in which month did Windsor record its highest manufacturing sales?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Windsor, Ontario\")].set_index(\"period_start\")[\"VALUE\"].sort_index().iloc[-12:]\n    r = s.sort_values(ascending=False)\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "16100011_4_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many millions of dollars did Hamilton's manufacturing sales change from the same month a year earlier to the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By how many millions of dollars did Hamilton's manufacturing sales change from the same month a year earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data[data[\"GEO\"].eq(\"Hamilton, Ontario\")].sort_values(\"period_start\")[\"VALUE\"] / 1e3\n    return s.iloc[-1] - s.iloc[-13]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=100, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=100, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "16100011_4_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the four areas listed below, which one had the second-highest sales among them in the most recent month shown?\nA) Kitchener-Waterloo\nB) Windsor\nC) Winnipeg\nD) Québec",
+      "stem": "Focusing on the four areas listed below, which one had the second-highest sales among them in the most recent month shown?",
+      "options": {
+        "A": "Kitchener-Waterloo",
+        "B": "Windsor",
+        "C": "Winnipeg",
+        "D": "Québec"
+      },
+      "code": "def answer(data):\n    geos = [\"Kitchener-Cambridge-Waterloo, Ontario\", \"Windsor, Ontario\", \"Winnipeg, Manitoba\", \"Québec, Quebec\"]\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    r = v[geos].sort_values(ascending=False)\n    if r.iloc[0] == r.iloc[1] or r.iloc[1] == r.iloc[2]:\n        return None\n    return \"ABCD\"[geos.index(r.index[1])]\n"
+    },
+    {
+      "id": "16100011_4_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Kitchener-Waterloo's manufacturing sales in the most recent month shown were above {t:,.0f} million dollars.",
+      "stem": "True or false: Kitchener-Waterloo's manufacturing sales in the most recent month shown were above {t:,.0f} million dollars.",
+      "options": null,
+      "code": "def _value(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return v[\"Kitchener-Cambridge-Waterloo, Ontario\"] / 1e3\n\n\ndef fill(data):\n    return {\"t\": round(_value(data) * choose(data, [0.82, 0.9, 1.1, 1.18], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _value(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "16100011_4_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which area's sales changed the most in dollar terms, whether up or down, from the previous month shown to the most recent month?",
+      "stem": "Which area's sales changed the most in dollar terms, whether up or down, from the previous month shown to the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    r = (w.iloc[:, -1] - w.iloc[:, -2]).abs().sort_values(ascending=False)\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "16100011_4_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "millions of dollars",
+      "scoring": "relative",
+      "text": "If the area with the highest sales is excluded, what is the average of the remaining nine areas' sales in the most recent month shown, in millions of dollars?",
+      "stem": "If the area with the highest sales is excluded, what is the average of the remaining nine areas' sales in the most recent month shown, in millions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1e3\n    return float(v.sort_values(ascending=False).iloc[1:].mean())\n"
+    },
+    {
+      "id": "16100011_4_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What were Winnipeg's sales in food manufacturing in the most recent month shown?",
+      "stem": "What were Winnipeg's sales in food manufacturing in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "16100011_4_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that Québec's sales in the most recent month were not above its own average over the last 12 months shown (the most recent month included)?",
+      "stem": "Is it true that Québec's sales in the most recent month were not above its own average over the last 12 months shown (the most recent month included)?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Québec, Quebec\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return \"No\" if s.iloc[-1] > s.mean() else \"Yes\"\n"
+    },
+    {
+      "id": "16100011_4_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of dollars",
+      "scoring": "span",
+      "text": "Looking down the most recent month's column of the heatmap, how many millions of dollars separate the highest and lowest sales among the areas shown?",
+      "stem": "Looking down the most recent month's column of the heatmap, how many millions of dollars separate the highest and lowest sales among the areas shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1e3\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1e3)\n"
+    },
+    {
+      "id": "16100011_4_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Compared with Hamilton's sales in the most recent month shown, how large were Winnipeg's sales in that month, expressed as a percentage of Hamilton's?",
+      "stem": "Compared with Hamilton's sales in the most recent month shown, how large were Winnipeg's sales in that month, expressed as a percentage of Hamilton's?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"Winnipeg, Manitoba\"] / v[\"Hamilton, Ontario\"] * 100)\n"
+    }
+  ]
+}

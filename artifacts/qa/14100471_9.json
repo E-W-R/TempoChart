@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100471_9",
+  "table_id": "14100471",
+  "chart_type": "bubble",
+  "time_mode": "latest_period",
+  "chart_sha256": "25332f89b6572ab4e505c63d1e89311b867e0a3750c74f76e37c3f440bf3d22b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "range",
+    "negated",
+    "negated",
+    "not_applicable",
+    "ratio",
+    "rank",
+    "comparison",
+    "either_or",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100471_9_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which region's participation rate is furthest, in either direction, from the simple average of the seven regions' participation rates in the chart?",
+      "stem": "Which region's participation rate is furthest, in either direction, from the simple average of the seven regions' participation rates in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")].set_index(\"GEO\")[\"VALUE\"]\n    d = (s - s.mean()).abs().sort_values(ascending=False)\n    if abs(d.iloc[0] - d.iloc[1]) < 1e-9:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "14100471_9_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "How many percentage points separate the highest and lowest unemployment rates among the regions in the chart?",
+      "stem": "How many percentage points separate the highest and lowest unemployment rates among the regions in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")][\"VALUE\"]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")][\"VALUE\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "14100471_9_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "regions",
+      "scoring": "relative",
+      "text": "Looking only at the four regions with the largest employment, how many do not have an unemployment rate above the simple average of all seven regions' rates?",
+      "stem": "Looking only at the four regions with the largest employment, how many do not have an unemployment rate above the simple average of all seven regions' rates?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Labour force characteristics\", values=\"VALUE\")\n    top = w.sort_values(\"Employment\", ascending=False).head(4)\n    avg = w[\"Unemployment rate\"].mean()\n    return float((top[\"Unemployment rate\"] <= avg + 1e-9).sum())\n"
+    },
+    {
+      "id": "14100471_9_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: no region in the chart has a participation rate above {t:.0f}%.",
+      "stem": "True or false: no region in the chart has a participation rate above {t:.0f}%.",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")][\"VALUE\"]\n    return {\"t\": round(float(s.max()) + choose(data, [-1, 1], salt=\"q4\"))}\n\n\ndef answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")][\"VALUE\"]\n    return \"True\" if s.max() <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100471_9_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the unemployment rate of landed immigrants in Nova Scotia in the chart?",
+      "stem": "What is the unemployment rate of landed immigrants in Nova Scotia in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100471_9_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Judging by bubble area, Ontario's employment is about how many times Alberta's employment?\nA) {o0:.1f} times\nB) {o1:.1f} times\nC) {o2:.1f} times",
+      "stem": "Judging by bubble area, Ontario's employment is about how many times Alberta's employment?",
+      "options": {
+        "A": "{o0:.1f} times",
+        "B": "{o1:.1f} times",
+        "C": "{o2:.1f} times"
+      },
+      "code": "def _ratio(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Employment\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(s[\"Ontario\"] / s[\"Alberta\"])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _ratio(data), step=1.2, n=3, salt=\"q6\", ndigits=1)\n    return {f\"o{i}\": round(o, 1) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _ratio(data), step=1.2, n=3, salt=\"q6\", ndigits=1)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100471_9_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When the regions are ordered from highest to lowest participation rate, approximately what rate does the third-ranked region have?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "When the regions are ordered from highest to lowest participation rate, approximately what rate does the third-ranked region have?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _third(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")][\"VALUE\"]\n    return float(s.sort_values(ascending=False).iloc[2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _third(data), step=2, salt=\"q7\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _third(data), step=2, salt=\"q7\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100471_9_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Compared with each other, by how many percentage points do the unemployment rates of Quebec and Alberta differ (as an absolute difference)?",
+      "stem": "Compared with each other, by how many percentage points do the unemployment rates of Quebec and Alberta differ (as an absolute difference)?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(abs(s[\"Quebec\"] - s[\"Alberta\"]))\n\n\ndef span(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")][\"VALUE\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "14100471_9_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the regions in the chart, is British Columbia's participation rate closer to the highest rate or the lowest rate?",
+      "stem": "Among the regions in the chart, is British Columbia's participation rate closer to the highest rate or the lowest rate?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Participation rate\")].set_index(\"GEO\")[\"VALUE\"]\n    v = s[\"British Columbia\"]\n    up, down = s.max() - v, v - s.min()\n    if abs(up - down) < 1e-9:\n        return None\n    return \"the highest rate\" if up < down else \"the lowest rate\"\n"
+    },
+    {
+      "id": "14100471_9_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Saskatchewan's unemployment rate rose by {d:.0f} percentage point(s) while the other regions stayed the same, would it be higher than Ontario's?",
+      "stem": "If Saskatchewan's unemployment rate rose by {d:.0f} percentage point(s) while the other regions stayed the same, would it be higher than Ontario's?",
+      "options": null,
+      "code": "def _gap(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(s[\"Ontario\"] - s[\"Saskatchewan\"])\n\n\ndef fill(data):\n    g = _gap(data)\n    below = [n for n in range(1, 31) if n <= g - 0.3]\n    above = [n for n in range(1, 31) if n >= g + 0.3]\n    cands = below[-1:] + above[:1]\n    return {\"d\": choose(data, cands, salt=\"q10\")}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    }
+  ]
+}

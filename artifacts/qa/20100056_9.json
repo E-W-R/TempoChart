@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100056_9",
+  "table_id": "20100056",
+  "chart_type": "ridgeline",
+  "time_mode": "window",
+  "chart_sha256": "f39c4d7b491e6e2dbabf043673b270a0d23db829d495ed982e09a70ddc41ed67",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "negated",
+    "rank",
+    "not_applicable",
+    "comparison",
+    "ratio",
+    "negated",
+    "extreme_of_calculation",
+    "range",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100056_9_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, was the sales value of \"Furniture, home, electronics\" closer to that of \"Sports, hobby, books & miscellaneous\" or to that of \"Beer, wine & liquor\"?",
+      "stem": "In the most recent month shown, was the sales value of \"Furniture, home, electronics\" closer to that of \"Sports, hobby, books & miscellaneous\" or to that of \"Beer, wine & liquor\"?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    f = v[\"Furniture, home furnishings, electronics and appliances retailers [449]\"]\n    a = abs(f - v[\"Sporting goods, hobby, musical instrument, book, and miscellaneous retailers [459]\"])\n    b = abs(f - v[\"Beer, wine and liquor retailers [4453]\"])\n    if a == b:\n        return None\n    return \"Sports, hobby, books & miscellaneous\" if a < b else \"Beer, wine & liquor\"\n"
+    },
+    {
+      "id": "20100056_9_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, neither \"Furniture, home, electronics\" nor \"Beer, wine & liquor\" had sales above {t:.1f} billion dollars.",
+      "stem": "True or false: in the most recent month shown, neither \"Furniture, home, electronics\" nor \"Beer, wine & liquor\" had sales above {t:.1f} billion dollars.",
+      "options": null,
+      "code": "def _m(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"] / 1e6\n    return float(max(v[\"Furniture, home furnishings, electronics and appliances retailers [449]\"],\n                     v[\"Beer, wine and liquor retailers [4453]\"]))\n\n\ndef fill(data):\n    return {\"t\": round(_m(data) + choose(data, [-0.4, -0.3, 0.3, 0.4], salt=\"q2\"), 1)}\n\n\ndef answer(data):\n    return \"True\" if _m(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_9_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, what is the third-ranked store type's sales value in the most recent month shown?\nA) {o0:.1f} billion dollars\nB) {o1:.1f} billion dollars\nC) {o2:.1f} billion dollars\nD) {o3:.1f} billion dollars",
+      "stem": "Counting from the highest, what is the third-ranked store type's sales value in the most recent month shown?",
+      "options": {
+        "A": "{o0:.1f} billion dollars",
+        "B": "{o1:.1f} billion dollars",
+        "C": "{o2:.1f} billion dollars",
+        "D": "{o3:.1f} billion dollars"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1e6\n    x = float(v.sort_values(ascending=False).iloc[2])\n    return numeric_options(data, x, step=0.3, salt=\"q3\", ndigits=1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100056_9_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the sales value for general merchandise retailers in the most recent month shown?",
+      "stem": "What was the sales value for general merchandise retailers in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100056_9_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "How many billions of dollars separate the most recent month's sales of \"Gasoline stations & fuel vendors\" from those of \"Clothing, shoes, jewellery, luggage\"?",
+      "stem": "How many billions of dollars separate the most recent month's sales of \"Gasoline stations & fuel vendors\" from those of \"Clothing, shoes, jewellery, luggage\"?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"] / 1e6\n    g = v[\"Gasoline stations and fuel vendors [457]\"]\n    c = v[\"Clothing, clothing accessories, shoes, jewellery, luggage and leather goods retailers [458]\"]\n    return float(abs(g - c))\n\n\ndef span(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"] / 1e6\n    m = data.groupby(n)[\"VALUE\"].median() / 1e6\n    return float(max(v.max(), m.max()) - min(v.min(), m.min()))\n"
+    },
+    {
+      "id": "20100056_9_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Adding up the most recent month's sales of all six store types shown, what percentage of that sum comes from \"Building material & garden\"?",
+      "stem": "Adding up the most recent month's sales of all six store types shown, what percentage of that sum comes from \"Building material & garden\"?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    b = v[\"Building material and garden equipment and supplies dealers [444]\"]\n    return float(b / v.sum() * 100)\n"
+    },
+    {
+      "id": "20100056_9_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "store types",
+      "scoring": "relative",
+      "text": "For how many of the store types shown did the most recent month's sales not exceed that type's own median over the last 60 months shown?",
+      "stem": "For how many of the store types shown did the most recent month's sales not exceed that type's own median over the last 60 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    m = data.groupby(n)[\"VALUE\"].median()\n    return float((v <= m.reindex(v.index)).sum())\n"
+    },
+    {
+      "id": "20100056_9_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four store types listed, which one's most recent sales differ most, in percentage terms and in either direction, from its own median over the last 60 months shown?\nA) Building material & garden\nB) Clothing, shoes, jewellery, luggage\nC) Furniture, home, electronics\nD) Sports, hobby, books & miscellaneous",
+      "stem": "Of the four store types listed, which one's most recent sales differ most, in percentage terms and in either direction, from its own median over the last 60 months shown?",
+      "options": {
+        "A": "Building material & garden",
+        "B": "Clothing, shoes, jewellery, luggage",
+        "C": "Furniture, home, electronics",
+        "D": "Sports, hobby, books & miscellaneous"
+      },
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    names = [\n        \"Building material and garden equipment and supplies dealers [444]\",\n        \"Clothing, clothing accessories, shoes, jewellery, luggage and leather goods retailers [458]\",\n        \"Furniture, home furnishings, electronics and appliances retailers [449]\",\n        \"Sporting goods, hobby, musical instrument, book, and miscellaneous retailers [459]\",\n    ]\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    m = data.groupby(n)[\"VALUE\"].median()\n    d = [abs(v[k] / m[k] - 1) for k in names]\n    s = sorted(d)\n    if s[-1] == s[-2]:\n        return None\n    return \"ABCD\"[d.index(s[-1])]\n"
+    },
+    {
+      "id": "20100056_9_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Looking only at the markers for the most recent month, what is the spread, in billions of dollars, between the highest and lowest sales values across the store types shown?",
+      "stem": "Looking only at the markers for the most recent month, what is the spread, in billions of dollars, between the highest and lowest sales values across the store types shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1e6\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"] / 1e6\n    m = data.groupby(n)[\"VALUE\"].median() / 1e6\n    return float(max(v.max(), m.max()) - min(v.min(), m.min()))\n"
+    },
+    {
+      "id": "20100056_9_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the store type with the lowest sales in the most recent month shown had sold {d:.1f} billion dollars more that month, would it have exceeded the store type with the second-highest sales?",
+      "stem": "If the store type with the lowest sales in the most recent month shown had sold {d:.1f} billion dollars more that month, would it have exceeded the store type with the second-highest sales?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1e6\n    s = v.sort_values(ascending=False)\n    return float(s.iloc[1] - s.iloc[-1])\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) + choose(data, [-0.4, -0.3, 0.3, 0.4], salt=\"q10\"), 1)}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "table_id": "10100132",
+  "built_at": "2026-11-21T02:54:38+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 7,
+    "n_series_eligible": 7,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "10100132",
+    "title": "Fisher commodity price index, United States dollar terms, Bank of Canada, monthly",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Commodity",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Index, 1972=100",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Index, 1972=100",
+    "n_series": 7,
+    "n_combinations": 7,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 54.8,
+      "series_years": {
+        "min": 54.8,
+        "p25": 54.8,
+        "median": 54.8,
+        "p75": 54.8,
+        "max": 54.8
+      },
+      "series_periods": {
+        "min": 658,
+        "p25": 658,
+        "median": 658,
+        "p75": 658,
+        "max": 658
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Commodity",
+        "n_members": 7,
+        "members": [
+          {
+            "name": "Total, all commodities",
+            "depth": 0
+          },
+          {
+            "name": "Total excluding energy",
+            "depth": 1
+          },
+          {
+            "name": "Energy",
+            "depth": 1
+          },
+          {
+            "name": "Metals and Minerals",
+            "depth": 1
+          },
+          {
+            "name": "Agriculture",
+            "depth": 1
+          },
+          {
+            "name": "Fish",
+            "depth": 1
+          },
+          {
+            "name": "Forestry",
+            "depth": 1
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    52673496,
+    52673497,
+    52673498,
+    52673499,
+    52673500,
+    52673501,
+    52673502
+  ]
+}

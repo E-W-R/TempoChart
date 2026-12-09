@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100065_4",
+  "table_id": "14100065",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "05b292bfd41ce2a47db4db2563806beff49ba7841de9dfa09a932757f78c85d3",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "not_applicable",
+    "ratio",
+    "range",
+    "comparison",
+    "either_or",
+    "rank",
+    "extreme_of_calculation",
+    "trend",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100065_4_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the number of temporary employees rose by {p}% from its level in the most recent month shown, would it exceed the highest value among the last 12 months shown?",
+      "stem": "If the number of temporary employees rose by {p}% from its level in the most recent month shown, would it exceed the highest value among the last 12 months shown?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    need = (s.iloc[-12:].max() / s.iloc[-1] - 1) * 100\n    return {\"p\": int(max(1, round(need * choose(data, [0.5, 0.7, 1.4, 1.7], salt=\"q1\"))))}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    new = s.iloc[-1] * (1 + fill(data)[\"p\"] / 100)\n    return \"Yes\" if new > s.iloc[-12:].max() else \"No\"\n"
+    },
+    {
+      "id": "14100065_4_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of permanent employees aged 15+ in Canada in the most recent month shown?",
+      "stem": "What was the number of permanent employees aged 15+ in Canada in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100065_4_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The number of temporary employees in the most recent month shown is how many times the lowest value anywhere in the heatmap?",
+      "stem": "The number of temporary employees in the most recent month shown is how many times the lowest value anywhere in the heatmap?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.min())\n"
+    },
+    {
+      "id": "14100065_4_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Looking only at the last 12 months shown, up to and including the most recent one, how far apart are the highest and lowest numbers of temporary employees, in thousands?",
+      "stem": "Looking only at the last 12 months shown, up to and including the most recent one, how far apart are the highest and lowest numbers of temporary employees, in thousands?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100065_4_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of temporary employees in the most recent month shown was above the average of the last 12 months shown (including the most recent month).",
+      "stem": "True or false: the number of temporary employees in the most recent month shown was above the average of the last 12 months shown (including the most recent month).",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    if s.iloc[-1] == s.mean():\n        return None\n    return \"True\" if s.iloc[-1] > s.mean() else \"False\"\n"
+    },
+    {
+      "id": "14100065_4_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering the last 24 months shown, is the value in the most recent month closer to the highest value or the lowest value of that window?",
+      "stem": "Considering the last 24 months shown, is the value in the most recent month closer to the highest value or the lowest value of that window?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-24:]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "14100065_4_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest (1 = highest), what rank does the most recent month hold for temporary employees among the last 12 months shown?",
+      "stem": "Counting from the highest (1 = highest), what rank does the most recent month hold for temporary employees among the last 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    if (s == s.iloc[-1]).sum() > 1:\n        return None\n    return float((s > s.iloc[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "14100065_4_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing each of the last 12 months shown with the same month a year earlier, which of these 12 months had the largest change in either direction?",
+      "stem": "Comparing each of the last 12 months shown with the same month a year earlier, which of these 12 months had the largest change in either direction?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    c = {}\n    for p in s.index[-12:]:\n        q = p - pd.DateOffset(years=1)\n        if q not in s.index:\n            return None\n        c[p] = round(abs(s[p] - s[q]), 6)\n    c = pd.Series(c).sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return pd.Timestamp(c.index[0])\n"
+    },
+    {
+      "id": "14100065_4_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By roughly how many thousands did the number of temporary employees change between the first month shown and the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By roughly how many thousands did the number of temporary employees change between the first month shown and the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=80, salt=\"q9\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=80, salt=\"q9\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_4_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the column of the most recent month shown, in how many of the earlier years shown was that same calendar month's value not below the most recent one?\nA) None\nB) One\nC) Two\nD) Three or more",
+      "stem": "Focusing on the column of the most recent month shown, in how many of the earlier years shown was that same calendar month's value not below the most recent one?",
+      "options": {
+        "A": "None",
+        "B": "One",
+        "C": "Two",
+        "D": "Three or more"
+      },
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")\n    last = d.iloc[-1]\n    same = d[d[\"period_start\"].dt.month.eq(last[\"period_start\"].month)].iloc[:-1]\n    n = int((same[\"VALUE\"] >= last[\"VALUE\"]).sum())\n    return \"ABCD\"[min(n, 3)]\n"
+    }
+  ]
+}

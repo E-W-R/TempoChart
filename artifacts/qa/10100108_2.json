@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100108_2",
+  "table_id": "10100108",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "80470a741e2231bb9c1a1727ae01c289ebeb7642db95bb3f9869f21b7a85df43",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "not_applicable",
+    "either_or",
+    "trend",
+    "rank",
+    "comparison",
+    "conditional",
+    "range",
+    "trend",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_2_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the most recent month's level of notes in circulation had already been reached in the same month ten years earlier?",
+      "stem": "What percentage of the most recent month's level of notes in circulation had already been reached in the same month ten years earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    last = s.index[-1]\n    return float(s[last - pd.DateOffset(years=10)] / s[last] * 100)\n"
+    },
+    {
+      "id": "10100108_2_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the level of the Government of Canada's Canadian dollar deposits at the Bank of Canada in the most recent month shown?",
+      "stem": "What was the level of the Government of Canada's Canadian dollar deposits at the Bank of Canada in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_2_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Measured in percentage terms, did notes in circulation grow more over the last ten years up to the most recent month shown, or over the ten years before that? Answer \"the last ten years\" or \"the ten years before that\".",
+      "stem": "Measured in percentage terms, did notes in circulation grow more over the last ten years up to the most recent month shown, or over the ten years before that? Answer \"the last ten years\" or \"the ten years before that\".",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    last = s.index[-1]\n    mid = s[last - pd.DateOffset(years=10)]\n    old = s[last - pd.DateOffset(years=20)]\n    g1, g0 = s[last] / mid, mid / old\n    if g1 == g0:\n        return None\n    return \"the last ten years\" if g1 > g0 else \"the ten years before that\"\n"
+    },
+    {
+      "id": "10100108_2_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many billions of dollars did notes in circulation change from the same month five years earlier to the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many billions of dollars did notes in circulation change from the same month five years earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    last = s.index[-1]\n    return float(s[last] - s[last - pd.DateOffset(years=5)])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=6, salt=\"q4\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=6, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100108_2_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Take the most recent month shown together with the same month in each of the four preceding years. Counting from the highest, where does the most recent month's level of notes in circulation rank among these five?\nA) First\nB) Second\nC) Third\nD) Fourth or fifth",
+      "stem": "Take the most recent month shown together with the same month in each of the four preceding years. Counting from the highest, where does the most recent month's level of notes in circulation rank among these five?",
+      "options": {
+        "A": "First",
+        "B": "Second",
+        "C": "Third",
+        "D": "Fourth or fifth"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    last = s.index[-1]\n    earlier = [s[last - pd.DateOffset(years=k)] for k in range(1, 5)]\n    if any(v == s[last] for v in earlier):\n        return None\n    higher = sum(v > s[last] for v in earlier)\n    return \"ABCD\"[min(higher, 3)]\n"
+    },
+    {
+      "id": "10100108_2_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: notes in circulation in the most recent month shown were more than {d:,.0f} billion dollars above their level in the same month 15 years earlier.",
+      "stem": "True or false: notes in circulation in the most recent month shown were more than {d:,.0f} billion dollars above their level in the same month 15 years earlier.",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    last = s.index[-1]\n    return float(s[last] - s[last - pd.DateOffset(years=15)])\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.8, 0.9, 1.1, 1.2], salt=\"q6\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "10100108_2_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If notes in circulation fell by {d:,.0f} billion dollars from the level marked for the most recent month, would they be below their level in the same month eight years earlier?",
+      "stem": "If notes in circulation fell by {d:,.0f} billion dollars from the level marked for the most recent month, would they be below their level in the same month eight years earlier?",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index() / 1000\n    last = s.index[-1]\n    return float(s[last] - s[last - pd.DateOffset(years=8)])\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data) * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q7\")))}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "10100108_2_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Over the last 60 months shown, ending with the most recent one, how far apart were the highest and lowest levels of notes in circulation?",
+      "stem": "Over the last 60 months shown, ending with the most recent one, how far apart were the highest and lowest levels of notes in circulation?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(60) / 1000\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "10100108_2_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Looking back from the most recent month shown, how many years earlier did notes in circulation first reach half of their most recent level?",
+      "stem": "Looking back from the most recent month shown, how many years earlier did notes in circulation first reach half of their most recent level?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    last = s.index[-1]\n    first = s.index[s >= s.iloc[-1] / 2][0]\n    return float((last.year - first.year) + (last.month - first.month) / 12)\n"
+    },
+    {
+      "id": "10100108_2_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that no earlier month on the line had a higher level of notes in circulation than the most recent month shown?",
+      "stem": "Is it true that no earlier month on the line had a higher level of notes in circulation than the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return \"No\" if s.iloc[:-1].max() > s.iloc[-1] else \"Yes\"\n"
+    }
+  ]
+}

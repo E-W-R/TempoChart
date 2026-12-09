@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100245_8",
+  "table_id": "18100245",
+  "chart_type": "diverging_bar",
+  "time_mode": "two_period",
+  "chart_sha256": "a6b34865491d7285455e1da6d342a96c665e5767934bd27420d348e1458ce664",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "extreme_of_calculation",
+    "not_applicable",
+    "negated",
+    "comparison",
+    "conditional",
+    "range",
+    "trend",
+    "rank",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100245_8_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the most recent month shown with a year earlier, which was larger in percentage size among the vegetables in the chart: the biggest price rise or the biggest price fall?",
+      "stem": "Comparing the most recent month shown with a year earlier, which was larger in percentage size among the vegetables in the chart: the biggest price rise or the biggest price fall?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    up, down = max(c.max(), 0.0), max(-c.min(), 0.0)\n    if up == down:\n        return None\n    return \"the biggest price rise\" if up > down else \"the biggest price fall\"\n"
+    },
+    {
+      "id": "18100245_8_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Look at each pair of vertically neighbouring bars for the year up to the most recent month shown. What is the largest difference in percentage change between two neighbouring vegetables?",
+      "stem": "Look at each pair of vertically neighbouring bars for the year up to the most recent month shown. What is the largest difference in percentage change between two neighbouring vegetables?",
+      "options": null,
+      "code": "def _c(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n\n\ndef answer(data):\n    return float(_c(data).sort_values().diff().max())\n\n\ndef span(data):\n    c = _c(data)\n    return float(max(c.max(), 0.0) - min(c.min(), 0.0))\n"
+    },
+    {
+      "id": "18100245_8_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average retail price, in dollars, of Broccoli (each) in the most recent month shown?",
+      "stem": "What was the average retail price, in dollars, of Broccoli (each) in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_8_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: at least {n} of the twelve vegetables did not rise in price between a year earlier and the most recent month shown.",
+      "stem": "True or false: at least {n} of the twelve vegetables did not rise in price between a year earlier and the most recent month shown.",
+      "options": null,
+      "code": "def _count(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    return int((c <= 0).sum())\n\n\ndef fill(data):\n    k = _count(data)\n    return {\"n\": int(min(12, max(1, choose(data, [k, k + 1], salt=\"q4\"))))}\n\n\ndef answer(data):\n    return \"True\" if _count(data) >= fill(data)[\"n\"] else \"False\"\n"
+    },
+    {
+      "id": "18100245_8_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the changes from a year earlier to the most recent month shown, are the values for Tomatoes (kg) and Cucumber (each) more than {d:.0f} percentage points apart?",
+      "stem": "Based on the changes from a year earlier to the most recent month shown, are the values for Tomatoes (kg) and Cucumber (each) more than {d:.0f} percentage points apart?",
+      "options": null,
+      "code": "def _c(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n\n\ndef _gap(data):\n    c = _c(data)\n    return abs(c[\"Tomatoes, per kilogram\"] - c[\"Cucumber, unit\"])\n\n\ndef fill(data):\n    c = _c(data)\n    g = _gap(data)\n    s = 0.09 * (max(c.max(), 0.0) - min(c.min(), 0.0))\n    low, high = round(g - s), round(g + s)\n    opts = [low, high] if low >= 1 else [high]\n    return {\"d\": int(max(1, choose(data, opts, salt=\"q5\")))}\n\n\ndef answer(data):\n    return \"Yes\" if _gap(data) > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "18100245_8_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the vegetables whose label ends in \"(each)\", which one had the lowest signed percentage change in price from a year earlier to the most recent month shown?",
+      "stem": "Considering only the vegetables whose label ends in \"(each)\", which one had the lowest signed percentage change in price from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    items = [\"Iceberg lettuce, unit\", \"Romaine lettuce, unit\", \"Broccoli, unit\", \"Celery, unit\", \"Cucumber, unit\"]\n    s = c.loc[items].sort_values()\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return s.index[0]\n"
+    },
+    {
+      "id": "18100245_8_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How many percentage points separate the highest and the lowest price change among the vegetables in the most recent month shown compared with a year earlier?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "How many percentage points separate the highest and the lowest price change among the vegetables in the most recent month shown compared with a year earlier?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _opts(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    r = float(c.max() - c.min())\n    return numeric_options(data, r, step=max(2, round(r * 0.1)), salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100245_8_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From a year earlier to the most recent month shown, how did the prices of Potatoes (4.54 kg) and Carrots (1.36 kg) move?\nA) Both rose\nB) Only Potatoes (4.54 kg) rose\nC) Only Carrots (1.36 kg) rose\nD) Neither rose",
+      "stem": "From a year earlier to the most recent month shown, how did the prices of Potatoes (4.54 kg) and Carrots (1.36 kg) move?",
+      "options": {
+        "A": "Both rose",
+        "B": "Only Potatoes (4.54 kg) rose",
+        "C": "Only Carrots (1.36 kg) rose",
+        "D": "Neither rose"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    p = c[\"Potatoes, 4.54 kilograms\"] > 0\n    q = c[\"Carrots, 1.36 kilograms\"] > 0\n    if p and q:\n        return \"A\"\n    if p:\n        return \"B\"\n    return \"C\" if q else \"D\"\n"
+    },
+    {
+      "id": "18100245_8_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest signed change (1 = highest), where does Cabbage (kg) rank among the twelve vegetables for the year up to the most recent month shown?",
+      "stem": "Counting from the highest signed change (1 = highest), where does Cabbage (kg) rank among the twelve vegetables for the year up to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    v = c[\"Cabbage, per kilogram\"]\n    if (c == v).sum() > 1:\n        return None\n    return float((c > v).sum() + 1)\n"
+    },
+    {
+      "id": "18100245_8_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the sizes of all twelve changes to the most recent month shown are added together, ignoring their direction, what percentage of that sum comes from the single longest bar?",
+      "stem": "If the sizes of all twelve changes to the most recent month shown are added together, ignoring their direction, what percentage of that sum comes from the single longest bar?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Products\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).abs()\n    if c.sum() == 0:\n        return None\n    return float(c.max() / c.sum() * 100)\n"
+    }
+  ]
+}

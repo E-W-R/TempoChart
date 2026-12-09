@@ -1,0 +1,4 @@
+- One series in equal blocks of consecutive months ("candles"), the last ending at the most recent month. Rebuild the blocks backwards from the most recent period exactly as `draw` does. A reader sees only each block's open, close, high and low (body and wick), never single months inside it.
+- Every question involves the last candle ("the most recent candle") or a run of candles ending with it ("the last 6 candles shown", "over all candles shown up to the most recent one"). Say "candle", and define a quantity in words when needed ("body: the gap between open and close", "full range: highest to lowest"). Never ask for a month as an answer; use "how many candles ago" instead, or counts.
+- `trend` questions use candles: up or down, how many of the last 8 were up, runs of up candles, the change from the previous candle's close to the latest close.
+- `span(data)`: lowest low to highest high.

@@ -1,0 +1,162 @@
+{
+  "chart_id": "10100127_3",
+  "table_id": "10100127",
+  "chart_type": "multi_line",
+  "time_mode": "time_axis",
+  "chart_sha256": "2529006e4c630c326609dec5eb7aecad971e7911d2e2ff47230d598b60dd9215",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "range",
+    "trend",
+    "ratio",
+    "conditional",
+    "trend",
+    "not_applicable",
+    "either_or",
+    "negated",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100127_3_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the four lines by level in the most recent month shown, what is the approximate value of the second-highest one, in billions of US dollars?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Ranking the four lines by level in the most recent month shown, what is the approximate value of the second-highest one, in billions of US dollars?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _second(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    return latest[\"VALUE\"].sort_values(ascending=False).iloc[1] / 1000.0\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _second(data), step=4, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _second(data), step=4, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_3_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of US dollars",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, how far apart were the highest and lowest levels of the US dollars line?",
+      "stem": "Over the last 12 months shown, how far apart were the highest and lowest levels of the US dollars line?",
+      "options": null,
+      "code": "def answer(data):\n    k = \"Convertible foreign currencies, United States dollars\"\n    s = data[data[\"Type of reserve\"].eq(k)].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1000.0\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000.0)\n"
+    },
+    {
+      "id": "10100127_3_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "billions of US dollars",
+      "scoring": "span",
+      "text": "By how much did the gap between the US dollars line and the Other currencies line change from the first month shown to the most recent month (positive if it widened, negative if it narrowed)?",
+      "stem": "By how much did the gap between the US dollars line and the Other currencies line change from the first month shown to the most recent month (positive if it widened, negative if it narrowed)?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Type of reserve\", values=\"VALUE\").sort_index() / 1000.0\n    a = p[\"Convertible foreign currencies, United States dollars\"]\n    b = p[\"Convertible foreign currencies, other than United States\"]\n    g = (a - b).abs()\n    return float(g.iloc[-1] - g.iloc[0])\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000.0)\n"
+    },
+    {
+      "id": "10100127_3_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the combined value of the four components shown did US dollars make up in the most recent month?",
+      "stem": "What percentage of the combined value of the four components shown did US dollars make up in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of reserve\")[\"VALUE\"]\n    return float(latest[\"Convertible foreign currencies, United States dollars\"] / latest.sum() * 100)\n"
+    },
+    {
+      "id": "10100127_3_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the US dollars component dropped by {d:,.0f} billion from its level in the most recent month shown while Other currencies stayed unchanged, would it still be above Other currencies?",
+      "stem": "If the US dollars component dropped by {d:,.0f} billion from its level in the most recent month shown while Other currencies stayed unchanged, would it still be above Other currencies?",
+      "options": null,
+      "code": "def _gap(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of reserve\")[\"VALUE\"] / 1000.0\n    return latest[\"Convertible foreign currencies, United States dollars\"] - latest[\"Convertible foreign currencies, other than United States\"]\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data) + choose(data, [-7, -4, 4, 7], salt=\"q5\")))}\n\n\ndef answer(data):\n    g, d = _gap(data), fill(data)[\"d\"]\n    if g == d:\n        return None\n    return \"Yes\" if g > d else \"No\"\n"
+    },
+    {
+      "id": "10100127_3_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Dividing the span from the first month shown to the most recent month into three equal parts, in which part did the US dollars line reach its highest point?\nA) The earliest third\nB) The middle third\nC) The latest third",
+      "stem": "Dividing the span from the first month shown to the most recent month into three equal parts, in which part did the US dollars line reach its highest point?",
+      "options": {
+        "A": "The earliest third",
+        "B": "The middle third",
+        "C": "The latest third"
+      },
+      "code": "def answer(data):\n    k = \"Convertible foreign currencies, United States dollars\"\n    v = data[data[\"Type of reserve\"].eq(k)].sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    if (v == v.max()).sum() > 1:\n        return None\n    return \"ABC\"[int(v.argmax()) * 3 // len(v)]\n"
+    },
+    {
+      "id": "10100127_3_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of Canada's gold reserves, in billions of US dollars, in the most recent month shown?",
+      "stem": "What was the value of Canada's gold reserves, in billions of US dollars, in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100127_3_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering all months from the first shown to the most recent, is the latest level of the Other currencies line closer to its highest level or its lowest level?",
+      "stem": "Considering all months from the first shown to the most recent, is the latest level of the Other currencies line closer to its highest level or its lowest level?",
+      "options": null,
+      "code": "def answer(data):\n    k = \"Convertible foreign currencies, other than United States\"\n    s = data[data[\"Type of reserve\"].eq(k)].sort_values(\"period_start\")[\"VALUE\"]\n    up, down = s.max() - s.iloc[-1], s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"its highest level\" if up < down else \"its lowest level\"\n"
+    },
+    {
+      "id": "10100127_3_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: neither Other currencies nor SDRs stood higher in the most recent month than in the first month shown.",
+      "stem": "True or false: neither Other currencies nor SDRs stood higher in the most recent month than in the first month shown.",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Type of reserve\", values=\"VALUE\").sort_index()\n    keys = [\"Convertible foreign currencies, other than United States\", \"Special drawing rights\"]\n    diff = p[keys].iloc[-1] - p[keys].iloc[0]\n    return \"False\" if (diff > 0).any() else \"True\"\n"
+    },
+    {
+      "id": "10100127_3_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "billions of US dollars",
+      "scoring": "span",
+      "text": "Compared with Other currencies and SDRs added together, how large is the absolute difference from the US dollars component in the most recent month shown?",
+      "stem": "Compared with Other currencies and SDRs added together, how large is the absolute difference from the US dollars component in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of reserve\")[\"VALUE\"] / 1000.0\n    both = latest[\"Convertible foreign currencies, other than United States\"] + latest[\"Special drawing rights\"]\n    return float(abs(latest[\"Convertible foreign currencies, United States dollars\"] - both))\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000.0)\n"
+    }
+  ]
+}

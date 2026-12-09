@@ -1,0 +1,163 @@
+{
+  "chart_id": "33100163_3",
+  "table_id": "33100163",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "5e26e7f0a0c1178d944e71065c7a0f92488ae1de17db9334a792cfb8444bb324",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "rank",
+    "trend",
+    "either_or",
+    "trend",
+    "negated",
+    "conditional",
+    "comparison",
+    "ratio",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "33100163_3_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the last 12 months shown, in which month did the Australian dollar rise the most in value compared with the month before?",
+      "stem": "Over the last 12 months shown, in which month did the Australian dollar rise the most in value compared with the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = s.diff().iloc[-12:].sort_values(ascending=False)\n    if c.iloc[0] <= 0 or c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "33100163_3_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Looking only at the column of the heatmap that contains the most recent month, what rank does the most recent value hold among all the years with a cell in that column, counting from the highest (1 = highest)?",
+      "stem": "Looking only at the column of the heatmap that contains the most recent month, what rank does the most recent value hold among all the years with a cell in that column, counting from the highest (1 = highest)?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    col = s[s.index.month == s.index[-1].month]\n    v = col.iloc[-1]\n    if (col == v).sum() > 1:\n        return None\n    return float((col > v).sum() + 1)\n"
+    },
+    {
+      "id": "33100163_3_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many Canadian dollars per Australian dollar did the rate change from the same month a year earlier to the most recent month shown?\nA) {o0:+.3f}\nB) {o1:+.3f}\nC) {o2:+.3f}\nD) {o3:+.3f}",
+      "stem": "By about how many Canadian dollars per Australian dollar did the rate change from the same month a year earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+.3f}",
+        "B": "{o1:+.3f}",
+        "C": "{o2:+.3f}",
+        "D": "{o3:+.3f}"
+      },
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    return s.iloc[-1] - s.loc[s.index[-1] - pd.DateOffset(years=1)]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=0.02, salt=\"q3\", ndigits=3)\n    return {f\"o{i}\": round(o, 3) + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=0.02, salt=\"q3\", ndigits=3)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_3_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent month's rate closer to the highest value or to the lowest value of the last 12 months shown?",
+      "stem": "Is the most recent month's rate closer to the highest value or to the lowest value of the last 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if np.isclose(up, down):\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "33100163_3_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Across the last 12 months shown, how many months had a higher Australian dollar rate than the month immediately before?",
+      "stem": "Across the last 12 months shown, how many months had a higher Australian dollar rate than the month immediately before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.diff().iloc[-12:] > 0).sum())\n"
+    },
+    {
+      "id": "33100163_3_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in none of the last 12 months shown, including the most recent, was the Australian dollar worth less than {t:.3f} Canadian dollars.",
+      "stem": "True or false: in none of the last 12 months shown, including the most recent, was the Australian dollar worth less than {t:.3f} Canadian dollars.",
+      "options": null,
+      "code": "def fill(data):\n    m = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:].min()\n    return {\"t\": round(float(m) + choose(data, [-0.02, -0.01, 0.01, 0.02], salt=\"q6\"), 3)}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return \"True\" if not (s < fill(data)[\"t\"]).any() else \"False\"\n"
+    },
+    {
+      "id": "33100163_3_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the Australian dollar's value in the most recent month shown were 3% higher, would it exceed every one of the 35 monthly values that come just before it in the chart?",
+      "stem": "If the Australian dollar's value in the most recent month shown were 3% higher, would it exceed every one of the 35 monthly values that come just before it in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-36:]\n    v = s.iloc[-1] * 1.03\n    return \"Yes\" if v > s.iloc[:-1].max() else \"No\"\n"
+    },
+    {
+      "id": "33100163_3_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars per Australian dollar",
+      "scoring": "span",
+      "text": "Compared with the first month shown in the chart, what is the absolute difference in the Australian dollar's value in the most recent month?",
+      "stem": "Compared with the first month shown in the chart, what is the absolute difference in the Australian dollar's value in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(abs(s.iloc[-1] - s.iloc[0]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "33100163_3_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the heatmap, how did the rate change in percentage terms from the same month two years earlier to the most recent month shown?\nA) It fell by more than 3%\nB) It fell by 3% or less\nC) It rose by 3% or less\nD) It rose by more than 3%",
+      "stem": "Based on the heatmap, how did the rate change in percentage terms from the same month two years earlier to the most recent month shown?",
+      "options": {
+        "A": "It fell by more than 3%",
+        "B": "It fell by 3% or less",
+        "C": "It rose by 3% or less",
+        "D": "It rose by more than 3%"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    p = (s.iloc[-1] / s.loc[s.index[-1] - pd.DateOffset(years=2)] - 1) * 100\n    if p == 0:\n        return None\n    if p < -3:\n        return \"A\"\n    if p < 0:\n        return \"B\"\n    return \"C\" if p <= 3 else \"D\"\n"
+    },
+    {
+      "id": "33100163_3_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars per Australian dollar",
+      "scoring": "span",
+      "text": "Focusing on the last 24 months shown, ending with the red-boxed month, how far apart are the highest and lowest monthly rates?",
+      "stem": "Focusing on the last 24 months shown, ending with the red-boxed month, how far apart are the highest and lowest monthly rates?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-24:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    }
+  ]
+}

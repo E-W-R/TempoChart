@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100017_6",
+  "table_id": "14100017",
+  "chart_type": "radar",
+  "time_mode": "latest_period",
+  "chart_sha256": "8b477478c03d73f6d32e4d32925fe532c6f5fb0c523322eca0c80fb443c3ad09",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "conditional",
+    "comparison",
+    "negated",
+    "range",
+    "either_or",
+    "not_applicable",
+    "comparison",
+    "extreme_of_calculation",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100017_6_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Ordering the ten provinces from highest to lowest on the Women+ polygon, what is the third-highest participation rate in the chart?",
+      "stem": "Ordering the ten provinces from highest to lowest on the Women+ polygon, what is the third-highest participation rate in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"].sort_values(ascending=False)\n    return float(v.iloc[2])\n"
+    },
+    {
+      "id": "14100017_6_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the Women+ participation rate in Manitoba rose by {d:.0f} percentage points and the Men+ rate there stayed as shown, would the Women+ rate exceed the Men+ rate in that province?",
+      "stem": "If the Women+ participation rate in Manitoba rose by {d:.0f} percentage points and the Men+ rate there stayed as shown, would the Women+ rate exceed the Men+ rate in that province?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"GEO\"].eq(\"Manitoba\")].set_index(\"Gender\")[\"VALUE\"]\n    return float(v[\"Men+\"] - v[\"Women+\"])\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data) + choose(data, [-4, -3, 3, 4], salt=\"q2\")))}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100017_6_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "By how many percentage points do the Men+ value for Ontario and the Women+ value for Quebec differ in the chart?",
+      "stem": "By how many percentage points do the Men+ value for Ontario and the Women+ value for Quebec differ in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index([\"GEO\", \"Gender\"])[\"VALUE\"]\n    return float(abs(v[(\"Ontario\", \"Men+\")] - v[(\"Quebec\", \"Women+\")]))\n\n\ndef span(data):\n    need = max(float(data[\"VALUE\"].max()) * 1.02, 1.0)\n    step = next(s for s in (1, 2, 5, 10, 20, 25, 50) if math.ceil(need / s) <= 5)\n    return float(step * math.ceil(need / step))\n"
+    },
+    {
+      "id": "14100017_6_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, no province has a Women+ participation rate below {t:.0f} percent.",
+      "stem": "True or false: in the chart, no province has a Women+ participation rate below {t:.0f} percent.",
+      "options": null,
+      "code": "def _low(data):\n    return float(data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"].min())\n\n\ndef fill(data):\n    return {\"t\": round(_low(data) + choose(data, [-3, -2.5, 2.5, 3], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _low(data) >= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100017_6_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the Men+ polygon, about how many percentage points separate the province with the highest participation rate from the one with the lowest?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Looking only at the Men+ polygon, about how many percentage points separate the province with the highest participation rate from the one with the lowest?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _spread(data):\n    v = data[data[\"Gender\"].eq(\"Men+\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _spread(data), step=3, salt=\"q5\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _spread(data), step=3, salt=\"q5\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100017_6_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the gap in percentage points between the Men+ and Women+ participation rates larger in Alberta or Nova Scotia?",
+      "stem": "Is the gap in percentage points between the Men+ and Women+ participation rates larger in Alberta or Nova Scotia?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Gender\", values=\"VALUE\")\n    g = (w[\"Men+\"] - w[\"Women+\"]).abs().round(4)\n    if g[\"Alberta\"] == g[\"Nova Scotia\"]:\n        return None\n    return \"Alberta\" if g[\"Alberta\"] > g[\"Nova Scotia\"] else \"Nova Scotia\"\n"
+    },
+    {
+      "id": "14100017_6_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the unemployment rate of Women+ aged 55 and over in British Columbia in the chart?",
+      "stem": "What is the unemployment rate of Women+ aged 55 and over in British Columbia in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100017_6_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the Men+ participation rates of Manitoba and New Brunswick, where does the Men+ rate of Prince Edward Island lie in the chart?\nA) Above both\nB) Between them\nC) Below both",
+      "stem": "Compared with the Men+ participation rates of Manitoba and New Brunswick, where does the Men+ rate of Prince Edward Island lie in the chart?",
+      "options": {
+        "A": "Above both",
+        "B": "Between them",
+        "C": "Below both"
+      },
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Men+\")].set_index(\"GEO\")[\"VALUE\"]\n    p = v[\"Prince Edward Island\"]\n    lo, hi = sorted([v[\"Manitoba\"], v[\"New Brunswick\"]])\n    if p == lo or p == hi:\n        return None\n    return \"A\" if p > hi else (\"C\" if p < lo else \"B\")\n"
+    },
+    {
+      "id": "14100017_6_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Expressing each province's Women+ participation rate as a percentage of its Men+ rate, which province has the smallest such percentage in the chart?",
+      "stem": "Expressing each province's Women+ participation rate as a percentage of its Men+ rate, which province has the smallest such percentage in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Gender\", values=\"VALUE\")\n    r = (w[\"Women+\"] / w[\"Men+\"]).sort_values()\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "14100017_6_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Focusing on the Women+ polygon, the participation rate in Newfoundland and Labrador is what percentage of the rate in Saskatchewan?",
+      "stem": "Focusing on the Women+ polygon, the participation rate in Newfoundland and Labrador is what percentage of the rate in Saskatchewan?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"Newfoundland and Labrador\"] / v[\"Saskatchewan\"] * 100)\n"
+    }
+  ]
+}

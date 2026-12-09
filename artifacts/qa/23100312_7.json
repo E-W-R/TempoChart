@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100312_7",
+  "table_id": "23100312",
+  "chart_type": "bubble",
+  "time_mode": "latest_period",
+  "chart_sha256": "eb25e45899a472a1172c3feb35ca8ee796aeae81fc798b01863803523704be14",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "range",
+    "extreme_of_calculation",
+    "either_or",
+    "range",
+    "rank",
+    "comparison",
+    "negated",
+    "not_applicable",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100312_7_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "At Vancouver (YVR), the number of transborder passengers is what percentage of the number of domestic passengers?",
+      "stem": "At Vancouver (YVR), the number of transborder passengers is what percentage of the number of domestic passengers?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Screened traffic\", values=\"VALUE\")\n    r = w.loc[\"Vancouver International, British Columbia\"]\n    return float(r[\"Transborder sector passengers\"] / r[\"Domestic sector passengers\"] * 100)\n"
+    },
+    {
+      "id": "23100312_7_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "passengers",
+      "scoring": "span",
+      "text": "Leaving Toronto (YYZ) aside, what is the difference in domestic passengers between the airport with the most and the airport with the fewest?",
+      "stem": "Leaving Toronto (YYZ) aside, what is the difference in domestic passengers between the airport with the most and the airport with the fewest?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Screened traffic\"].eq(\"Domestic sector passengers\")].set_index(\"GEO\")[\"VALUE\"]\n    s = s.drop(\"Toronto/Lester B Pearson International, Ontario\")\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = data[data[\"Screened traffic\"].eq(\"Domestic sector passengers\")][\"VALUE\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "23100312_7_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Relative to its domestic passengers, which airport in the chart has the smallest number of transborder passengers?",
+      "stem": "Relative to its domestic passengers, which airport in the chart has the smallest number of transborder passengers?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Screened traffic\", values=\"VALUE\")\n    r = (w[\"Transborder sector passengers\"] / w[\"Domestic sector passengers\"]).sort_values()\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "23100312_7_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which airport is placed further along the domestic passengers axis: Vancouver (YVR) or Calgary (YYC)?",
+      "stem": "Which airport is placed further along the domestic passengers axis: Vancouver (YVR) or Calgary (YYC)?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Screened traffic\"].eq(\"Domestic sector passengers\")].set_index(\"GEO\")[\"VALUE\"]\n    v = s[\"Vancouver International, British Columbia\"]\n    c = s[\"Calgary International, Alberta\"]\n    if v == c:\n        return None\n    return \"Vancouver (YVR)\" if v > c else \"Calgary (YYC)\"\n"
+    },
+    {
+      "id": "23100312_7_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on transborder passengers, about how far apart are the highest and lowest airports in the chart?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Focusing on transborder passengers, about how far apart are the highest and lowest airports in the chart?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"Screened traffic\"].eq(\"Transborder sector passengers\")][\"VALUE\"]\n    v = float(s.max() - s.min())\n    step = max(int(round(v * 0.15, -4)), 10000)\n    return numeric_options(data, v, step=step, n=4, salt=\"q5\", ndigits=-4)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100312_7_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which airport has the second-lowest number of domestic passengers in the chart?\nA) Edmonton (YEG)\nB) Halifax (YHZ)\nC) Ottawa (YOW)\nD) Winnipeg (YWG)",
+      "stem": "Which airport has the second-lowest number of domestic passengers in the chart?",
+      "options": {
+        "A": "Edmonton (YEG)",
+        "B": "Halifax (YHZ)",
+        "C": "Ottawa (YOW)",
+        "D": "Winnipeg (YWG)"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Screened traffic\"].eq(\"Domestic sector passengers\")].set_index(\"GEO\")[\"VALUE\"].sort_values()\n    if s.iloc[1] == s.iloc[0] or s.iloc[1] == s.iloc[2]:\n        return None\n    letters = {\n        \"Edmonton International, Alberta\": \"A\",\n        \"Halifax/Robert L Stanfield International, Nova Scotia\": \"B\",\n        \"Ottawa/Macdonald-Cartier International, Ontario\": \"C\",\n        \"Winnipeg/James Armstrong Richardson International, Manitoba\": \"D\",\n    }\n    return letters.get(s.index[1])\n"
+    },
+    {
+      "id": "23100312_7_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Montréal (YUL) had more than {t:,.0f} transborder passengers.",
+      "stem": "True or false: Montréal (YUL) had more than {t:,.0f} transborder passengers.",
+      "options": null,
+      "code": "def _v(data):\n    s = data[data[\"Screened traffic\"].eq(\"Transborder sector passengers\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(s[\"Montréal/Pierre Elliott Trudeau International, Quebec\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.7, 0.8, 1.25, 1.4], salt=\"q7\"), -4)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "23100312_7_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on bubble area, is it true that no other airport screened at least half as many non-passengers as the airport with the largest bubble?",
+      "stem": "Based on bubble area, is it true that no other airport screened at least half as many non-passengers as the airport with the largest bubble?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Screened traffic\"].eq(\"Non-passengers\")][\"VALUE\"].sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return \"Yes\" if s.iloc[1] < s.iloc[0] / 2 else \"No\"\n"
+    },
+    {
+      "id": "23100312_7_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of other international sector passengers screened at Vancouver (YVR)?",
+      "stem": "What was the number of other international sector passengers screened at Vancouver (YVR)?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100312_7_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "passengers",
+      "scoring": "relative",
+      "text": "Considering only the four airports with the fewest domestic passengers, what is their average number of transborder passengers?",
+      "stem": "Considering only the four airports with the fewest domestic passengers, what is their average number of transborder passengers?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Screened traffic\", values=\"VALUE\")\n    w = w.sort_values(\"Domestic sector passengers\")\n    d = w[\"Domestic sector passengers\"]\n    if len(w) < 5 or d.iloc[3] == d.iloc[4]:\n        return None\n    return float(w[\"Transborder sector passengers\"].iloc[:4].mean())\n"
+    }
+  ]
+}

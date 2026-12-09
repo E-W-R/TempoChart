@@ -1,0 +1,163 @@
+{
+  "chart_id": "16100011_8",
+  "table_id": "16100011",
+  "chart_type": "diverging_bar",
+  "time_mode": "two_period",
+  "chart_sha256": "cceed76b690efceb2fcdd883bc8af8b51e412fa17db741fc752eb0e6d2df5de4",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "not_applicable",
+    "conditional",
+    "extreme_of_calculation",
+    "rank",
+    "comparison",
+    "trend",
+    "either_or",
+    "negated",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "16100011_8_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Across all the metropolitan areas shown, how many percentage points separate the highest and lowest changes in sales from a year earlier to the most recent month shown?",
+      "stem": "Across all the metropolitan areas shown, how many percentage points separate the highest and lowest changes in sales from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def _c(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    return ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).dropna()\n\n\ndef answer(data):\n    c = _c(data)\n    return float(c.max() - c.min())\n\n\ndef span(data):\n    c = _c(data)\n    return float(max(c.max(), 0) - min(c.min(), 0))\n"
+    },
+    {
+      "id": "16100011_8_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the percentage change in manufacturing sales for Saskatoon from a year earlier to the most recent month shown?",
+      "stem": "What was the percentage change in manufacturing sales for Saskatoon from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "16100011_8_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the metropolitan area with the third-highest change in the most recent month shown had a change {d:.0f} percentage points higher, and all other areas stayed the same, would it have the highest change in the chart?",
+      "stem": "If the metropolitan area with the third-highest change in the most recent month shown had a change {d:.0f} percentage points higher, and all other areas stayed the same, would it have the highest change in the chart?",
+      "options": null,
+      "code": "def _c(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).dropna()\n    return c.sort_values(ascending=False)\n\n\ndef fill(data):\n    c = _c(data)\n    gap = c.iloc[0] - c.iloc[2]\n    return {\"d\": max(1, round(float(gap) * choose(data, [0.65, 0.75, 1.3, 1.45], salt=\"q3\")))}\n\n\ndef answer(data):\n    c = _c(data)\n    moved = c.iloc[2] + fill(data)[\"d\"]\n    if moved == c.iloc[0]:\n        return None\n    return \"Yes\" if moved > c.iloc[0] else \"No\"\n"
+    },
+    {
+      "id": "16100011_8_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Focusing on each pair of neighbouring bars in the most recent month's ordering from top to bottom, what is the largest gap between the values of two neighbouring bars, in percentage points?",
+      "stem": "Focusing on each pair of neighbouring bars in the most recent month's ordering from top to bottom, what is the largest gap between the values of two neighbouring bars, in percentage points?",
+      "options": null,
+      "code": "def _c(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).dropna()\n    return c.sort_values(ascending=False)\n\n\ndef answer(data):\n    v = _c(data).to_numpy()\n    return float((v[:-1] - v[1:]).max())\n\n\ndef span(data):\n    c = _c(data)\n    return float(max(c.max(), 0) - min(c.min(), 0))\n"
+    },
+    {
+      "id": "16100011_8_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest signed change, which value is closest to that of the metropolitan area ranked fourth in the most recent month shown?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "Counting from the highest signed change, which value is closest to that of the metropolitan area ranked fourth in the most recent month shown?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _opts(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).dropna()\n    c = c.sort_values(ascending=False)\n    rng = max(c.max(), 0) - min(c.min(), 0)\n    step = max(2, round(float(rng) * 0.08))\n    return numeric_options(data, float(c.iloc[3]), step=step, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o + 0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "16100011_8_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, Vancouver's signed percentage change from a year earlier was higher than the average of the Toronto and Montréal changes.",
+      "stem": "True or false: in the most recent month shown, Vancouver's signed percentage change from a year earlier was higher than the average of the Toronto and Montréal changes.",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    a = c[\"Vancouver, British Columbia\"]\n    b = (c[\"Toronto, Ontario\"] + c[\"Montréal, Quebec\"]) / 2\n    if a == b:\n        return None\n    return \"True\" if a > b else \"False\"\n"
+    },
+    {
+      "id": "16100011_8_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the same month a year earlier to the most recent month shown, how did manufacturing sales move in Hamilton and Windsor?\nA) Rose in both\nB) Rose in Hamilton but fell in Windsor\nC) Fell in Hamilton but rose in Windsor\nD) Fell in both",
+      "stem": "From the same month a year earlier to the most recent month shown, how did manufacturing sales move in Hamilton and Windsor?",
+      "options": {
+        "A": "Rose in both",
+        "B": "Rose in Hamilton but fell in Windsor",
+        "C": "Fell in Hamilton but rose in Windsor",
+        "D": "Fell in both"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] / w[w.columns.min()] - 1) * 100\n    h, d = c[\"Hamilton, Ontario\"], c[\"Windsor, Ontario\"]\n    if h == 0 or d == 0:\n        return None\n    if h > 0:\n        return \"A\" if d > 0 else \"B\"\n    return \"C\" if d > 0 else \"D\"\n"
+    },
+    {
+      "id": "16100011_8_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Regardless of direction, which had the larger percentage change in sales from a year earlier to the most recent month shown: Calgary or Edmonton?",
+      "stem": "Regardless of direction, which had the larger percentage change in sales from a year earlier to the most recent month shown: Calgary or Edmonton?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).abs()\n    a, b = c[\"Calgary, Alberta\"], c[\"Edmonton, Alberta\"]\n    if a == b:\n        return None\n    return \"Calgary\" if a > b else \"Edmonton\"\n"
+    },
+    {
+      "id": "16100011_8_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "metropolitan areas",
+      "scoring": "relative",
+      "text": "How many of the metropolitan areas shown did not see their sales change by more than {t:.0f}% in either direction from a year earlier to the most recent month shown?",
+      "stem": "How many of the metropolitan areas shown did not see their sales change by more than {t:.0f}% in either direction from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def _a(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    return ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).dropna().abs()\n\n\ndef fill(data):\n    m = float(_a(data).median())\n    return {\"t\": max(1, round(m * choose(data, [0.75, 1.0, 1.3], salt=\"q9\")))}\n\n\ndef answer(data):\n    return float((_a(data) <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "16100011_8_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on bar length alone, ignoring direction, the longest bar in the most recent month shown is how many times as long as the fourth-longest bar?",
+      "stem": "Based on bar length alone, ignoring direction, the longest bar in the most recent month shown is how many times as long as the fourth-longest bar?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] / w[w.columns.min()] - 1) * 100).dropna().abs()\n    c = c.sort_values(ascending=False)\n    if c.iloc[3] == 0:\n        return None\n    return float(c.iloc[0] / c.iloc[3])\n"
+    }
+  ]
+}

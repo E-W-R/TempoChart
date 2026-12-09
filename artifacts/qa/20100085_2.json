@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100085_2",
+  "table_id": "20100085",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "a426792ad402d28e2fcf8156c9bc5195a8b54d0620bfcf9cb1fd0df01b14c1ea",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "range",
+    "ratio",
+    "either_or",
+    "negated",
+    "trend",
+    "rank",
+    "trend",
+    "conditional",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_2_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of new Japanese-built motor vehicles sold in Canada in the most recent month shown?",
+      "stem": "What was the number of new Japanese-built motor vehicles sold in Canada in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_2_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of units",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, ending at the outlined cell, how far apart were the highest and lowest monthly sales, in thousands of units?",
+      "stem": "Over the last 12 months shown, ending at the outlined cell, how far apart were the highest and lowest monthly sales, in thousands of units?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1000\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000)\n"
+    },
+    {
+      "id": "20100085_2_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Sales in the most recent month shown were about what percentage of the average monthly sales over the last 12 months shown (including the most recent month)?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Sales in the most recent month shown were about what percentage of the average monthly sales over the last 12 months shown (including the most recent month)?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _pick(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return numeric_options(data, float(s.iloc[-1] / s.mean() * 100), step=9, salt=\"q3\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_2_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Are sales in the most recent month shown closer to their level in the previous month or the same month a year earlier?",
+      "stem": "Are sales in the most recent month shown closer to their level in the previous month or the same month a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tolist()\n    a = abs(s[-1] - s[-2])\n    b = abs(s[-1] - s[-13])\n    if a == b:\n        return None\n    return \"the previous month\" if a < b else \"the same month a year earlier\"\n"
+    },
+    {
+      "id": "20100085_2_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Counting the most recent month itself, how many of the last 12 months shown had sales that did not exceed the most recent month's sales?",
+      "stem": "Counting the most recent month itself, how many of the last 12 months shown had sales that did not exceed the most recent month's sales?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return float((s <= s.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "20100085_2_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did sales change by more than {d:,.0f} thousand units, in either direction, from the previous month shown to the most recent month?",
+      "stem": "Did sales change by more than {d:,.0f} thousand units, in either direction, from the previous month shown to the most recent month?",
+      "options": null,
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return abs(float(s.iloc[-1] - s.iloc[-2]))\n\n\ndef fill(data):\n    f = choose(data, [0.5, 0.7, 1.4, 1.7], salt=\"q6\")\n    return {\"d\": max(1, round(_change(data) * f))}\n\n\ndef answer(data):\n    return \"Yes\" if _change(data) > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "20100085_2_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the last 12 months shown, up to and including the outlined one, what was the third-highest monthly sales figure?\nA) {o0:,.0f} thousand units\nB) {o1:,.0f} thousand units\nC) {o2:,.0f} thousand units\nD) {o3:,.0f} thousand units",
+      "stem": "Looking at the last 12 months shown, up to and including the outlined one, what was the third-highest monthly sales figure?",
+      "options": {
+        "A": "{o0:,.0f} thousand units",
+        "B": "{o1:,.0f} thousand units",
+        "C": "{o2:,.0f} thousand units",
+        "D": "{o3:,.0f} thousand units"
+      },
+      "code": "def _pick(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:] / 1000\n    v = float(s.sort_values(ascending=False).iloc[2])\n    return numeric_options(data, v, step=9, salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_2_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Within the last 12 months shown, ending at the most recent one, which month saw the steepest drop in sales compared with the month before it?",
+      "stem": "Within the last 12 months shown, ending at the most recent one, which month saw the steepest drop in sales compared with the month before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    c = s.diff().iloc[-12:].sort_values()\n    if c.iloc[0] >= 0 or c.iloc[0] == c.iloc[1]:\n        return None\n    return pd.Timestamp(c.index[0])\n"
+    },
+    {
+      "id": "20100085_2_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If sales in the most recent month shown had been 15% higher, would they have exceeded those of each of the 11 months before it?",
+      "stem": "If sales in the most recent month shown had been 15% higher, would they have exceeded those of each of the 11 months before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return \"Yes\" if s.iloc[-1] * 1.15 > s.iloc[:-1].max() else \"No\"\n"
+    },
+    {
+      "id": "20100085_2_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousands of units",
+      "scoring": "span",
+      "text": "What is the absolute difference, in thousands of units, between sales in the most recent month shown and sales in the same month two years earlier?",
+      "stem": "What is the absolute difference, in thousands of units, between sales in the most recent month shown and sales in the same month two years earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"] / 1000\n    last = s.index.max()\n    prev = last - pd.DateOffset(years=2)\n    if prev not in s.index:\n        return None\n    return float(abs(s.loc[last] - s.loc[prev]))\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000)\n"
+    }
+  ]
+}

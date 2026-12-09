@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100205_2",
+  "table_id": "18100205",
+  "chart_type": "bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "1264cc5062e630c0286a0a07601c1edf292a13d987231989a25b989f57870136",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "negated",
+    "ratio",
+    "negated",
+    "conditional",
+    "either_or",
+    "extreme_of_calculation",
+    "range",
+    "not_applicable",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_2_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the average of the Halifax and Winnipeg index values in the chart is above {t:.0f}.",
+      "stem": "True or false: the average of the Halifax and Winnipeg index values in the chart is above {t:.0f}.",
+      "options": null,
+      "code": "def _avg(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return (s[\"Halifax, Nova Scotia\"] + s[\"Winnipeg, Manitoba\"]) / 2\n\n\ndef fill(data):\n    return {\"t\": round(_avg(data) + choose(data, [-6, -3, 3, 6], salt=\"q1\"))}\n\n\ndef answer(data):\n    return \"True\" if _avg(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100205_2_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "metropolitan areas",
+      "scoring": "relative",
+      "text": "How many of the metropolitan areas shown do not reach the average index of all the areas in the chart?",
+      "stem": "How many of the metropolitan areas shown do not reach the average index of all the areas in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    return float((v < v.mean()).sum())\n"
+    },
+    {
+      "id": "18100205_2_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Measured from the dashed base line at 100, how many times as far to the right is the highest area's marker as the fourth-highest area's marker?",
+      "stem": "Measured from the dashed base line at 100, how many times as far to the right is the highest area's marker as the fourth-highest area's marker?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[3] <= 100:\n        return None\n    return float((v.iloc[0] - 100) / (v.iloc[3] - 100))\n"
+    },
+    {
+      "id": "18100205_2_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that neither Vancouver nor Victoria has a higher index than Halifax in the chart?",
+      "stem": "Is it true that neither Vancouver nor Victoria has a higher index than Halifax in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    h = s[\"Halifax, Nova Scotia\"]\n    top = max(s[\"Vancouver, British Columbia\"], s[\"Victoria, British Columbia\"])\n    if top == h:\n        return None\n    return \"Yes\" if top < h else \"No\"\n"
+    },
+    {
+      "id": "18100205_2_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Excluding the areas with the single highest and single lowest index, what is the average index of the remaining areas in the chart?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Excluding the areas with the single highest and single lowest index, what is the average index of the remaining areas in the chart?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[\"VALUE\"].sort_values().iloc[1:-1].mean()\n    return numeric_options(data, v, step=5, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_2_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the gap between the two highest index values in the chart larger or smaller than the gap between the two lowest?",
+      "stem": "Is the gap between the two highest index values in the chart larger or smaller than the gap between the two lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    a = round(v.iloc[0] - v.iloc[1], 4)\n    b = round(v.iloc[-2] - v.iloc[-1], 4)\n    if a == b:\n        return None\n    return \"larger\" if a > b else \"smaller\"\n"
+    },
+    {
+      "id": "18100205_2_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the average index of all the areas shown, which metropolitan area's index lies closest to that average?",
+      "stem": "Based on the average index of all the areas shown, which metropolitan area's index lies closest to that average?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    d = (s - s.mean()).abs().round(6).sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "18100205_2_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Focusing on Winnipeg, Regina, Saskatoon, Calgary and Edmonton, how many index points separate the highest from the lowest of these five areas in the chart?",
+      "stem": "Focusing on Winnipeg, Regina, Saskatoon, Calgary and Edmonton, how many index points separate the highest from the lowest of these five areas in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    v = s[[\"Winnipeg, Manitoba\", \"Regina, Saskatchewan\", \"Saskatoon, Saskatchewan\",\n           \"Calgary, Alberta\", \"Edmonton, Alberta\"]]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"]\n    return float(max(v.max(), 100) - min(v.min(), 100))\n"
+    },
+    {
+      "id": "18100205_2_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the land-only price index for Calgary in the chart?",
+      "stem": "What is the land-only price index for Calgary in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_2_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four areas listed below, which has the second-highest index in the chart?\nA) Québec\nB) Halifax\nC) Vancouver\nD) Saint John/Fred./Moncton",
+      "stem": "Of the four areas listed below, which has the second-highest index in the chart?",
+      "options": {
+        "A": "Québec",
+        "B": "Halifax",
+        "C": "Vancouver",
+        "D": "Saint John/Fred./Moncton"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    names = [\"Québec, Quebec\", \"Halifax, Nova Scotia\", \"Vancouver, British Columbia\",\n             \"Saint John, Fredericton, and Moncton, New Brunswick\"]\n    v = s[names].sort_values(ascending=False)\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(v.index[1])]\n"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+- Two dots per category. Use both the levels and the gaps, and say which dot is meant by its legend name, or as "the most recent" / "the earlier" one. The sign of the gap matters: say "gap" for its size and "rose", "fell", "higher than" for its direction.
+- `span(data)`: lowest to highest value plotted. On a log axis, use ratios instead of differences.
+- Ideas: which category has the widest gap; for how many categories is the first group above the second; among the categories whose value rose, which rose least; is the gap in one named category more than twice the gap in another; the range of the most recent values.

@@ -1,0 +1,162 @@
+{
+  "chart_id": "24100050_9",
+  "table_id": "24100050",
+  "chart_type": "funnel",
+  "time_mode": "latest_period",
+  "chart_sha256": "178becd76cb721fdb4603f7f4fd5d618ec8102034aeadfa884acc81364770d65",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "extreme_of_calculation",
+    "negated",
+    "comparison",
+    "either_or",
+    "not_applicable",
+    "conditional",
+    "ratio",
+    "range",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "24100050_9_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Consider the percentage drop from each bar to the one directly below it in the chart. Which step has the second-largest percentage drop?\nA) From \"All non-resident visitors\" to \"From outside the US\"\nB) From \"From outside the US\" to \"From Europe\"\nC) From \"From Europe\" to \"From Western Europe\"",
+      "stem": "Consider the percentage drop from each bar to the one directly below it in the chart. Which step has the second-largest percentage drop?",
+      "options": {
+        "A": "From \"All non-resident visitors\" to \"From outside the US\"",
+        "B": "From \"From outside the US\" to \"From Europe\"",
+        "C": "From \"From Europe\" to \"From Western Europe\""
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    s = [v[\"Non-resident visitors entering Canada\"],\n         v[\"Residents of countries other than the United States of America entering Canada\"],\n         v[\"Europe\"], v[\"Western Europe\"]]\n    d = [1 - s[i + 1] / s[i] for i in range(3)]\n    if len(set(d)) < 3:\n        return None\n    order = sorted(range(3), key=lambda i: -d[i])\n    return \"ABC\"[order[1]]\n"
+    },
+    {
+      "id": "24100050_9_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If each bar below the top one is expressed as a percentage of the bar directly above it, what is the highest of these percentages in the chart?",
+      "stem": "If each bar below the top one is expressed as a percentage of the bar directly above it, what is the highest of these percentages in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    s = [v[\"Non-resident visitors entering Canada\"],\n         v[\"Residents of countries other than the United States of America entering Canada\"],\n         v[\"Europe\"], v[\"Western Europe\"]]\n    return float(max(s[i + 1] / s[i] for i in range(3)) * 100)\n"
+    },
+    {
+      "id": "24100050_9_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of visitors in the \"From outside the US\" bar was not above {t:,.0f} thousand.",
+      "stem": "True or false: the number of visitors in the \"From outside the US\" bar was not above {t:,.0f} thousand.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"] / 1000\n    x = v[\"Residents of countries other than the United States of America entering Canada\"]\n    top = v[\"Non-resident visitors entering Canada\"]\n    return {\"t\": round(x + top * choose(data, [-0.08, -0.05, 0.05, 0.08], salt=\"q3\"))}\n\n\ndef answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"] / 1000\n    x = v[\"Residents of countries other than the United States of America entering Canada\"]\n    return \"True\" if x <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "24100050_9_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousands of visitors",
+      "scoring": "span",
+      "text": "How many fewer visitors, in thousands, are in the \"From Western Europe\" bar than in the \"From outside the US\" bar?",
+      "stem": "How many fewer visitors, in thousands, are in the \"From Western Europe\" bar than in the \"From outside the US\" bar?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"] / 1000\n    return float(v[\"Residents of countries other than the United States of America entering Canada\"] - v[\"Western Europe\"])\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "24100050_9_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the \"From outside the US\" bar, does the \"From Europe\" bar represent more than half or less than half as many visitors?",
+      "stem": "Compared with the \"From outside the US\" bar, does the \"From Europe\" bar represent more than half or less than half as many visitors?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    r = v[\"Europe\"] / v[\"Residents of countries other than the United States of America entering Canada\"]\n    if r == 0.5:\n        return None\n    return \"more than half\" if r > 0.5 else \"less than half\"\n"
+    },
+    {
+      "id": "24100050_9_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of visitors from Northern Europe entering via Quebec in the month shown in the chart?",
+      "stem": "What was the number of visitors from Northern Europe entering via Quebec in the month shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "24100050_9_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the \"From outside the US\" bar shrank by {d:,.0f} thousand visitors while the other bars stayed as drawn, would it still be wider than the \"From Europe\" bar?",
+      "stem": "If the \"From outside the US\" bar shrank by {d:,.0f} thousand visitors while the other bars stayed as drawn, would it still be wider than the \"From Europe\" bar?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"] / 1000\n    gap = v[\"Residents of countries other than the United States of America entering Canada\"] - v[\"Europe\"]\n    top = v[\"Non-resident visitors entering Canada\"]\n    return {\"d\": round(gap + top * choose(data, [-0.07, -0.05, 0.05, 0.07], salt=\"q7\"))}\n\n\ndef answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"] / 1000\n    x = v[\"Residents of countries other than the United States of America entering Canada\"] - fill(data)[\"d\"]\n    return \"Yes\" if x > v[\"Europe\"] else \"No\"\n"
+    },
+    {
+      "id": "24100050_9_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of all non-resident visitors in the chart came from Western Europe?",
+      "stem": "What percentage of all non-resident visitors in the chart came from Western Europe?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Country of residence\")[\"VALUE\"]\n    return float(v[\"Western Europe\"] / v[\"Non-resident visitors entering Canada\"] * 100)\n"
+    },
+    {
+      "id": "24100050_9_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the full widths of the bars, what is the difference in visitors between the widest and the narrowest bar in the chart?\nA) {o0:,.0f} thousand\nB) {o1:,.0f} thousand\nC) {o2:,.0f} thousand\nD) {o3:,.0f} thousand",
+      "stem": "Focusing on the full widths of the bars, what is the difference in visitors between the widest and the narrowest bar in the chart?",
+      "options": {
+        "A": "{o0:,.0f} thousand",
+        "B": "{o1:,.0f} thousand",
+        "C": "{o2:,.0f} thousand",
+        "D": "{o3:,.0f} thousand"
+      },
+      "code": "def _opts(data):\n    v = data[\"VALUE\"] / 1000\n    step = max(1, round(v.max() * 0.08))\n    return numeric_options(data, float(v.max() - v.min()), step=step, n=4, salt=\"q9\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "24100050_9_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of visitors from Western Europe entering Canada via Ontario in the month shown in the chart?",
+      "stem": "What was the number of visitors from Western Europe entering Canada via Ontario in the month shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

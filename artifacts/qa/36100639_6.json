@@ -1,0 +1,162 @@
+{
+  "chart_id": "36100639_6",
+  "table_id": "36100639",
+  "chart_type": "funnel",
+  "time_mode": "latest_period",
+  "chart_sha256": "c9910f27a4646fde1d70916a8fa61f6db73746a52b920ea6655e27b7b19e8e08",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "rank",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "ratio",
+    "comparison",
+    "range",
+    "conditional",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "36100639_6_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Rank these three amounts in billions of dollars from largest to smallest, as read from the chart. Which one comes second?\nA) The drop from the top bar to the middle bar\nB) The drop from the middle bar to the bottom bar\nC) The full width of the bottom bar",
+      "stem": "Rank these three amounts in billions of dollars from largest to smallest, as read from the chart. Which one comes second?",
+      "options": {
+        "A": "The drop from the top bar to the middle bar",
+        "B": "The drop from the middle bar to the bottom bar",
+        "C": "The full width of the bottom bar"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"Credit liabilities of households\")[\"VALUE\"]\n    a = v[\"Non-mortgage loans\"]\n    b = v[\"Lines of credit\"]\n    c = v[\"Lines of credit, of which: excluding home equity lines of credit\"]\n    q = sorted([(a - b, \"A\"), (b - c, \"B\"), (c, \"C\")], reverse=True)\n    if q[0][0] == q[1][0] or q[1][0] == q[2][0]:\n        return None\n    return q[1][1]\n"
+    },
+    {
+      "id": "36100639_6_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Of the two stage-to-stage drops in the funnel, what is the size, in billions of dollars, of the one that ranks second by absolute amount?",
+      "stem": "Of the two stage-to-stage drops in the funnel, what is the size, in billions of dollars, of the one that ranks second by absolute amount?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False) / 1000\n    d1 = v.iloc[0] - v.iloc[1]\n    d2 = v.iloc[1] - v.iloc[2]\n    return float(min(d1, d2))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "36100639_6_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the outstanding balance on chartered banks' credit cards in the most recent month shown?",
+      "stem": "What was the outstanding balance on chartered banks' credit cards in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "36100639_6_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Judging by full widths, is the value of the middle bar closer to that of the top bar or the bottom bar?",
+      "stem": "Judging by full widths, is the value of the middle bar closer to that of the top bar or the bottom bar?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    up = v.iloc[0] - v.iloc[1]\n    down = v.iloc[1] - v.iloc[2]\n    if up == down:\n        return None\n    return \"the top bar\" if up < down else \"the bottom bar\"\n"
+    },
+    {
+      "id": "36100639_6_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Express each of the two lower bars as a percentage of the bar directly above it. About how large is the higher of these two percentages?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Express each of the two lower bars as a percentage of the bar directly above it. About how large is the higher of these two percentages?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _top(data):\n    v = data[\"VALUE\"].sort_values(ascending=False)\n    return float(max(v.iloc[1] / v.iloc[0], v.iloc[2] / v.iloc[1]) * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _top(data), step=8, salt=\"q5\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _top(data), step=8, salt=\"q5\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "36100639_6_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "The balance for \"Lines of credit excl. home equity (chartered banks)\" is what percentage of the balance for \"Non-mortgage loans\" in the chart?",
+      "stem": "The balance for \"Lines of credit excl. home equity (chartered banks)\" is what percentage of the balance for \"Non-mortgage loans\" in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Credit liabilities of households\")[\"VALUE\"]\n    c = v[\"Lines of credit, of which: excluding home equity lines of credit\"]\n    return float(c / v[\"Non-mortgage loans\"] * 100)\n"
+    },
+    {
+      "id": "36100639_6_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, the balance for \"Lines of credit (chartered banks)\" is greater than {t:,.0f} billion dollars.",
+      "stem": "True or false: in the chart, the balance for \"Lines of credit (chartered banks)\" is greater than {t:,.0f} billion dollars.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.set_index(\"Credit liabilities of households\")[\"VALUE\"] / 1000\n    f = choose(data, [-0.06, -0.04, 0.04, 0.06], salt=\"q7\")\n    return {\"t\": round(v[\"Lines of credit\"] + f * v[\"Non-mortgage loans\"])}\n\n\ndef answer(data):\n    v = data.set_index(\"Credit liabilities of households\")[\"VALUE\"] / 1000\n    return \"True\" if v[\"Lines of credit\"] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "36100639_6_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "How many billions of dollars separate the widest bar from the narrowest bar in the funnel?",
+      "stem": "How many billions of dollars separate the widest bar from the narrowest bar in the funnel?",
+      "options": null,
+      "code": "def answer(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000)\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "36100639_6_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the balance in the bottom bar increased by {d:,.0f} billion dollars while the middle bar stayed unchanged, would the bottom bar become wider than the middle bar?",
+      "stem": "If the balance in the bottom bar increased by {d:,.0f} billion dollars while the middle bar stayed unchanged, would the bottom bar become wider than the middle bar?",
+      "options": null,
+      "code": "def fill(data):\n    v = data[\"VALUE\"].sort_values(ascending=False) / 1000\n    gap = v.iloc[1] - v.iloc[2]\n    fs = [-0.07, -0.04, 0.04, 0.07]\n    if gap <= 0.08 * v.iloc[0]:\n        fs = [0.04, 0.07]\n    return {\"d\": round(gap + choose(data, fs, salt=\"q9\") * v.iloc[0])}\n\n\ndef answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False) / 1000\n    return \"Yes\" if v.iloc[2] + fill(data)[\"d\"] > v.iloc[1] else \"No\"\n"
+    },
+    {
+      "id": "36100639_6_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the two upper bars, what percentage of the \"Non-mortgage loans\" balance is not part of \"Lines of credit (chartered banks)\"?",
+      "stem": "Based on the two upper bars, what percentage of the \"Non-mortgage loans\" balance is not part of \"Lines of credit (chartered banks)\"?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Credit liabilities of households\")[\"VALUE\"]\n    return float((1 - v[\"Lines of credit\"] / v[\"Non-mortgage loans\"]) * 100)\n"
+    }
+  ]
+}

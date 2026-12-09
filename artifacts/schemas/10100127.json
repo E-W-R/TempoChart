@@ -1,0 +1,117 @@
+{
+  "table_id": "10100127",
+  "built_at": "2026-11-21T02:54:38+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 7,
+    "n_series_eligible": 7,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "10100127",
+    "title": "Canada's official international reserves, millions of United States dollars, Bank of Canada, monthly",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Type of reserve",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Dollars",
+        "scalar_factor": "millions"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Dollars (millions)",
+    "n_series": 7,
+    "n_combinations": 7,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 75.8,
+      "series_years": {
+        "min": 4.4,
+        "p25": 56.8,
+        "median": 73.8,
+        "p75": 73.8,
+        "max": 75.8
+      },
+      "series_periods": {
+        "min": 53,
+        "p25": 682,
+        "median": 886,
+        "p75": 886,
+        "max": 910
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Type of reserve",
+        "n_members": 7,
+        "members": [
+          {
+            "name": "Total, Canada's official international reserves",
+            "depth": 0
+          },
+          {
+            "name": "Convertible foreign currencies, United States dollars",
+            "depth": 1
+          },
+          {
+            "name": "Convertible foreign currencies, other than United States",
+            "depth": 1
+          },
+          {
+            "name": "Gold",
+            "depth": 1
+          },
+          {
+            "name": "Special drawing rights",
+            "depth": 1
+          },
+          {
+            "name": "Reserve position in the International Monetary Fund (IMF)",
+            "depth": 1
+          },
+          {
+            "name": "Other reserve assets",
+            "depth": 1,
+            "history_years": 4
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    122396,
+    122397,
+    122398,
+    122399,
+    122400,
+    122401,
+    1490434194
+  ]
+}

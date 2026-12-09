@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100085_8",
+  "table_id": "20100085",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "a97ff0b52bcca3417cc3308dfdc500c09266c6bd6e1d080845016ee69dfc9199",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "ratio",
+    "either_or",
+    "not_applicable",
+    "rank",
+    "ratio",
+    "range",
+    "conditional",
+    "comparison",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_8_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Alberta's rectangle is not larger than {p}% of the size of Quebec's rectangle.",
+      "stem": "True or false: Alberta's rectangle is not larger than {p}% of the size of Quebec's rectangle.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    r = 100 * v[\"Alberta\"] / v[\"Quebec\"]\n    return {\"p\": int(round(r * choose(data, [0.75, 0.85, 1.15, 1.25], salt=\"q1\")))}\n\n\ndef answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    r = 100 * v[\"Alberta\"] / v[\"Quebec\"]\n    return \"True\" if r <= fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "20100085_8_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the treemap's total area belongs to Quebec?",
+      "stem": "What percentage of the treemap's total area belongs to Quebec?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    return float(100 * v[\"Quebec\"] / v.sum())\n"
+    },
+    {
+      "id": "20100085_8_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Taken together, are the Alberta and B.C. and Territories rectangles larger or smaller than {p}% of Ontario's rectangle?",
+      "stem": "Taken together, are the Alberta and B.C. and Territories rectangles larger or smaller than {p}% of Ontario's rectangle?",
+      "options": null,
+      "code": "def _ratio(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    return 100 * (v[\"Alberta\"] + v[\"British Columbia and the Territories\"]) / v[\"Ontario\"]\n\n\ndef fill(data):\n    return {\"p\": int(round(_ratio(data) * choose(data, [0.8, 0.88, 1.12, 1.2], salt=\"q3\")))}\n\n\ndef answer(data):\n    r, p = _ratio(data), fill(data)[\"p\"]\n    if r == p:\n        return None\n    return \"larger\" if r > p else \"smaller\"\n"
+    },
+    {
+      "id": "20100085_8_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the treemap's total area is taken up by Newfoundland and Labrador?",
+      "stem": "What percentage of the treemap's total area is taken up by Newfoundland and Labrador?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_8_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ordering the rectangles from largest to smallest, which province comes fifth?\nA) New Brunswick\nB) Saskatchewan\nC) Nova Scotia\nD) Manitoba",
+      "stem": "Ordering the rectangles from largest to smallest, which province comes fifth?",
+      "options": {
+        "A": "New Brunswick",
+        "B": "Saskatchewan",
+        "C": "Nova Scotia",
+        "D": "Manitoba"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[4] == v.iloc[5] or v.iloc[4] == v.iloc[3]:\n        return None\n    opts = [\"New Brunswick\", \"Saskatchewan\", \"Nova Scotia\", \"Manitoba\"]\n    if v.index[4] not in opts:\n        return None\n    return \"ABCD\"[opts.index(v.index[4])]\n"
+    },
+    {
+      "id": "20100085_8_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Judging by area, Quebec's new truck sales are about how many times those of B.C. and Territories?\nA) {o0:.2f} times\nB) {o1:.2f} times\nC) {o2:.2f} times\nD) {o3:.2f} times",
+      "stem": "Judging by area, Quebec's new truck sales are about how many times those of B.C. and Territories?",
+      "options": {
+        "A": "{o0:.2f} times",
+        "B": "{o1:.2f} times",
+        "C": "{o2:.2f} times",
+        "D": "{o3:.2f} times"
+      },
+      "code": "def _opts(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    r = v[\"Quebec\"] / v[\"British Columbia and the Territories\"]\n    return numeric_options(data, r, step=0.35, salt=\"q6\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_8_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Expressed as shares of the total area, how many percentage points separate the largest rectangle from the smallest one?",
+      "stem": "Expressed as shares of the total area, how many percentage points separate the largest rectangle from the smallest one?",
+      "options": null,
+      "code": "def answer(data):\n    s = 100 * data[\"VALUE\"] / data[\"VALUE\"].sum()\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(100 * data[\"VALUE\"].max() / data[\"VALUE\"].sum())\n"
+    },
+    {
+      "id": "20100085_8_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If Ontario were left out of the chart, what percentage of the remaining provinces' combined sales would Alberta hold?",
+      "stem": "If Ontario were left out of the chart, what percentage of the remaining provinces' combined sales would Alberta hold?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Ontario\")\n    return float(100 * v[\"Alberta\"] / v.sum())\n"
+    },
+    {
+      "id": "20100085_8_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does Ontario's share of the total area exceed Quebec's share by more than {d} percentage points?",
+      "stem": "Does Ontario's share of the total area exceed Quebec's share by more than {d} percentage points?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    return 100 * (v[\"Ontario\"] - v[\"Quebec\"]) / v.sum()\n\n\ndef fill(data):\n    return {\"d\": int(max(1, round(_gap(data) + choose(data, [-5, -3, 3, 5], salt=\"q9\"))))}\n\n\ndef answer(data):\n    return \"Yes\" if _gap(data) > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "20100085_8_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the average size of all the rectangles in the chart, which province's rectangle comes closest to that average?",
+      "stem": "Compared with the average size of all the rectangles in the chart, which province's rectangle comes closest to that average?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    d = (v - v.mean()).abs().sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    }
+  ]
+}

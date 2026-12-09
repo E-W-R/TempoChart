@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100245_6",
+  "table_id": "18100245",
+  "chart_type": "histogram",
+  "time_mode": "latest_period",
+  "chart_sha256": "64d0a3a9beeb64accc8001f060d239e87bc21aaf2084602eea31cb53580b5a1f",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "ratio",
+    "comparison",
+    "either_or",
+    "range",
+    "extreme_of_calculation",
+    "rank",
+    "rank",
+    "negated",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100245_6_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average retail price per kilogram of beef striploin cuts in Ontario in the most recent month shown?",
+      "stem": "What was the average retail price per kilogram of beef striploin cuts in Ontario in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_6_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of all the products in the chart fall in the two leftmost price bins combined?",
+      "stem": "What percentage of all the products in the chart fall in the two leftmost price bins combined?",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    return float(100 * c[:2].sum() / c.sum())\n"
+    },
+    {
+      "id": "18100245_6_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: more than {c:.0f} of the products in the chart lie in bins at or above {e:g} dollars per kilogram.",
+      "stem": "True or false: more than {c:.0f} of the products in the chart lie in bins at or above {e:g} dollars per kilogram.",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef fill(data):\n    c, edges = _hist(data)\n    n = int(c[3:].sum())\n    return {\"c\": max(0, n + choose(data, [-2, -1, 1, 2], salt=\"q3\")), \"e\": float(edges[3])}\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    return \"True\" if int(c[3:].sum()) > fill(data)[\"c\"] else \"False\"\n"
+    },
+    {
+      "id": "18100245_6_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which accounts for more of the products in the chart: the tallest bar or all the other bars combined?",
+      "stem": "Which accounts for more of the products in the chart: the tallest bar or all the other bars combined?",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    top, rest = int(c.max()), int(c.sum() - c.max())\n    if top == rest:\n        return None\n    return \"the tallest bar\" if top > rest else \"all the other bars combined\"\n"
+    },
+    {
+      "id": "18100245_6_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "products",
+      "scoring": "span",
+      "text": "Focusing on the three leftmost price bins of the chart, how many products separate the fullest of them from the least full?",
+      "stem": "Focusing on the three leftmost price bins of the chart, how many products separate the fullest of them from the least full?",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    return float(c[:3].max() - c[:3].min())\n\n\ndef span(data):\n    c, _ = _hist(data)\n    return float(c.max())\n"
+    },
+    {
+      "id": "18100245_6_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "products",
+      "scoring": "span",
+      "text": "Comparing each price bin in the chart with the bin immediately to its right, what is the largest absolute difference in the number of products between two such neighbours?",
+      "stem": "Comparing each price bin in the chart with the bin immediately to its right, what is the largest absolute difference in the number of products between two such neighbours?",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    return float(np.abs(np.diff(c)).max())\n\n\ndef span(data):\n    c, _ = _hist(data)\n    return float(c.max())\n"
+    },
+    {
+      "id": "18100245_6_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If the bars in the chart are lined up from tallest to shortest, how many products does the second bar in that line contain?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "If the bars in the chart are lined up from tallest to shortest, how many products does the second bar in that line contain?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef _opts(data):\n    c, _ = _hist(data)\n    return numeric_options(data, int(np.sort(c)[-2]), step=1, salt=\"q7\")\n\n\ndef fill(data):\n    return {f\"o{i}\": o for i, o in enumerate(_opts(data)[0])}\n\n\ndef answer(data):\n    return \"ABCDE\"[_opts(data)[1]]\n"
+    },
+    {
+      "id": "18100245_6_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting products from the most expensive downwards, in which price bin of the chart (dollars per kilogram) does the fifth-most-expensive product fall?\nA) {l0:g} to {h0:g}\nB) {l1:g} to {h1:g}\nC) {l2:g} to {h2:g}\nD) {l3:g} to {h3:g}",
+      "stem": "Counting products from the most expensive downwards, in which price bin of the chart (dollars per kilogram) does the fifth-most-expensive product fall?",
+      "options": {
+        "A": "{l0:g} to {h0:g}",
+        "B": "{l1:g} to {h1:g}",
+        "C": "{l2:g} to {h2:g}",
+        "D": "{l3:g} to {h3:g}"
+      },
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef _pick(data):\n    c, edges = _hist(data)\n    tail = np.cumsum(c[::-1])[::-1]\n    j = int(np.max(np.where(tail >= 5)[0]))\n    starts = list(range(max(0, j - 3), min(j, len(c) - 4) + 1))\n    return j, choose(data, starts, salt=\"q8\"), edges\n\n\ndef fill(data):\n    _, s, edges = _pick(data)\n    out = {}\n    for i in range(4):\n        out[f\"l{i}\"] = float(edges[s + i])\n        out[f\"h{i}\"] = float(edges[s + i + 1])\n    return out\n\n\ndef answer(data):\n    j, s, _ = _pick(data)\n    return \"ABCD\"[j - s]\n"
+    },
+    {
+      "id": "18100245_6_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bins",
+      "scoring": "relative",
+      "text": "Including any empty ones, how many of the price bins marked along the chart's horizontal axis do not reach half of the tallest bar's count?",
+      "stem": "Including any empty ones, how many of the price bins marked along the chart's horizontal axis do not reach half of the tallest bar's count?",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    return float((2 * c < c.max()).sum())\n"
+    },
+    {
+      "id": "18100245_6_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If {d:.0f} products moved from the tallest bar in the chart into the rightmost bin, would the bar that is currently tallest still hold more products than the rightmost bin?",
+      "stem": "If {d:.0f} products moved from the tallest bar in the chart into the rightmost bin, would the bar that is currently tallest still hold more products than the rightmost bin?",
+      "options": null,
+      "code": "def _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    k0 = math.floor(math.log10(max(hi - lo, 0.5)))\n    options = []\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** k\n            a = math.floor(lo / step + 1e-9)\n            b = max(math.ceil(hi / step - 1e-9), a + 1)\n            options.append((not 6 <= b - a <= 14, abs(b - a - 9), step, a, b))\n    _, _, step, a, b = min(options)\n    edges = np.round(np.arange(a, b + 1) * step, 6)\n    return np.histogram(v, bins=edges)[0], edges\n\n\ndef fill(data):\n    c, _ = _hist(data)\n    g = int(c.max() - c[-1])\n    opts = [d for d in range(2, int(c.max()) + 1) if 2 * d != g and abs(2 * d - g) <= 4]\n    return {\"d\": choose(data, opts, salt=\"q10\")}\n\n\ndef answer(data):\n    c, _ = _hist(data)\n    d = fill(data)[\"d\"]\n    return \"Yes\" if c.max() - d > c[-1] + d else \"No\"\n"
+    }
+  ]
+}

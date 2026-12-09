@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100001_6",
+  "table_id": "18100001",
+  "chart_type": "box",
+  "time_mode": "latest_period",
+  "chart_sha256": "b632716ffc4193298c43af85c07f814c85e30ad3e5294ae82eded86fdfa791ff",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "extreme_of_calculation",
+    "not_applicable",
+    "either_or",
+    "rank",
+    "rank",
+    "comparison",
+    "range",
+    "negated",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_6_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The median price of Heating fuel is how many times the median price of Regular gasoline in the chart?",
+      "stem": "The median price of Heating fuel is how many times the median price of Regular gasoline in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    m = data.groupby(\"Type of fuel\")[\"VALUE\"].median()\n    return float(m[\"Household heating fuel\"] / m[\"Regular unleaded gasoline at self service filling stations\"])\n"
+    },
+    {
+      "id": "18100001_6_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving the circles aside, which fuel has the greatest distance from the end of its left whisker to the end of its right whisker?",
+      "stem": "Leaving the circles aside, which fuel has the greatest distance from the end of its left whisker to the end of its right whisker?",
+      "options": null,
+      "code": "def answer(data):\n    out = {}\n    for name, g in data.groupby(\"Type of fuel\"):\n        v = g[\"VALUE\"].astype(float)\n        q1, q3 = float(v.quantile(0.25)), float(v.quantile(0.75))\n        reach = 1.5 * (q3 - q1)\n        inside = v[(v >= q1 - reach) & (v <= q3 + reach)]\n        lo = min(float(inside.min()), q1) if len(inside) else q1\n        hi = max(float(inside.max()), q3) if len(inside) else q3\n        out[name] = hi - lo\n    s = pd.Series(out).sort_values(ascending=False)\n    if abs(s.iloc[0] - s.iloc[1]) < 1e-9:\n        return None\n    return s.index[0]\n"
+    },
+    {
+      "id": "18100001_6_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average retail price of Regular gasoline in Toronto in the month shown?",
+      "stem": "What was the average retail price of Regular gasoline in Toronto in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_6_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the Diesel box, is its median line closer to the left edge or the right edge of the box?",
+      "stem": "Looking at the Diesel box, is its median line closer to the left edge or the right edge of the box?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.loc[data[\"Type of fuel\"].eq(\"Diesel fuel at self service filling stations\"), \"VALUE\"].astype(float)\n    q1, m, q3 = (float(v.quantile(q)) for q in (0.25, 0.5, 0.75))\n    left, right = m - q1, q3 - m\n    if abs(left - right) < 1e-9:\n        return None\n    return \"the left edge\" if left < right else \"the right edge\"\n"
+    },
+    {
+      "id": "18100001_6_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ordering the four fuels by median price, roughly what is the second-highest median, in cents per litre?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Ordering the four fuels by median price, roughly what is the second-highest median, in cents per litre?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    m = data.groupby(\"Type of fuel\")[\"VALUE\"].median().sort_values(ascending=False)\n    step = max(2, int(round(0.08 * (data[\"VALUE\"].max() - data[\"VALUE\"].min()))))\n    return numeric_options(data, float(m.iloc[1]), step=step, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100001_6_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which fuel has the second-longest box (from lower to upper quartile) in the chart?\nA) Regular gasoline\nB) Premium gasoline\nC) Diesel\nD) Heating fuel",
+      "stem": "Which fuel has the second-longest box (from lower to upper quartile) in the chart?",
+      "options": {
+        "A": "Regular gasoline",
+        "B": "Premium gasoline",
+        "C": "Diesel",
+        "D": "Heating fuel"
+      },
+      "code": "def answer(data):\n    names = [\"Regular unleaded gasoline at self service filling stations\",\n             \"Premium unleaded gasoline at self service filling stations\",\n             \"Diesel fuel at self service filling stations\",\n             \"Household heating fuel\"]\n    g = data.groupby(\"Type of fuel\")[\"VALUE\"]\n    s = (g.quantile(0.75) - g.quantile(0.25)).sort_values(ascending=False)\n    if abs(s.iloc[0] - s.iloc[1]) < 1e-9 or abs(s.iloc[1] - s.iloc[2]) < 1e-9:\n        return None\n    return \"ABCD\"[names.index(s.index[1])]\n"
+    },
+    {
+      "id": "18100001_6_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the upper quartile of the Heating fuel box lies above {t:,.0f} cents per litre.",
+      "stem": "True or false: the upper quartile of the Heating fuel box lies above {t:,.0f} cents per litre.",
+      "options": null,
+      "code": "def _q3(data):\n    return float(data.loc[data[\"Type of fuel\"].eq(\"Household heating fuel\"), \"VALUE\"].quantile(0.75))\n\n\ndef fill(data):\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    return {\"t\": round(_q3(data) + sp * choose(data, [-0.09, -0.05, 0.05, 0.09], salt=\"q7\"))}\n\n\ndef answer(data):\n    return \"True\" if _q3(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100001_6_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Counting any circles as well as the whiskers, how far apart are the cheapest and the most expensive city for Premium gasoline?",
+      "stem": "Counting any circles as well as the whiskers, how far apart are the cheapest and the most expensive city for Premium gasoline?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.loc[data[\"Type of fuel\"].eq(\"Premium unleaded gasoline at self service filling stations\"), \"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100001_6_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "fuels",
+      "scoring": "relative",
+      "text": "How many of the four fuels have no outlying cities marked by circles in the chart?",
+      "stem": "How many of the four fuels have no outlying cities marked by circles in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    n = 0\n    for _, g in data.groupby(\"Type of fuel\"):\n        v = g[\"VALUE\"].astype(float)\n        q1, q3 = float(v.quantile(0.25)), float(v.quantile(0.75))\n        reach = 1.5 * (q3 - q1)\n        n += int(not ((v < q1 - reach) | (v > q3 + reach)).any())\n    return float(n)\n"
+    },
+    {
+      "id": "18100001_6_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the median price of Regular gasoline rose by {d:,.0f} cents per litre while the other fuels stayed the same, would it be above the median price of Premium gasoline shown in the chart?",
+      "stem": "If the median price of Regular gasoline rose by {d:,.0f} cents per litre while the other fuels stayed the same, would it be above the median price of Premium gasoline shown in the chart?",
+      "options": null,
+      "code": "def _gap(data):\n    m = data.groupby(\"Type of fuel\")[\"VALUE\"].median()\n    return float(m[\"Premium unleaded gasoline at self service filling stations\"]\n                 - m[\"Regular unleaded gasoline at self service filling stations\"])\n\n\ndef fill(data):\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    d = round(_gap(data) + sp * choose(data, [-0.1, -0.06, 0.06, 0.1], salt=\"q10\"))\n    return {\"d\": max(1, d)}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    }
+  ]
+}

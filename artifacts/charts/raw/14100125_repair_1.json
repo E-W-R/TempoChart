@@ -1,0 +1,49 @@
+{
+  "table_id": "14100125",
+  "created": "2026-11-23T23:45:03+00:00",
+  "slots": [
+    {
+      "chart_id": "14100125_1",
+      "table_id": "14100125",
+      "slot": 1,
+      "library": "matplotlib",
+      "style": {
+        "style": "classic"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "emphasise one series in a strong colour and mute the others"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 1 failed TempoChart's checks.\n\n## Table\n\nTable 14100125: Reason for leaving job during previous year, monthly, unadjusted for seasonality\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Reason, Characteristics, Gender, Age group, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Persons in thousands\n4757 of 9009 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 50.8 years. Available series have 2.7-50.8 years of unbroken data up to the latest period (median 50.8, middle half 50.8-50.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador\n    - Prince Edward Island\n    - Nova Scotia\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia\n\nDimension 'Reason' (13 members):\n  - Total, all reasons\n  - Job leavers\n    - Own illness or disability\n    - Personal or family reasons\n    - Going to school\n    - Dissatisfied\n    - Retired\n    - Other reasons\n  - Jobs losers\n    - Permanent layoff\n    - Temporary layoff\n  - Have not worked in last year\n  - Never worked\n\nDimension 'Characteristics' (3 members):\n  - Total, unemployed and not in the labour force\n    - Unemployed\n    - Not in the labour force\n\nDimension 'Gender' (3 members):\n  - Total - Gender\n    - Men+\n    - Women+\n\nDimension 'Age group' (7 members):\n  - 15 years and over\n    - 15 to 24 years\n    - 25 years and over\n    - 25 to 54 years\n    - 55 years and over\n    - 55 to 64 years\n    - 65 years and over {~35 y}\n\n## Slot\n\nSlot 1: library **matplotlib** (draw returns a matplotlib Figure); style preset style='classic'. Look ideas: put the legend outside the plotting area (top or right); emphasise one series in a strong colour and mute the others.\n\n## Module\n\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.ticker as mticker\nimport matplotlib.dates as mdates\n\nCHART_TYPE = \"multi_line\"\nTIME_MODE = \"time_axis\"\n\nAGES = [\"15 to 24 years\", \"25 to 54 years\", \"55 years and over\"]\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Reason\"].eq(\"Jobs losers\")\n         & df[\"Characteristics\"].eq(\"Unemployed\") & df[\"Gender\"].eq(\"Total - Gender\")\n         & df[\"Age group\"].isin(AGES))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\")[\"Age group\"].nunique().reindex(periods, fill_value=0).eq(len(AGES))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == since[-1].month]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values([\"Age group\", \"period_start\"])\n\n\ndef draw(data):\n    w = data.pivot_table(index=\"period_start\", columns=\"Age group\", values=\"VALUE\").sort_index()\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    styles = {\n        \"25 to 54 years\": dict(color=\"#c0392b\", lw=2.6, marker=\"o\", ms=4, zorder=3),\n        \"15 to 24 years\": dict(color=\"#8c8c8c\", lw=1.4, marker=\"s\", ms=3, ls=\"--\"),\n        \"55 years and over\": dict(color=\"#4d4d4d\", lw=1.4, marker=\"^\", ms=3, ls=\":\"),\n    }\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    for age in AGES:\n        if age in w:\n            ax.plot(w.index, w[age], label=age, **styles[age])\n    last = w.index.max()\n    ax.axvline(last, color=\"#c0392b\", lw=0.8, alpha=0.4)\n    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, p: f\"{v:,.0f}\"))\n    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=5, maxticks=9))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.set_ylabel(\"Persons (thousands)\", fontsize=10)\n    ax.set_xlabel(f\"Year ({month} of each year)\", fontsize=10)\n    ax.tick_params(labelsize=9)\n    ax.grid(True, axis=\"y\", color=\"#dddddd\", ls=\"-\", lw=0.6)\n    ax.legend(loc=\"lower center\", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=9,\n              frameon=False, title=\"Age group\", title_fontsize=9)\n    title = f\"Unemployed job losers by age group, Canada ({month} of each year)\"\n    fig.suptitle(title + \"\\nLost job in the previous year, not seasonally adjusted\", fontsize=11)\n    spec = {\"title\": title, \"x\": \"year\", \"y\": \"unemployed job losers\",\n            \"unit\": \"thousands of persons\", \"encoding\": {\"color\": \"Age group\"}}\n    return fig, spec\n```\n\n## What failed\n\n- time window differs between latest (1976-10..2026-10, 51 periods) and pre_cutoff (1976-02..2025-02, 50 periods): keep either the number of periods or the first period fixed\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"1\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "780e9319-07b6-4415-adf1-f67c1cc76b86",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1409,
+      "cache_creation_input_tokens": 2778,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.051198200000000006,
+    "duration_ms": 10772,
+    "text": "<chart slot=\"1\">\n<idea>Unemployed job losers by age group in Canada, shown for the same month in each of the last 40 years, with the prime-age series emphasised so its latest level can be compared with earlier years and with the other age groups.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport matplotlib.ticker as mticker\nimport matplotlib.dates as mdates\n\nCHART_TYPE = \"multi_line\"\nTIME_MODE = \"time_axis\"\n\nAGES = [\"15 to 24 years\", \"25 to 54 years\", \"55 years and over\"]\nN_YEARS = 40\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Reason\"].eq(\"Jobs losers\")\n         & df[\"Characteristics\"].eq(\"Unemployed\") & df[\"Gender\"].eq(\"Total - Gender\")\n         & df[\"Age group\"].isin(AGES))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\")[\"Age group\"].nunique().reindex(periods, fill_value=0).eq(len(AGES))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == since[-1].month][-N_YEARS:]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values([\"Age group\", \"period_start\"])\n\n\ndef draw(data):\n    w = data.pivot_table(index=\"period_start\", columns=\"Age group\", values=\"VALUE\").sort_index()\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    styles = {\n        \"25 to 54 years\": dict(color=\"#c0392b\", lw=2.6, marker=\"o\", ms=4, zorder=3),\n        \"15 to 24 years\": dict(color=\"#8c8c8c\", lw=1.4, marker=\"s\", ms=3, ls=\"--\"),\n        \"55 years and over\": dict(color=\"#4d4d4d\", lw=1.4, marker=\"^\", ms=3, ls=\":\"),\n    }\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    for age in AGES:\n        if age in w:\n            ax.plot(w.index, w[age], label=age, **styles[age])\n    last = w.index.max()\n    ax.axvline(last, color=\"#c0392b\", lw=0.8, alpha=0.4)\n    ax.yaxis.set_major_formatter(mticker.FuncFormatter(lambda v, p: f\"{v:,.0f}\"))\n    ax.xaxis.set_major_locator(mdates.AutoDateLocator(minticks=5, maxticks=9))\n    ax.xaxis.set_major_formatter(mdates.DateFormatter(\"%Y\"))\n    ax.set_ylabel(\"Persons (thousands)\", fontsize=10)\n    ax.set_xlabel(f\"Year ({month} of each year)\", fontsize=10)\n    ax.tick_params(labelsize=9)\n    ax.grid(True, axis=\"y\", color=\"#dddddd\", ls=\"-\", lw=0.6)\n    ax.legend(loc=\"lower center\", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=9,\n              frameon=False, title=\"Age group\", title_fontsize=9)\n    title = f\"Unemployed job losers by age group, Canada ({month} of each year)\"\n    fig.suptitle(title + \"\\nLost job in the previous year, not seasonally adjusted\", fontsize=11)\n    spec = {\"title\": title, \"x\": \"year\", \"y\": \"unemployed job losers\",\n            \"unit\": \"thousands of persons\", \"encoding\": {\"color\": \"Age group\"}}\n    return fig, spec\n```\n</chart>"
+  }
+}

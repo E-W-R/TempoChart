@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100223_2",
+  "table_id": "14100223",
+  "chart_type": "scatter",
+  "time_mode": "latest_period",
+  "chart_sha256": "53d4865bea0b170848c41d1f8e6e29fc5c360e7bc7e8b3a9ea01e9c3abfca936",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "ratio",
+    "extreme_of_calculation",
+    "range",
+    "comparison",
+    "extreme_of_calculation",
+    "either_or",
+    "rank",
+    "not_applicable",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100223_2_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If average weekly earnings in QC rose by ${d:,.0f} while every other province stayed as shown in the chart, would QC have the highest earnings of all the provinces?",
+      "stem": "If average weekly earnings in QC rose by ${d:,.0f} while every other province stayed as shown in the chart, would QC have the highest earnings of all the provinces?",
+      "options": null,
+      "code": "def _earn(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    s = data[m]\n    return pd.Series(s[\"VALUE\"].values, index=s[\"GEO\"].astype(str).values)\n\n\ndef fill(data):\n    e = _earn(data)\n    gap = e.drop(\"Quebec\").max() - e[\"Quebec\"]\n    return {\"d\": round(gap * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q1\"))}\n\n\ndef answer(data):\n    e = _earn(data)\n    top = e.drop(\"Quebec\").max()\n    d = fill(data)[\"d\"]\n    if d <= 0 or e[\"Quebec\"] + d == top:\n        return None\n    return \"Yes\" if e[\"Quebec\"] + d > top else \"No\"\n"
+    },
+    {
+      "id": "14100223_2_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Reading the employment axis, AB has how many times as many employees as MB?",
+      "stem": "Reading the employment axis, AB has how many times as many employees as MB?",
+      "options": null,
+      "code": "def answer(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Employment\")\n    s = data[m]\n    v = pd.Series(s[\"VALUE\"].values, index=s[\"GEO\"].astype(str).values)\n    return float(v[\"Alberta\"] / v[\"Manitoba\"])\n"
+    },
+    {
+      "id": "14100223_2_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province's average weekly earnings are closest to the simple (unweighted) average of the earnings of all ten provinces shown?",
+      "stem": "Which province's average weekly earnings are closest to the simple (unweighted) average of the earnings of all ten provinces shown?",
+      "options": null,
+      "code": "def answer(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    s = data[m]\n    e = pd.Series(s[\"VALUE\"].values, index=s[\"GEO\"].astype(str).values)\n    g = (e - e.mean()).abs().sort_values()\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "14100223_2_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "span",
+      "text": "Focusing on the four provinces with the most employees, how many dollars separate the highest and lowest average weekly earnings among them?",
+      "stem": "Focusing on the four provinces with the most employees, how many dollars separate the highest and lowest average weekly earnings among them?",
+      "options": null,
+      "code": "def _split(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Employment\")\n    a, b = data[m], data[~m]\n    emp = pd.Series(a[\"VALUE\"].values, index=a[\"GEO\"].astype(str).values)\n    earn = pd.Series(b[\"VALUE\"].values, index=b[\"GEO\"].astype(str).values)\n    return emp, earn\n\n\ndef answer(data):\n    emp, earn = _split(data)\n    e = earn[emp.nlargest(4).index]\n    return float(e.max() - e.min())\n\n\ndef span(data):\n    _, earn = _split(data)\n    return float(earn.max() - earn.min())\n"
+    },
+    {
+      "id": "14100223_2_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, average weekly earnings in BC exceed those in MB by more than ${t:,.0f}.",
+      "stem": "True or false: in the chart, average weekly earnings in BC exceed those in MB by more than ${t:,.0f}.",
+      "options": null,
+      "code": "def _gap(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    s = data[m]\n    e = pd.Series(s[\"VALUE\"].values, index=s[\"GEO\"].astype(str).values)\n    return e[\"British Columbia\"] - e[\"Manitoba\"]\n\n\ndef fill(data):\n    return {\"t\": max(5, round(_gap(data) + choose(data, [-30, -15, 15, 30], salt=\"q5\")))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100223_2_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose the ten provinces are lined up from lowest to highest average weekly earnings. What is the largest gap in earnings between two neighbouring provinces in that line-up?\nA) ${o0:,.0f}\nB) ${o1:,.0f}\nC) ${o2:,.0f}\nD) ${o3:,.0f}",
+      "stem": "Suppose the ten provinces are lined up from lowest to highest average weekly earnings. What is the largest gap in earnings between two neighbouring provinces in that line-up?",
+      "options": {
+        "A": "${o0:,.0f}",
+        "B": "${o1:,.0f}",
+        "C": "${o2:,.0f}",
+        "D": "${o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    gap = float(np.diff(np.sort(data.loc[m, \"VALUE\"].values)).max())\n    return numeric_options(data, gap, step=max(5, round(gap * 0.25)), salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100223_2_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the earnings gap between the two highest-paid provinces larger or smaller than the earnings gap between the two lowest-paid provinces?",
+      "stem": "Is the earnings gap between the two highest-paid provinces larger or smaller than the earnings gap between the two lowest-paid provinces?",
+      "options": null,
+      "code": "def answer(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    v = np.sort(data.loc[m, \"VALUE\"].values)\n    top, bottom = v[-1] - v[-2], v[1] - v[0]\n    if top == bottom:\n        return None\n    return \"larger\" if top > bottom else \"smaller\"\n"
+    },
+    {
+      "id": "14100223_2_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does NL rank in average weekly earnings among the provinces shown?\nA) Third or higher\nB) Fourth\nC) Fifth\nD) Sixth or lower",
+      "stem": "Counting from the highest, where does NL rank in average weekly earnings among the provinces shown?",
+      "options": {
+        "A": "Third or higher",
+        "B": "Fourth",
+        "C": "Fifth",
+        "D": "Sixth or lower"
+      },
+      "code": "def answer(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    s = data[m]\n    e = pd.Series(s[\"VALUE\"].values, index=s[\"GEO\"].astype(str).values)\n    v = e[\"Newfoundland and Labrador\"]\n    if (e == v).sum() > 1:\n        return None\n    r = int((e > v).sum()) + 1\n    return \"A\" if r <= 3 else \"B\" if r == 4 else \"C\" if r == 5 else \"D\"\n"
+    },
+    {
+      "id": "14100223_2_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What are the average weekly earnings of employees in Nunavut in the chart?",
+      "stem": "What are the average weekly earnings of employees in Nunavut in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100223_2_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the provinces shown do not reach the midpoint between the highest and the lowest average weekly earnings in the chart?",
+      "stem": "How many of the provinces shown do not reach the midpoint between the highest and the lowest average weekly earnings in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    m = data[\"Estimate\"].astype(str).str.startswith(\"Average weekly earnings\")\n    v = data.loc[m, \"VALUE\"]\n    mid = (v.max() + v.min()) / 2\n    return float((v < mid).sum())\n"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "chart_id": "25100015_7",
+  "table_id": "25100015",
+  "chart_type": "map",
+  "time_mode": "two_period",
+  "chart_sha256": "11e5dd6aeb7c6f5c5dab9256c88463f0777e8b5154ebf21061d6ecb4cc766b9d",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "conditional",
+    "negated",
+    "rank",
+    "extreme_of_calculation",
+    "comparison",
+    "ratio",
+    "either_or",
+    "not_applicable",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "25100015_7_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: from the same month a year earlier to the most recent month shown, electricity generation rose (by any amount) in at least {n} of the provinces and territories shown, leaving out PE.",
+      "stem": "True or false: from the same month a year earlier to the most recent month shown, electricity generation rose (by any amount) in at least {n} of the provinces and territories shown, leaving out PE.",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef _count(data):\n    return sum(c <= 1 for c in _classes(data).values())\n\n\ndef fill(data):\n    c = _count(data)\n    opts = [k for k in [c - 1, c, c + 1, c + 2] if 1 <= k <= 12]\n    return {\"n\": int(choose(data, opts, salt=\"q1\"))}\n\n\ndef answer(data):\n    return \"True\" if _count(data) >= fill(data)[\"n\"] else \"False\"\n"
+    },
+    {
+      "id": "25100015_7_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the territories YT, NT and NU, do at least two of them fall in the same class of change from a year earlier to the most recent month shown?",
+      "stem": "Considering only the territories YT, NT and NU, do at least two of them fall in the same class of change from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    c = _classes(data)\n    t = [c[g] for g in [\"Yukon\", \"Northwest Territories\", \"Nunavut\"]]\n    return \"Yes\" if len(set(t)) < 3 else \"No\"\n"
+    },
+    {
+      "id": "25100015_7_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces and territories",
+      "scoring": "relative",
+      "text": "Apart from PE, how many of the provinces and territories shown neither rose by more than 5% nor fell by more than 5% from a year earlier to the most recent month shown?",
+      "stem": "Apart from PE, how many of the provinces and territories shown neither rose by more than 5% nor fell by more than 5% from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    return float(sum(c in (1, 2) for c in _classes(data).values()))\n"
+    },
+    {
+      "id": "25100015_7_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "provinces and territories",
+      "scoring": "relative",
+      "text": "Count how many of the provinces and territories shown, apart from PE, are in each of the four legend classes for the most recent month shown, and list the four counts from largest to smallest (repeating any tied counts). What is the second number in that list?",
+      "stem": "Count how many of the provinces and territories shown, apart from PE, are in each of the four legend classes for the most recent month shown, and list the four counts from largest to smallest (repeating any tied counts). What is the second number in that list?",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    v = list(_classes(data).values())\n    return float(sorted([v.count(k) for k in range(4)], reverse=True)[1])\n"
+    },
+    {
+      "id": "25100015_7_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "provinces and territories",
+      "scoring": "relative",
+      "text": "Take four groups of three: YT, NT and NU; BC, AB and SK; MB, ON and QC; NB, NS and NL. For each group, count the members where generation rose (by any amount) from a year earlier to the most recent month shown; what is the largest of the four counts?",
+      "stem": "Take four groups of three: YT, NT and NU; BC, AB and SK; MB, ON and QC; NB, NS and NL. For each group, count the members where generation rose (by any amount) from a year earlier to the most recent month shown; what is the largest of the four counts?",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    c = _classes(data)\n    groups = [\n        [\"Yukon\", \"Northwest Territories\", \"Nunavut\"],\n        [\"British Columbia\", \"Alberta\", \"Saskatchewan\"],\n        [\"Manitoba\", \"Ontario\", \"Quebec\"],\n        [\"New Brunswick\", \"Nova Scotia\", \"Newfoundland and Labrador\"],\n    ]\n    return float(max(sum(c[g] <= 1 for g in grp) for grp in groups))\n"
+    },
+    {
+      "id": "25100015_7_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "With the four classes ordered from \"Rose by more than 5%\" (highest) to \"Fell by more than 5%\" (lowest), how does MB's class compare with SK's in the most recent month shown?\nA) MB is in a higher class than SK\nB) MB and SK are in the same class\nC) MB is in a lower class than SK",
+      "stem": "With the four classes ordered from \"Rose by more than 5%\" (highest) to \"Fell by more than 5%\" (lowest), how does MB's class compare with SK's in the most recent month shown?",
+      "options": {
+        "A": "MB is in a higher class than SK",
+        "B": "MB and SK are in the same class",
+        "C": "MB is in a lower class than SK"
+      },
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    c = _classes(data)\n    m, s = c[\"Manitoba\"], c[\"Saskatchewan\"]\n    return \"A\" if m < s else \"B\" if m == s else \"C\"\n"
+    },
+    {
+      "id": "25100015_7_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving out PE, about what percentage of the provinces and territories shown are in the \"Fell by more than 5%\" class for the most recent month shown?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Leaving out PE, about what percentage of the provinces and territories shown are in the \"Fell by more than 5%\" class for the most recent month shown?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef _setup(data):\n    v = list(_classes(data).values())\n    c, n = v.count(3), len(v)\n    starts = [c - i for i in range(4) if c - i >= 0 and c - i + 3 <= n]\n    return c, n, choose(data, starts, salt=\"q7\")\n\n\ndef fill(data):\n    c, n, s = _setup(data)\n    return {f\"o{i}\": round(100 * (s + i) / n) for i in range(4)}\n\n\ndef answer(data):\n    c, n, s = _setup(data)\n    return \"ABCD\"[int(c - s)]\n"
+    },
+    {
+      "id": "25100015_7_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on ON, QC, NB, NS and NL in the most recent month shown, are more of these five in the two \"rose\" classes or in the two \"unchanged or fell\" classes? Answer \"rose\" or \"unchanged or fell\".",
+      "stem": "Focusing on ON, QC, NB, NS and NL in the most recent month shown, are more of these five in the two \"rose\" classes or in the two \"unchanged or fell\" classes? Answer \"rose\" or \"unchanged or fell\".",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    c = _classes(data)\n    east = [\"Ontario\", \"Quebec\", \"New Brunswick\", \"Nova Scotia\", \"Newfoundland and Labrador\"]\n    return \"rose\" if sum(c[g] <= 1 for g in east) >= 3 else \"unchanged or fell\"\n"
+    },
+    {
+      "id": "25100015_7_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the total electricity generation in ON, in megawatt hours, in the most recent month shown?",
+      "stem": "What was the total electricity generation in ON, in megawatt hours, in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "25100015_7_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "provinces and territories",
+      "scoring": "relative",
+      "text": "Based on the most recent month shown and counting all provinces and territories apart from PE, what is the difference between the number in the class with the most members and the number in the class with the fewest, ignoring any class that has no members?",
+      "stem": "Based on the most recent month shown and counting all provinces and territories apart from PE, what is the difference between the number in the class with the most members and the number in the class with the fewest, ignoring any class that has no members?",
+      "options": null,
+      "code": "def _classes(data):\n    a, b = data[\"period_start\"].min(), data[\"period_start\"].max()\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").drop(index=\"Prince Edward Island\")\n    def f(old, new):\n        c, lim = new - old, 0.05 * abs(old)\n        if c > 0:\n            return 0 if c > lim else 1\n        return 3 if -c > lim else 2\n    return {g: f(r[a], r[b]) for g, r in w.iterrows()}\n\n\ndef answer(data):\n    v = list(_classes(data).values())\n    counts = [v.count(k) for k in range(4) if v.count(k) > 0]\n    return float(max(counts) - min(counts))\n"
+    }
+  ]
+}

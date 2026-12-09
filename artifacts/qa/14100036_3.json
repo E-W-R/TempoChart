@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100036_3",
+  "table_id": "14100036",
+  "chart_type": "stacked_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "7bfa30eed3c9bc12a34887e52475d5a837e40fafd8f3f9db7d205965795d7c94",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "ratio",
+    "extreme_of_calculation",
+    "comparison",
+    "negated",
+    "either_or",
+    "conditional",
+    "trend",
+    "rank",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_3_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of persons",
+      "scoring": "span",
+      "text": "Within the most recent month's bar, what is the difference, in millions of persons, between the largest and the smallest hours-worked segments?",
+      "stem": "Within the most recent month's bar, what is the difference, in millions of persons, between the largest and the smallest hours-worked segments?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.max() - latest.min()) / 1000\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max()) / 1000\n"
+    },
+    {
+      "id": "14100036_3_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of all employed persons in the most recent month's bar worked exactly 40 h?",
+      "stem": "What percentage of all employed persons in the most recent month's bar worked exactly 40 h?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Actual hours worked\")[\"VALUE\"]\n    return float(v[\"40 hours\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "14100036_3_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the most recent month shown with the previous month, which hours-worked band gained the most employed persons?",
+      "stem": "Comparing the most recent month shown with the previous month, which hours-worked band gained the most employed persons?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"Actual hours worked\", values=\"VALUE\").sort_index()\n    d = (wide.iloc[-1] - wide.iloc[-2]).sort_values(ascending=False)\n    if d.iloc[0] <= 0 or d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "14100036_3_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the 35–39 h and 40 h segments together represented more than {t:.1f} million employed persons.",
+      "stem": "True or false: in the most recent month shown, the 35–39 h and 40 h segments together represented more than {t:.1f} million employed persons.",
+      "options": null,
+      "code": "def _v(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Actual hours worked\")[\"VALUE\"]\n    return float(v[\"35 to 39 hours\"] + v[\"40 hours\"]) / 1000\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.85, 0.92, 1.08, 1.15], salt=\"q4\"), 1)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100036_3_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bands",
+      "scoring": "relative",
+      "text": "How many of the eight hours-worked bands did not reach one-tenth of the total height of the most recent month's bar?",
+      "stem": "How many of the eight hours-worked bands did not reach one-tenth of the total height of the most recent month's bar?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v < v.sum() / 10).sum())\n"
+    },
+    {
+      "id": "14100036_3_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the upper part of the most recent month's bar, which segment is larger: 41–49 h or 50+ h?",
+      "stem": "Looking at the upper part of the most recent month's bar, which segment is larger: 41–49 h or 50+ h?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Actual hours worked\")[\"VALUE\"]\n    a, b = v[\"41 to 49 hours\"], v[\"50 hours or more\"]\n    if a == b:\n        return None\n    return \"41–49 h\" if a > b else \"50+ h\"\n"
+    },
+    {
+      "id": "14100036_3_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the largest segment of the most recent month's bar lost {d:.1f} million persons, with every other segment unchanged, would it still be larger than the 15–29 h segment?",
+      "stem": "If the largest segment of the most recent month's bar lost {d:.1f} million persons, with every other segment unchanged, would it still be larger than the 15–29 h segment?",
+      "options": null,
+      "code": "def _gap(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Actual hours worked\")[\"VALUE\"]\n    return float(v.max() - v[\"15 to 29 hours\"]) / 1000\n\n\ndef fill(data):\n    d = _gap(data) * choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q7\")\n    return {\"d\": max(0.1, round(d, 1))}\n\n\ndef answer(data):\n    gap = _gap(data)\n    d = fill(data)[\"d\"]\n    if gap <= 0 or gap == d:\n        return None\n    return \"Yes\" if gap > d else \"No\"\n"
+    },
+    {
+      "id": "14100036_3_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the 0 h segment in the most recent month shown compare with its own average over the last 12 months shown (including the most recent)?\nA) More than 20% above the average\nB) Within 20% of the average\nC) More than 20% below the average",
+      "stem": "How does the 0 h segment in the most recent month shown compare with its own average over the last 12 months shown (including the most recent)?",
+      "options": {
+        "A": "More than 20% above the average",
+        "B": "Within 20% of the average",
+        "C": "More than 20% below the average"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Actual hours worked\"].eq(\"0 hours\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    r = s.iloc[-1] / s.mean()\n    if r > 1.2:\n        return \"A\"\n    if r < 0.8:\n        return \"C\"\n    return \"B\"\n"
+    },
+    {
+      "id": "14100036_3_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the largest of the eight segments, where does the 30–34 h segment rank in the most recent month's bar?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth\nD) Seventh or eighth",
+      "stem": "Counting from the largest of the eight segments, where does the 30–34 h segment rank in the most recent month's bar?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth",
+        "D": "Seventh or eighth"
+      },
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Actual hours worked\")[\"VALUE\"]\n    x = v[\"30 to 34 hours\"]\n    if (v == x).sum() > 1:\n        return None\n    rank = int((v > x).sum()) + 1\n    return \"ABCD\"[(rank - 1) // 2]\n"
+    },
+    {
+      "id": "14100036_3_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of self-employed persons working 50+ h in the most recent month shown?",
+      "stem": "What was the number of self-employed persons working 50+ h in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

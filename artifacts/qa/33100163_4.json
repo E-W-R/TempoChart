@@ -1,0 +1,163 @@
+{
+  "chart_id": "33100163_4",
+  "table_id": "33100163",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "27827193603406fc8f77743c018b65fd8f553e68b7b3b1ca40c44dcb0b011717",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "trend",
+    "comparison",
+    "negated",
+    "conditional",
+    "range",
+    "ratio",
+    "either_or",
+    "extreme_of_calculation",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "33100163_4_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of the South Korean won in Canadian dollars in the most recent month shown?",
+      "stem": "What was the value of the South Korean won in Canadian dollars in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "33100163_4_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the first month shown to the most recent one, by about what percentage did the yen's value in Canadian dollars change?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "From the first month shown to the most recent one, by about what percentage did the yen's value in Canadian dollars change?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _opts(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    change = float((s.iloc[-1] / s.iloc[0] - 1) * 100)\n    return numeric_options(data, change, step=5, salt=\"q2\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_4_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, one yen was worth more than {t:.4f} Canadian dollars.",
+      "stem": "True or false: in the most recent month shown, one yen was worth more than {t:.4f} Canadian dollars.",
+      "options": null,
+      "code": "def fill(data):\n    v = float(data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1])\n    return {\"t\": round(v * choose(data, [0.92, 0.95, 1.05, 1.08], salt=\"q3\"), 4)}\n\n\ndef answer(data):\n    v = float(data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1])\n    return \"True\" if v > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "33100163_4_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that none of the 12 months just before the most recent month shown had a lower yen value than the most recent month?",
+      "stem": "Is it true that none of the 12 months just before the most recent month shown had a lower yen value than the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    last, low = s.iloc[-1], s.iloc[-13:-1].min()\n    if last == low:\n        return None\n    return \"Yes\" if low > last else \"No\"\n"
+    },
+    {
+      "id": "33100163_4_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the yen fell by {p:.0f}% from its value in the most recent month shown, would it be below the lowest value on the chart?",
+      "stem": "If the yen fell by {p:.0f}% from its value in the most recent month shown, would it be below the lowest value on the chart?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    need = float((1 - s.min() / s.iloc[-1]) * 100)\n    return {\"p\": max(1, round(need + choose(data, [-4, -2, 2, 4], salt=\"q5\")))}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    new = s.iloc[-1] * (1 - fill(data)[\"p\"] / 100)\n    return \"Yes\" if new < s.min() else \"No\"\n"
+    },
+    {
+      "id": "33100163_4_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars per yen",
+      "scoring": "span",
+      "text": "Over the last 24 months shown, up to and including the most recent one, how far apart were the yen's highest and lowest values?",
+      "stem": "Over the last 24 months shown, up to and including the most recent one, how far apart were the yen's highest and lowest values?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-24:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "33100163_4_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Compared with the highest point reached on the chart, what percentage of that peak value was the yen worth in the most recent month shown?",
+      "stem": "Compared with the highest point reached on the chart, what percentage of that peak value was the yen worth in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.max() * 100)\n"
+    },
+    {
+      "id": "33100163_4_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering all months from the first shown to the most recent, is the yen's most recent level closer to the highest value or the lowest value?",
+      "stem": "Considering all months from the first shown to the most recent, is the yen's most recent level closer to the highest value or the lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    up, down = s.max() - s.iloc[-1], s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "33100163_4_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these earlier months had a yen value that differed most, in either direction, from the value in the most recent month shown?\nA) The same month one year earlier\nB) The same month two years earlier\nC) The same month three years earlier\nD) The first month shown",
+      "stem": "Which of these earlier months had a yen value that differed most, in either direction, from the value in the most recent month shown?",
+      "options": {
+        "A": "The same month one year earlier",
+        "B": "The same month two years earlier",
+        "C": "The same month three years earlier",
+        "D": "The first month shown"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    last = s.iloc[-1]\n    gaps = [abs(last - s.iloc[i]) for i in (-13, -25, -37, 0)]\n    top = sorted(gaps)\n    if top[-1] == top[-2]:\n        return None\n    return \"ABCD\"[gaps.index(top[-1])]\n"
+    },
+    {
+      "id": "33100163_4_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the highest (1 = highest), what rank does the most recent month hold for the yen's value among the last 12 months shown?",
+      "stem": "Counting from the highest (1 = highest), what rank does the most recent month hold for the yen's value among the last 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    last = s.iloc[-1]\n    if (s.iloc[:-1] == last).any():\n        return None\n    return float((s > last).sum() + 1)\n"
+    }
+  ]
+}

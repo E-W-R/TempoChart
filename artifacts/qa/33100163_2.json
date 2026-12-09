@@ -1,0 +1,163 @@
+{
+  "chart_id": "33100163_2",
+  "table_id": "33100163",
+  "chart_type": "multi_line",
+  "time_mode": "time_axis",
+  "chart_sha256": "4bda0931fac696f4b91e34498ecda979ad81fb81fd63859bd95a036b52a514f2",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "rank",
+    "trend",
+    "conditional",
+    "comparison",
+    "negated",
+    "ratio",
+    "not_applicable",
+    "extreme_of_calculation",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "33100163_2_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars",
+      "scoring": "span",
+      "text": "In the most recent month shown, what is the difference, in Canadian dollars, between the highest and the lowest of the four lines?",
+      "stem": "In the most recent month shown, what is the difference, in Canadian dollars, between the highest and the lowest of the four lines?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "33100163_2_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these is closest to the value of the second-highest line in the most recent month shown?\nA) ${o0:.2f}\nB) ${o1:.2f}\nC) ${o2:.2f}\nD) ${o3:.2f}",
+      "stem": "Which of these is closest to the value of the second-highest line in the most recent month shown?",
+      "options": {
+        "A": "${o0:.2f}",
+        "B": "${o1:.2f}",
+        "C": "${o2:.2f}",
+        "D": "${o3:.2f}"
+      },
+      "code": "def _value(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.sort_values(ascending=False).iloc[1])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _value(data), step=0.06, salt=\"q2\", ndigits=2)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _value(data), step=0.06, salt=\"q2\", ndigits=2)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_2_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: from the first month shown to the most recent one, the Euro rose by more than ${d:.2f}.",
+      "stem": "True or false: from the first month shown to the most recent one, the Euro rose by more than ${d:.2f}.",
+      "options": null,
+      "code": "def _change(data):\n    s = data[data[\"Type of currency\"].eq(\"European euro, monthly average\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    f = choose(data, [0.6, 0.8, 1.2, 1.4], salt=\"q3\")\n    return {\"d\": max(0.01, round(abs(_change(data)) * f, 2))}\n\n\ndef answer(data):\n    return \"True\" if _change(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "33100163_2_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars per unit of currency",
+      "scoring": "relative",
+      "text": "Excluding whichever currency is highest in the most recent month shown, what is the average value of the remaining three in that month?",
+      "stem": "Excluding whichever currency is highest in the most recent month shown, what is the average value of the remaining three in that month?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.sort_values().iloc[:-1].mean())\n"
+    },
+    {
+      "id": "33100163_2_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars",
+      "scoring": "span",
+      "text": "Compare the Swiss franc's value in the most recent month shown with the U.K. pound's value in the first month shown: by how many Canadian dollars do they differ, in absolute terms?",
+      "stem": "Compare the Swiss franc's value in the most recent month shown with the U.K. pound's value in the first month shown: by how many Canadian dollars do they differ, in absolute terms?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")\n    chf = d[d[\"Type of currency\"].eq(\"Swiss franc, monthly average\")][\"VALUE\"].iloc[-1]\n    gbp = d[d[\"Type of currency\"].eq(\"U.K. pound sterling, monthly average\")][\"VALUE\"].iloc[0]\n    return float(abs(chf - gbp))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "33100163_2_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that the U.K. pound's value in the most recent month shown is not more than ${d:.2f} above its lowest value between the first month shown and the most recent one?",
+      "stem": "Is it true that the U.K. pound's value in the most recent month shown is not more than ${d:.2f} above its lowest value between the first month shown and the most recent one?",
+      "options": null,
+      "code": "def _gap(data):\n    s = data[data[\"Type of currency\"].eq(\"U.K. pound sterling, monthly average\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.min())\n\n\ndef fill(data):\n    f = choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q6\")\n    return {\"d\": max(0.02, round(_gap(data) * f, 2))}\n\n\ndef answer(data):\n    return \"No\" if _gap(data) > fill(data)[\"d\"] else \"Yes\"\n"
+    },
+    {
+      "id": "33100163_2_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the most recent month shown, the U.S. dollar's value is about what percentage of the U.K. pound's value?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Focusing on the most recent month shown, the U.S. dollar's value is about what percentage of the U.K. pound's value?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _share(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of currency\")[\"VALUE\"]\n    return float(100 * v[\"U.S. dollar, monthly average\"] / v[\"U.K. pound sterling, monthly average\"])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _share(data), step=5, salt=\"q7\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _share(data), step=5, salt=\"q7\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_2_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of the Australian dollar, in Canadian dollars per unit, in the most recent month shown?",
+      "stem": "What was the value of the Australian dollar, in Canadian dollars per unit, in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "33100163_2_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Measured in Canadian dollars, which currency's value in the most recent month shown is furthest below its own highest value from the first month shown to the most recent one?",
+      "stem": "Measured in Canadian dollars, which currency's value in the most recent month shown is furthest below its own highest value from the first month shown to the most recent one?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Type of currency\", values=\"VALUE\").sort_index()\n    g = (w.max() - w.iloc[-1]).sort_values(ascending=False)\n    if np.isclose(g.iloc[0], g.iloc[1], atol=1e-9):\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "33100163_2_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, is the Swiss franc closer in value to the U.K. pound line or the Euro line?",
+      "stem": "In the most recent month shown, is the Swiss franc closer in value to the U.K. pound line or the Euro line?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Type of currency\")[\"VALUE\"]\n    c = v[\"Swiss franc, monthly average\"]\n    p = abs(v[\"U.K. pound sterling, monthly average\"] - c)\n    e = abs(v[\"European euro, monthly average\"] - c)\n    if np.isclose(p, e, atol=1e-9):\n        return None\n    return \"the U.K. pound line\" if p < e else \"the Euro line\"\n"
+    }
+  ]
+}

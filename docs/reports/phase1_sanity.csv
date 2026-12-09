@@ -1,0 +1,26 @@
+table_id,title,frequency,first_period,latest_period,schema_latest_period,series_total,series_eligible,schema_tokens,suppressed_share,scalar_factors,latest@latest,series_at_latest@latest,latest@post_cutoff,series_at_latest@post_cutoff,latest@pre_cutoff,series_at_latest@pre_cutoff,flags
+10100132,"Fisher commodity price index, United States dollar terms, Bank of Canada, monthly",monthly,1972-01,2026-11,2026-10,7,7,240,0.0,units,2026-11,7,2026-03,7,2025-03,7,SCHEMA_OUTDATED
+10100108,"Bank of Canada, assets and liabilities, at month-end",monthly,1935-01,2026-10,2026-10,48,32,591,0.068,millions,2026-10,32,2026-02,32,2025-02,32,
+10100127,"Canada's official international reserves, millions of United States dollars, Bank of Canada, monthly",monthly,1951-01,2026-11,2026-10,7,7,311,0.0,millions,2026-11,7,2026-03,7,2025-03,7,SCHEMA_OUTDATED
+33100163,"Monthly average foreign exchange rates in Canadian dollars, Bank of Canada",monthly,1981-05,2026-11,2026-10,27,21,397,0.08,units,2026-11,21,2026-03,21,2025-03,21,SCHEMA_OUTDATED
+14100017,"Labour force characteristics by gender and detailed age group, monthly, unadjusted for seasonality",monthly,1976-01,2026-11,2026-10,7260,6968,546,0.033,thousands;units,2026-11,6965,2026-03,6968,2025-03,6968,SCHEMA_OUTDATED INCOMPLETE@latest
+14100223,"Employment and average weekly earnings (including overtime) for all employees by province and territory, monthly, seasonally adjusted",monthly,2001-01,2026-09,2026-08,756,569,674,0.188,units,2026-09,569,2026-01,569,2025-01,569,SCHEMA_OUTDATED
+14100036,"Actual hours worked by industry, monthly, unadjusted for seasonality",monthly,1987-01,2026-11,2026-10,22476,14169,701,0.227,thousands;units,2026-11,14144,2026-03,14169,2025-03,14169,SCHEMA_OUTDATED INCOMPLETE@latest
+14100058,"Unemployment by type of work sought and search method, monthly, unadjusted for seasonality",monthly,1976-01,2026-11,2026-10,3861,2147,533,0.337,thousands,2026-11,2142,2026-03,2147,2025-03,2147,SCHEMA_OUTDATED INCOMPLETE@latest
+14100125,"Reason for leaving job during previous year, monthly, unadjusted for seasonality",monthly,1976-01,2026-11,2026-10,9009,4757,489,0.335,thousands,2026-11,4751,2026-03,4757,2025-03,4757,SCHEMA_OUTDATED INCOMPLETE@latest
+14100065,"Employee wages by job permanency and union coverage, monthly, unadjusted for seasonality",monthly,1997-01,2026-11,2026-10,5940,5870,487,0.005,thousands;units,2026-11,5870,2026-03,5870,2025-03,5870,SCHEMA_OUTDATED
+16100011,"Manufacturing sales, by industry for 15 Selected Census Metropolitan Areas",monthly,2009-01,2026-09,2026-09,930,232,631,0.363,thousands,2026-09,232,2026-01,232,2025-01,232,
+18100205,"New housing price index, monthly",monthly,1981-01,2026-10,2026-10,120,120,545,0.164,units,2026-10,120,2026-02,120,2025-02,120,
+18100266,"Industrial product price index, by product, monthly",monthly,1956-01,2026-10,2026-10,394,380,1124,0.002,units,2026-10,380,2026-02,380,2025-02,380,
+18100001,"Monthly average retail prices for gasoline and fuel oil, by geography",monthly,1979-01,2026-10,2026-10,70,70,446,0.0,units,2026-10,70,2026-02,70,2025-02,70,
+18100004,"Consumer Price Index, monthly, not seasonally adjusted",monthly,1914-01,2026-10,2026-10,2005,1990,914,0.0,units,2026-10,1990,2026-02,1990,2025-02,1990,
+18100245,Monthly average retail prices for selected products,monthly,2017-01,2026-10,2026-09,1308,1209,680,0.0,units,2026-10,1209,2026-02,1209,2025-02,1209,SCHEMA_OUTDATED
+20100085,"New motor vehicle sales, monthly",monthly,1946-01,2026-09,2026-09,374,318,471,0.125,thousands;units,2026-09,318,2026-01,318,2025-01,318,
+23100312,Screened passenger traffic at the largest airports in Canada,monthly,2019-01,2026-10,2026-09,54,53,389,0.0,units,2026-10,53,2026-02,53,2025-02,53,SCHEMA_OUTDATED
+24100050,"Non-resident visitors entering Canada, by country of residence",monthly,1972-01,2026-09,2026-08,2802,1138,539,0.215,units,2026-09,1138,2026-01,1138,2025-01,1138,SCHEMA_OUTDATED
+25100015,"Electric power generation, monthly generation by type of electricity",monthly,2008-01,2026-09,2026-08,458,346,522,0.235,units,2026-09,346,2026-01,346,2025-01,346,SCHEMA_OUTDATED
+23100079,"Operating and financial statistics for major Canadian airlines, monthly",monthly,1981-01,2026-09,2026-08,7,7,337,0.112,thousands;units,2026-09,7,2026-01,7,2025-01,7,SCHEMA_OUTDATED
+36100639,Credit liabilities of households,monthly,1990-01,2026-09,2026-09,100,100,691,0.014,millions,2026-09,100,2026-01,100,2025-01,100,
+20100056,Monthly retail trade sales by province and territory,monthly,2017-01,2026-09,2026-09,738,619,831,0.129,thousands,2026-09,619,2026-01,619,2025-01,619,
+14100021,"Unemployment rate, participation rate, and employment rate by type of student during school months, monthly, unadjusted for seasonality",monthly,1976-01,2026-11,2026-10,8250,6682,541,0.41,thousands;units,2026-11,6659,2026-03,6682,2025-03,6682,SCHEMA_OUTDATED INCOMPLETE@latest
+14100471,"Labour force characteristics of immigrants, three-month moving average, unadjusted for seasonality",monthly,2006-03,2026-11,2026-10,3816,3708,632,0.046,units,2026-11,3706,2026-03,3708,2025-03,3708,SCHEMA_OUTDATED INCOMPLETE@latest

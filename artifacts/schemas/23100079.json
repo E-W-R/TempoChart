@@ -1,0 +1,138 @@
+{
+  "table_id": "23100079",
+  "built_at": "2026-11-21T02:54:42+00:00",
+  "data_latest_period": "2026-08",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-01-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 7,
+    "n_series_eligible": 7,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "23100079",
+    "title": "Operating and financial statistics for major Canadian airlines, monthly",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Operational and financial statistics",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Dollars",
+        "scalar_factor": "thousands"
+      },
+      {
+        "uom": "Litres",
+        "scalar_factor": "thousands"
+      },
+      {
+        "uom": "Number",
+        "scalar_factor": "thousands"
+      },
+      {
+        "uom": "Percent",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": "Operational and financial statistics",
+    "default_unit": "Number (thousands)",
+    "n_series": 7,
+    "n_combinations": 7,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 45.7,
+      "series_years": {
+        "min": 11.7,
+        "p25": 11.7,
+        "median": 45.7,
+        "p75": 45.7,
+        "max": 45.7
+      },
+      "series_periods": {
+        "min": 140,
+        "p25": 140,
+        "median": 548,
+        "p75": 548,
+        "max": 548
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Operational and financial statistics",
+        "n_members": 7,
+        "members": [
+          {
+            "name": "Passengers",
+            "depth": 0,
+            "unit": "Number (thousands)"
+          },
+          {
+            "name": "Passenger-kilometres",
+            "depth": 0,
+            "unit": "Number (thousands)"
+          },
+          {
+            "name": "Available seat-kilometres",
+            "depth": 0,
+            "unit": "Number (thousands)",
+            "history_years": 12
+          },
+          {
+            "name": "Load factor",
+            "depth": 0,
+            "unit": "Percent",
+            "history_years": 12
+          },
+          {
+            "name": "Hours flown",
+            "depth": 0,
+            "unit": "Number (thousands)"
+          },
+          {
+            "name": "Turbo fuel consumed",
+            "depth": 0,
+            "unit": "Litres (thousands)"
+          },
+          {
+            "name": "Total operating revenues",
+            "depth": 0,
+            "unit": "Dollars (thousands)",
+            "history_years": 12
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    11743,
+    11744,
+    11747,
+    11748,
+    11749,
+    107645152,
+    107645153
+  ]
+}

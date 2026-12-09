@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100245_9",
+  "table_id": "18100245",
+  "chart_type": "bubble",
+  "time_mode": "latest_period",
+  "chart_sha256": "49285c522127ebb32f8223af93d6a9d4e2642bde3d3e7d8cb39d4b9069735206",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "range",
+    "ratio",
+    "rank",
+    "conditional",
+    "either_or",
+    "negated",
+    "not_applicable",
+    "extreme_of_calculation",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100245_9_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: chicken breasts in Alberta cost more than ${t:,.2f} per kg in the chart.",
+      "stem": "True or false: chicken breasts in Alberta cost more than ${t:,.2f} per kg in the chart.",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Products\"].eq(\"Chicken breasts, per kilogram\")].set_index(\"GEO\")[\"VALUE\"]\n    f = choose(data, [-0.14, -0.08, 0.08, 0.14], salt=\"q1\")\n    return {\"t\": round(float(s[\"Alberta\"] + f * (s.max() - s.min())), 2)}\n\n\ndef answer(data):\n    s = data[data[\"Products\"].eq(\"Chicken breasts, per kilogram\")].set_index(\"GEO\")[\"VALUE\"]\n    return \"True\" if s[\"Alberta\"] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100245_9_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars per kg",
+      "scoring": "span",
+      "text": "How many dollars per kg separate the most expensive and the cheapest salmon among the nine provinces shown?",
+      "stem": "How many dollars per kg separate the most expensive and the cheapest salmon among the nine provinces shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Salmon, per kilogram\")][\"VALUE\"]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = data[data[\"Products\"].eq(\"Salmon, per kilogram\")][\"VALUE\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "18100245_9_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on bubble area, the highest potato price among the provinces shown is how many times the lowest one?",
+      "stem": "Based on bubble area, the highest potato price among the provinces shown is how many times the lowest one?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Potatoes, 4.54 kilograms\")][\"VALUE\"]\n    return float(s.max() / s.min())\n"
+    },
+    {
+      "id": "18100245_9_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the four provinces listed below, which one has the second-highest salmon price in the chart?\nA) Nova Scotia\nB) Quebec\nC) Ontario\nD) British Columbia",
+      "stem": "Among the four provinces listed below, which one has the second-highest salmon price in the chart?",
+      "options": {
+        "A": "Nova Scotia",
+        "B": "Quebec",
+        "C": "Ontario",
+        "D": "British Columbia"
+      },
+      "code": "def answer(data):\n    opts = [\"Nova Scotia\", \"Quebec\", \"Ontario\", \"British Columbia\"]\n    s = data[data[\"Products\"].eq(\"Salmon, per kilogram\")].set_index(\"GEO\")[\"VALUE\"]\n    s = s[opts].sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1] or s.iloc[1] == s.iloc[2]:\n        return None\n    return \"ABCD\"[opts.index(s.index[1])]\n"
+    },
+    {
+      "id": "18100245_9_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If salmon in the province where it is cheapest rose by ${d:,.2f} per kg, would it cost more there than the current average of the nine provinces' salmon prices shown?",
+      "stem": "If salmon in the province where it is cheapest rose by ${d:,.2f} per kg, would it cost more there than the current average of the nine provinces' salmon prices shown?",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Products\"].eq(\"Salmon, per kilogram\")][\"VALUE\"]\n    f = choose(data, [0.65, 0.8, 1.2, 1.35], salt=\"q5\")\n    return {\"d\": round(float((s.mean() - s.min()) * f), 2)}\n\n\ndef answer(data):\n    s = data[data[\"Products\"].eq(\"Salmon, per kilogram\")][\"VALUE\"]\n    return \"Yes\" if s.min() + fill(data)[\"d\"] > s.mean() else \"No\"\n"
+    },
+    {
+      "id": "18100245_9_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the price of chicken breasts in Saskatchewan closer to the highest price or the lowest price of chicken breasts among the provinces shown?",
+      "stem": "Is the price of chicken breasts in Saskatchewan closer to the highest price or the lowest price of chicken breasts among the provinces shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Chicken breasts, per kilogram\")].set_index(\"GEO\")[\"VALUE\"]\n    up = s.max() - s[\"Saskatchewan\"]\n    down = s[\"Saskatchewan\"] - s.min()\n    if up == down:\n        return None\n    return \"the highest price\" if up < down else \"the lowest price\"\n"
+    },
+    {
+      "id": "18100245_9_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the nine provinces shown do not have a chicken breast price above ${t:,.2f} per kg?",
+      "stem": "How many of the nine provinces shown do not have a chicken breast price above ${t:,.2f} per kg?",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Products\"].eq(\"Chicken breasts, per kilogram\")][\"VALUE\"]\n    v = sorted(float(x) for x in s)\n    ks = sorted(range(1, len(v) - 2), key=lambda i: v[i + 1] - v[i], reverse=True)[:3]\n    k = choose(data, ks, salt=\"q7\")\n    return {\"t\": round((v[k] + v[k + 1]) / 2, 2)}\n\n\ndef answer(data):\n    s = data[data[\"Products\"].eq(\"Chicken breasts, per kilogram\")][\"VALUE\"]\n    return float((s <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "18100245_9_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the price of salmon per kg in Prince Edward Island in the chart?",
+      "stem": "What is the price of salmon per kg in Prince Edward Island in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_9_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For each province, take the salmon price minus the chicken breast price, both per kg. What is the largest such gap among the provinces shown?\nA) ${o0:,.2f}\nB) ${o1:,.2f}\nC) ${o2:,.2f}\nD) ${o3:,.2f}",
+      "stem": "For each province, take the salmon price minus the chicken breast price, both per kg. What is the largest such gap among the provinces shown?",
+      "options": {
+        "A": "${o0:,.2f}",
+        "B": "${o1:,.2f}",
+        "C": "${o2:,.2f}",
+        "D": "${o3:,.2f}"
+      },
+      "code": "def _opts(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    v = float((w[\"Salmon, per kilogram\"] - w[\"Chicken breasts, per kilogram\"]).max())\n    step = max(0.5, round(abs(v) * 0.12, 1))\n    return numeric_options(data, v, step=step, n=4, salt=\"q9\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100245_9_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which has the more expensive chicken breasts: the province with the largest bubble or the province with the smallest bubble?",
+      "stem": "Which has the more expensive chicken breasts: the province with the largest bubble or the province with the smallest bubble?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    p = w[\"Potatoes, 4.54 kilograms\"]\n    if (p == p.max()).sum() > 1 or (p == p.min()).sum() > 1:\n        return None\n    c = w[\"Chicken breasts, per kilogram\"]\n    a, b = c[p.idxmax()], c[p.idxmin()]\n    if a == b:\n        return None\n    return \"the province with the largest bubble\" if a > b else \"the province with the smallest bubble\"\n"
+    }
+  ]
+}

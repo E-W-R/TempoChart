@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100205_9",
+  "table_id": "18100205",
+  "chart_type": "histogram",
+  "time_mode": "latest_period",
+  "chart_sha256": "7b7cc2785edb8b47b607df3b1da0752411a488a25b62a4daf67160468ddf3fe2",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "rank",
+    "extreme_of_calculation",
+    "extreme_of_calculation",
+    "not_applicable",
+    "comparison",
+    "either_or",
+    "negated",
+    "ratio",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_9_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "urban areas",
+      "scoring": "relative",
+      "text": "Leaving out the tallest bar and any empty bins, what is the average number of urban areas per bar among the remaining bars in the chart?",
+      "stem": "Leaving out the tallest bar and any empty bins, what is the average number of urban areas per bar among the remaining bars in the chart?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _hist(data)\n    rest = sorted(int(x) for x in c if x > 0)[:-1]\n    if not rest:\n        return None\n    return float(sum(rest) / len(rest))\n"
+    },
+    {
+      "id": "18100205_9_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If the urban areas in the chart are ranked from the highest index to the lowest, which bin contains the area ranked eighth?\nA) {a0:g} to {b0:g}\nB) {a1:g} to {b1:g}\nC) {a2:g} to {b2:g}\nD) {a3:g} to {b3:g}",
+      "stem": "If the urban areas in the chart are ranked from the highest index to the lowest, which bin contains the area ranked eighth?",
+      "options": {
+        "A": "{a0:g} to {b0:g}",
+        "B": "{a1:g} to {b1:g}",
+        "C": "{a2:g} to {b2:g}",
+        "D": "{a3:g} to {b3:g}"
+      },
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef _pick(data):\n    edges, c = _hist(data)\n    n = len(c)\n    total, k = 0, n\n    while total < 8:\n        k -= 1\n        total += int(c[k])\n    starts = list(range(max(0, k - 3), min(k, n - 4) + 1))\n    s = choose(data, starts, salt=\"q2\")\n    return edges, s, k\n\n\ndef fill(data):\n    edges, s, _ = _pick(data)\n    d = {}\n    for i in range(4):\n        d[f\"a{i}\"] = float(edges[s + i])\n        d[f\"b{i}\"] = float(edges[s + i + 1])\n    return d\n\n\ndef answer(data):\n    _, s, k = _pick(data)\n    return \"ABCD\"[k - s]\n"
+    },
+    {
+      "id": "18100205_9_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "urban areas",
+      "scoring": "span",
+      "text": "Moving across the chart one bin at a time and counting an empty bin as zero, what is the largest absolute difference in the number of urban areas between two neighbouring bins?",
+      "stem": "Moving across the chart one bin at a time and counting an empty bin as zero, what is the largest absolute difference in the number of urban areas between two neighbouring bins?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _hist(data)\n    return float(np.abs(np.diff(c)).max())\n\n\ndef span(data):\n    _, c = _hist(data)\n    return float(c.max())\n"
+    },
+    {
+      "id": "18100205_9_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "urban areas",
+      "scoring": "relative",
+      "text": "Consider every set of three consecutive bins along the axis. How many urban areas does the fullest such set hold in total?",
+      "stem": "Consider every set of three consecutive bins along the axis. How many urban areas does the fullest such set hold in total?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _hist(data)\n    return float(max(c[i:i + 3].sum() for i in range(len(c) - 2)))\n"
+    },
+    {
+      "id": "18100205_9_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the most common bin of the house-only price index across the urban areas in the chart?",
+      "stem": "What is the most common bin of the house-only price index across the urban areas in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_9_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, more urban areas are in the bins to the right of {e:g} on the index axis than in the bins to the left of it.",
+      "stem": "True or false: in the chart, more urban areas are in the bins to the right of {e:g} on the index axis than in the bins to the left of it.",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef _edge(data):\n    edges, c = _hist(data)\n    idx = range(1, len(c))\n    low = [i for i in idx if c[:i].sum() < c[i:].sum()]\n    high = [i for i in idx if c[:i].sum() > c[i:].sum()]\n    return choose(data, low[-1:] + high[:1], salt=\"q6\")\n\n\ndef fill(data):\n    edges, _ = _hist(data)\n    return {\"e\": float(edges[_edge(data)])}\n\n\ndef answer(data):\n    _, c = _hist(data)\n    i = _edge(data)\n    return \"True\" if c[i:].sum() > c[:i].sum() else \"False\"\n"
+    },
+    {
+      "id": "18100205_9_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which account for more of the urban areas in the chart: the two tallest bars combined or all the other bars combined?",
+      "stem": "Which account for more of the urban areas in the chart: the two tallest bars combined or all the other bars combined?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _hist(data)\n    s = np.sort(c)\n    two, rest = int(s[-2:].sum()), int(s[:-2].sum())\n    if two == rest:\n        return None\n    return \"the two tallest bars combined\" if two > rest else \"all the other bars combined\"\n"
+    },
+    {
+      "id": "18100205_9_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at every bin between the first and last tick marks of the index axis, is it true that none of them is empty?",
+      "stem": "Looking at every bin between the first and last tick marks of the index axis, is it true that none of them is empty?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _hist(data)\n    return \"Yes\" if (c > 0).all() else \"No\"\n"
+    },
+    {
+      "id": "18100205_9_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting every bin on the axis, including any empty ones, what share of all the urban areas in the chart falls in the four rightmost bins?\nA) Less than 15%\nB) At least 15% but less than 25%\nC) At least 25% but less than 40%\nD) 40% or more",
+      "stem": "Counting every bin on the axis, including any empty ones, what share of all the urban areas in the chart falls in the four rightmost bins?",
+      "options": {
+        "A": "Less than 15%",
+        "B": "At least 15% but less than 25%",
+        "C": "At least 25% but less than 40%",
+        "D": "40% or more"
+      },
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    _, c = _hist(data)\n    share = c[-4:].sum() / c.sum() * 100\n    return \"A\" if share < 15 else \"B\" if share < 25 else \"C\" if share < 40 else \"D\"\n"
+    },
+    {
+      "id": "18100205_9_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Focusing on the bars at least half as tall as the tallest bar (the tallest included), how many index points separate the left edge of the leftmost such bar from the right edge of the rightmost one?",
+      "stem": "Focusing on the bars at least half as tall as the tallest bar (the tallest included), how many index points separate the left edge of the leftmost such bar from the right edge of the rightmost one?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _hist(data):\n    v = data[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi - lo < 1e-9:\n        lo, hi = lo - 0.5, hi + 0.5\n    best = None\n    k = math.floor(math.log10(hi - lo))\n    for p in range(k - 3, k + 2):\n        for m in (1, 2, 2.5, 5):\n            step = m * 10.0 ** p\n            a, b = math.floor(lo / step), math.ceil(hi / step)\n            n = b - a\n            if 6 <= n <= 14 and (best is None or abs(n - 9) < best[0]):\n                best = (abs(n - 9), step, a, b)\n    _, step, a, b = best\n    edges = np.round(step * np.arange(a, b + 1), 6)\n    return edges, np.histogram(v, bins=edges)[0]\n\n\ndef answer(data):\n    edges, c = _hist(data)\n    idx = np.flatnonzero(2 * c >= c.max())\n    return float(edges[idx[-1] + 1] - edges[idx[0]])\n\n\ndef span(data):\n    edges, _ = _hist(data)\n    return float(edges[-1] - edges[0])\n"
+    }
+  ]
+}

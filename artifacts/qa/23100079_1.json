@@ -1,0 +1,168 @@
+{
+  "chart_id": "23100079_1",
+  "table_id": "23100079",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "bf08be98bec64e54aab420a79e2cb1f33549ae3e27be2c836c64628d33f1e13a",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "range",
+    "rank",
+    "comparison",
+    "conditional",
+    "either_or",
+    "trend",
+    "negated",
+    "not_applicable",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_1_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Consider the last four year-to-year changes on the line, ending at the most recent year shown. Which of them was the smallest in absolute size?\nA) From the previous year to the most recent year\nB) From two years before to one year before the most recent year\nC) From three years before to two years before the most recent year\nD) From four years before to three years before the most recent year",
+      "stem": "Consider the last four year-to-year changes on the line, ending at the most recent year shown. Which of them was the smallest in absolute size?",
+      "options": {
+        "A": "From the previous year to the most recent year",
+        "B": "From two years before to one year before the most recent year",
+        "C": "From three years before to two years before the most recent year",
+        "D": "From four years before to three years before the most recent year"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    if len(v) < 5:\n        return None\n    c = [abs(v[-1 - i] - v[-2 - i]) for i in range(4)]\n    s = sorted(c)\n    if s[0] == s[1]:\n        return None\n    return \"ABCD\"[c.index(s[0])]\n"
+    },
+    {
+      "id": "23100079_1_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of passengers",
+      "scoring": "span",
+      "text": "Over the last 10 years shown, ending with the most recent one, how far apart were the highest and lowest passenger counts, in millions?",
+      "stem": "Over the last 10 years shown, ending with the most recent one, how far apart were the highest and lowest passenger counts, in millions?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(10) / 1000.0\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"] / 1000.0\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "23100079_1_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the last 10 years shown, including the most recent one, what is the third-highest number of passengers?\nA) {o0:.1f} million\nB) {o1:.1f} million\nC) {o2:.1f} million\nD) {o3:.1f} million",
+      "stem": "Focusing on the last 10 years shown, including the most recent one, what is the third-highest number of passengers?",
+      "options": {
+        "A": "{o0:.1f} million",
+        "B": "{o1:.1f} million",
+        "C": "{o2:.1f} million",
+        "D": "{o3:.1f} million"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(10) / 1000.0\n    x = float(v.sort_values(ascending=False).iloc[2])\n    return numeric_options(data, x, step=0.4, salt=\"q3\", ndigits=1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_1_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of passengers in the most recent year shown was more than {d:.1f} million above the dashed line marking the first year's level.",
+      "stem": "True or false: the number of passengers in the most recent year shown was more than {d:.1f} million above the dashed line marking the first year's level.",
+      "options": null,
+      "code": "def _diff(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1000.0\n    return float(v.iloc[-1] - v.iloc[0])\n\n\ndef fill(data):\n    return {\"d\": round(_diff(data) * choose(data, [0.85, 0.93, 1.07, 1.15], salt=\"q4\"), 1)}\n\n\ndef answer(data):\n    return \"True\" if _diff(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "23100079_1_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "millions of passengers",
+      "scoring": "relative",
+      "text": "Taking the last six years shown, up to and including the most recent, and excluding the one with the fewest passengers, what is the average passenger count of the remaining five, in millions?",
+      "stem": "Taking the last six years shown, up to and including the most recent, and excluding the one with the fewest passengers, what is the average passenger count of the remaining five, in millions?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(6) / 1000.0\n    return float(v.sort_values().iloc[1:].mean())\n"
+    },
+    {
+      "id": "23100079_1_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the dashed first-year level, is the most recent passenger count closer to three times or four times that level?",
+      "stem": "Compared with the dashed first-year level, is the most recent passenger count closer to three times or four times that level?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    r = float(v.iloc[-1] / v.iloc[0])\n    if r == 3.5:\n        return None\n    return \"three times\" if r < 3.5 else \"four times\"\n"
+    },
+    {
+      "id": "23100079_1_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Counting the last 10 year-to-year changes, the final one being from the previous year to the most recent year shown, how many were increases?",
+      "stem": "Counting the last 10 year-to-year changes, the final one being from the previous year to the most recent year shown, how many were increases?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 11:\n        return None\n    return float((v.diff().tail(10) > 0).sum())\n"
+    },
+    {
+      "id": "23100079_1_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that none of the earlier years shown had a higher number of passengers than the most recent year?",
+      "stem": "Is it true that none of the earlier years shown had a higher number of passengers than the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    m = v.iloc[:-1].max()\n    if m == v.iloc[-1]:\n        return None\n    return \"Yes\" if m < v.iloc[-1] else \"No\"\n"
+    },
+    {
+      "id": "23100079_1_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the load factor of major Canadian airlines in the most recent year shown?",
+      "stem": "What was the load factor of major Canadian airlines in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100079_1_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the last two points of the line, by about what percentage did the number of passengers change from the previous year to the most recent year shown?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "Based on the last two points of the line, by about what percentage did the number of passengers change from the previous year to the most recent year shown?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    p = float((v.iloc[-1] / v.iloc[-2] - 1) * 100)\n    return numeric_options(data, p, step=5, salt=\"q10\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

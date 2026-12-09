@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100108_7",
+  "table_id": "10100108",
+  "chart_type": "diverging_bar",
+  "time_mode": "two_period",
+  "chart_sha256": "1099bfb1577b0a4c1ca0317dc12c5d79f8498fa66013d0129126c9a70bf81144",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "negated",
+    "comparison",
+    "not_applicable",
+    "trend",
+    "ratio",
+    "extreme_of_calculation",
+    "conditional",
+    "range",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_7_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the year to the most recent month shown, which changed more in absolute size, regardless of direction: Canada bonds, 3 years or less or Payments Canada member deposits?",
+      "stem": "Over the year to the most recent month shown, which changed more in absolute size, regardless of direction: Canada bonds, 3 years or less or Payments Canada member deposits?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] - w[w.columns.min()]) / 1000.0).abs()\n    a = c[\"Government of Canada, bonds, 3 years and under\"]\n    b = c[\"Canadian dollar deposits, members of Payments Canada\"]\n    if a == b:\n        return None\n    return \"Canada bonds, 3 years or less\" if a > b else \"Payments Canada member deposits\"\n"
+    },
+    {
+      "id": "10100108_7_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: for the year ending in the most recent month shown, no liability item has a longer bar, in either direction, than the longest bar among the asset items.",
+      "stem": "True or false: for the year ending in the most recent month shown, no liability item has a longer bar, in either direction, than the longest bar among the asset items.",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] - w[w.columns.min()]) / 1000.0).abs()\n    liab = [\"Total, notes in circulation\", \"Canadian dollar deposits, Government of Canada\",\n            \"Canadian dollar deposits, members of Payments Canada\", \"Canadian dollar deposits, other\"]\n    a, b = c.drop(liab).max(), c[liab].max()\n    if a == b:\n        return None\n    return \"True\" if b < a else \"False\"\n"
+    },
+    {
+      "id": "10100108_7_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Taking signs into account, how many billions of dollars apart are the one-year changes of Treasury bills and Canada bonds, over 10 years up to the most recent month shown?",
+      "stem": "Taking signs into account, how many billions of dollars apart are the one-year changes of Treasury bills and Canada bonds, over 10 years up to the most recent month shown?",
+      "options": null,
+      "code": "def _change(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] - w[w.columns.min()]) / 1000.0\n\n\ndef answer(data):\n    c = _change(data)\n    return float(abs(c[\"Government of Canada, Treasury Bills\"] - c[\"Government of Canada, bonds, over 10 years\"]))\n\n\ndef span(data):\n    c = _change(data)\n    return float(max(0.0, c.max()) - min(0.0, c.min()))\n"
+    },
+    {
+      "id": "10100108_7_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the one-year change in Provincial bonds up to the most recent month shown?",
+      "stem": "What was the one-year change in Provincial bonds up to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_7_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From a year earlier to the most recent month shown, by about how much did Government of Canada deposits change, in billions of dollars?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "From a year earlier to the most recent month shown, by about how much did Government of Canada deposits change, in billions of dollars?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _options(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]) / 1000.0\n    sp = max(0.0, c.max()) - min(0.0, c.min())\n    step = max(2, int(round(sp * 0.08)))\n    v = float(c[\"Canadian dollar deposits, Government of Canada\"])\n    return numeric_options(data, v, step=step, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _options(data)\n    return {f\"o{i}\": o + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _options(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100108_7_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Ignoring signs, add up the sizes of the six asset items' changes over the year to the most recent month shown. What percentage of that sum comes from the single largest of them?",
+      "stem": "Ignoring signs, add up the sizes of the six asset items' changes over the year to the most recent month shown. What percentage of that sum comes from the single largest of them?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = ((w[w.columns.max()] - w[w.columns.min()]) / 1000.0).abs()\n    liab = [\"Total, notes in circulation\", \"Canadian dollar deposits, Government of Canada\",\n            \"Canadian dollar deposits, members of Payments Canada\", \"Canadian dollar deposits, other\"]\n    a = c.drop(liab)\n    if a.sum() == 0:\n        return None\n    return float(a.max() / a.sum() * 100)\n"
+    },
+    {
+      "id": "10100108_7_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the six asset items, which one's signed change up to the most recent month shown lies furthest, in either direction, from the average change of those six items?",
+      "stem": "Focusing on the six asset items, which one's signed change up to the most recent month shown lies furthest, in either direction, from the average change of those six items?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]) / 1000.0\n    liab = [\"Total, notes in circulation\", \"Canadian dollar deposits, Government of Canada\",\n            \"Canadian dollar deposits, members of Payments Canada\", \"Canadian dollar deposits, other\"]\n    a = c.drop(liab)\n    d = (a - a.mean()).abs().sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "10100108_7_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the liability item with the lowest signed change up to the most recent month shown had a change {d:,.0f} billion dollars higher, would it overtake the liability item that currently has the highest change?",
+      "stem": "If the liability item with the lowest signed change up to the most recent month shown had a change {d:,.0f} billion dollars higher, would it overtake the liability item that currently has the highest change?",
+      "options": null,
+      "code": "def _gap(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]) / 1000.0\n    liab = [\"Total, notes in circulation\", \"Canadian dollar deposits, Government of Canada\",\n            \"Canadian dollar deposits, members of Payments Canada\", \"Canadian dollar deposits, other\"]\n    return float(c[liab].max() - c[liab].min())\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.75, 0.83, 1.17, 1.25], salt=\"q8\"))}\n\n\ndef answer(data):\n    g, d = _gap(data), fill(data)[\"d\"]\n    if g == d:\n        return None\n    return \"Yes\" if d > g else \"No\"\n"
+    },
+    {
+      "id": "10100108_7_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Across the four Canada bonds items, what is the range (highest minus lowest, counting signs) of their one-year changes up to the most recent month shown, in billions of dollars?",
+      "stem": "Across the four Canada bonds items, what is the range (highest minus lowest, counting signs) of their one-year changes up to the most recent month shown, in billions of dollars?",
+      "options": null,
+      "code": "def _change(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    return (w[w.columns.max()] - w[w.columns.min()]) / 1000.0\n\n\ndef answer(data):\n    b = _change(data)[[\"Government of Canada, bonds, 3 years and under\",\n                       \"Government of Canada, bonds, over 3 years to 5 years\",\n                       \"Government of Canada, bonds, 5 years to 10 years\",\n                       \"Government of Canada, bonds, over 10 years\"]]\n    return float(b.max() - b.min())\n\n\ndef span(data):\n    c = _change(data)\n    return float(max(0.0, c.max()) - min(0.0, c.min()))\n"
+    },
+    {
+      "id": "10100108_7_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Order these four items from the highest to the lowest signed change over the year to the most recent month shown. Which one comes third?\nA) Treasury bills\nB) Resale agreements (repo loans)\nC) Government of Canada deposits\nD) Payments Canada member deposits",
+      "stem": "Order these four items from the highest to the lowest signed change over the year to the most recent month shown. Which one comes third?",
+      "options": {
+        "A": "Treasury bills",
+        "B": "Resale agreements (repo loans)",
+        "C": "Government of Canada deposits",
+        "D": "Payments Canada member deposits"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"Assets and liabilities\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]) / 1000.0\n    names = [\"Government of Canada, Treasury Bills\",\n             \"Loans and receivables, securities purchased under resale agreements\",\n             \"Canadian dollar deposits, Government of Canada\",\n             \"Canadian dollar deposits, members of Payments Canada\"]\n    s = c[names].sort_values(ascending=False)\n    if s.iloc[1] == s.iloc[2] or s.iloc[2] == s.iloc[3]:\n        return None\n    return \"ABCD\"[names.index(s.index[2])]\n"
+    }
+  ]
+}

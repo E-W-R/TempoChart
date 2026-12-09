@@ -1,0 +1,51 @@
+{
+  "table_id": "20100085",
+  "created": "2026-11-23T23:49:03+00:00",
+  "slots": [
+    {
+      "chart_id": "20100085_2",
+      "table_id": "20100085",
+      "slot": 2,
+      "library": "seaborn",
+      "style": {
+        "style": "dark",
+        "palette": "tab10",
+        "context": "paper"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 2 failed TempoChart's checks.\n\n## Table\n\nTable 20100085: New motor vehicle sales, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Vehicle type, Fuel type, Origin of manufacture, Sales, Seasonal adjustment, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Units unless marked [like this] on a 'Sales' member; never mix units on one axis.\n318 of 990 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 80.7 years. Available series have 2.8-80.7 years of unbroken data up to the latest period (median 45.7, middle half 2.8-58.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (11 members):\n  - Canada\n    - Newfoundland and Labrador {~10 y}\n    - Prince Edward Island {~10 y}\n    - Nova Scotia {~40 y}\n    - New Brunswick\n    - Quebec\n    - Ontario\n    - Manitoba\n    - Saskatchewan\n    - Alberta\n    - British Columbia and the Territories\n\nDimension 'Vehicle type' (3 members):\n  - Total, new motor vehicles {~35 y}\n    - Passenger cars\n    - Trucks\n\nDimension 'Fuel type' (3 members):\n  - All fuel types\n    - Zero-emission {~3 y}\n    - All other fuel types {~3 y}\n\nDimension 'Origin of manufacture' (5 members):\n  - Total, country of manufacture {~3 y}\n    - North America\n    - Total, overseas\n      - Japan\n      - Other countries\n\nDimension 'Sales' (2 members):\n  - Units\n  - Dollars [Dollars (thousands)]\n\nDimension 'Seasonal adjustment' (1 members):\n  - Unadjusted\n\n## Slot\n\nSlot 2: library **seaborn** (draw returns a matplotlib Figure); style preset style='dark', palette='tab10', context='paper'. Look ideas: a reference line at zero or at the first period shown, if it helps reading change; a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n\n## Module\n\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nCHART_TYPE = \"heatmap\"\nTIME_MODE = \"time_axis\"\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].eq(\"Total, new motor vehicles\")\n         & df[\"Fuel type\"].eq(\"All fuel types\") & df[\"Origin of manufacture\"].eq(\"North America\")\n         & df[\"Sales\"].eq(\"Units\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).gt(0)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    win = since[since.year >= periods[-1].year - 9]\n    return sel[sel[\"period_start\"].isin(win)]\n\n\ndef draw(data):\n    d = data.assign(year=data[\"period_start\"].dt.year, month=data[\"period_start\"].dt.month)\n    pv = d.pivot_table(index=\"year\", columns=\"month\", values=\"VALUE\", aggfunc=\"sum\") / 1000\n    pv = pv.reindex(columns=range(1, 13))\n    last = data[\"period_start\"].max()\n\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    sns.heatmap(pv, ax=ax, cmap=\"YlGnBu\", linewidths=0.6, linecolor=\"white\",\n                cbar_kws={\"label\": \"Vehicles sold (thousands of units)\", \"format\": \"{x:,.0f}\"})\n    ax.set_xticklabels([\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\",\n                        \"Oct\", \"Nov\", \"Dec\"], rotation=0, fontsize=8)\n    ax.set_yticklabels([str(y) for y in pv.index], rotation=0, fontsize=8)\n    ax.set_xlabel(\"Month\", fontsize=9)\n    ax.set_ylabel(\"Year\", fontsize=9)\n    yi = list(pv.index).index(last.year)\n    ax.add_patch(plt.Rectangle((last.month - 1, yi), 1, 1, fill=False, edgecolor=\"#d62728\", lw=2.2))\n    title = \"New North American-built motor vehicles sold, Canada (unadjusted)\"\n    ax.set_title(f\"{title}\\nLatest month outlined: {last.strftime('%B %Y')}\", fontsize=10)\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"year\",\n            \"unit\": \"thousands of units\", \"encoding\": {\"color\": \"VALUE\"}}\n    return fig, spec\n```\n\n## What failed\n\n- time window differs between latest (2017-01..2026-09, 117 periods) and pre_cutoff (2016-01..2025-01, 109 periods): keep either the number of periods or the first period fixed\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"2\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "f223e9fb-af8e-422b-92cc-72139321beb6",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1356,
+      "cache_creation_input_tokens": 2587,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.0486102,
+    "duration_ms": 12287,
+    "text": "<chart slot=\"2\">\n<idea>A year × month heatmap of Canadian sales of new North American-built motor vehicles over the last 120 months, with the latest month outlined so its value can be compared with the same month in earlier years and with the seasonal pattern.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\n\nCHART_TYPE = \"heatmap\"\nTIME_MODE = \"time_axis\"\n\n\ndef select(df):\n    m = (df[\"GEO\"].eq(\"Canada\") & df[\"Vehicle type\"].eq(\"Total, new motor vehicles\")\n         & df[\"Fuel type\"].eq(\"All fuel types\") & df[\"Origin of manufacture\"].eq(\"North America\")\n         & df[\"Sales\"].eq(\"Units\") & df[\"Seasonal adjustment\"].eq(\"Unadjusted\"))\n    sel = df[m]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).gt(0)\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    win = since[-120:]\n    return sel[sel[\"period_start\"].isin(win)]\n\n\ndef draw(data):\n    d = data.assign(year=data[\"period_start\"].dt.year, month=data[\"period_start\"].dt.month)\n    pv = d.pivot_table(index=\"year\", columns=\"month\", values=\"VALUE\", aggfunc=\"sum\") / 1000\n    pv = pv.reindex(columns=range(1, 13))\n    last = data[\"period_start\"].max()\n\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    sns.heatmap(pv, ax=ax, cmap=\"YlGnBu\", linewidths=0.6, linecolor=\"white\",\n                cbar_kws={\"label\": \"Vehicles sold (thousands of units)\", \"format\": \"{x:,.0f}\"})\n    ax.set_xticklabels([\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\",\n                        \"Oct\", \"Nov\", \"Dec\"], rotation=0, fontsize=8)\n    ax.set_yticklabels([str(y) for y in pv.index], rotation=0, fontsize=8)\n    ax.set_xlabel(\"Month\", fontsize=9)\n    ax.set_ylabel(\"Year\", fontsize=9)\n    yi = list(pv.index).index(last.year)\n    ax.add_patch(plt.Rectangle((last.month - 1, yi), 1, 1, fill=False, edgecolor=\"#d62728\", lw=2.2))\n    title = \"New North American-built motor vehicles sold, Canada (unadjusted)\"\n    ax.set_title(f\"{title}\\nLatest month outlined: {last.strftime('%B %Y')}\", fontsize=10)\n    spec = {\"title\": title, \"x\": \"month\", \"y\": \"year\",\n            \"unit\": \"thousands of units\", \"encoding\": {\"color\": \"VALUE\"}}\n    return fig, spec\n```\n</chart>"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100065_2",
+  "table_id": "14100065",
+  "chart_type": "grouped_bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "cf00930274cd9fb314f4c7100d247b0c69f5b0bdc5884b3d71257887cfea45cf",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "range",
+    "comparison",
+    "negated",
+    "conditional",
+    "not_applicable",
+    "ratio",
+    "range",
+    "extreme_of_calculation",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100065_2_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking all six bars in the chart from tallest to shortest, approximately what average hourly wage does the third-tallest bar show?\nA) ${o0:,.0f}\nB) ${o1:,.0f}\nC) ${o2:,.0f}\nD) ${o3:,.0f}",
+      "stem": "Ranking all six bars in the chart from tallest to shortest, approximately what average hourly wage does the third-tallest bar show?",
+      "options": {
+        "A": "${o0:,.0f}",
+        "B": "${o1:,.0f}",
+        "C": "${o2:,.0f}",
+        "D": "${o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[\"VALUE\"].sort_values(ascending=False).iloc[2]\n    return numeric_options(data, v, step=2, salt=\"q1\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_2_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars per hour",
+      "scoring": "span",
+      "text": "Focusing on the Women+ bars only, how many dollars per hour separate the highest-paid age group from the lowest-paid one?",
+      "stem": "Focusing on the Women+ bars only, how many dollars per hour separate the highest-paid age group from the lowest-paid one?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "14100065_2_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: among those aged 25 to 54 years, the Men+ average hourly wage exceeds the Women+ average by more than ${d:,.0f}.",
+      "stem": "True or false: among those aged 25 to 54 years, the Men+ average hourly wage exceeds the Women+ average by more than ${d:,.0f}.",
+      "options": null,
+      "code": "def _gap(data):\n    s = data[data[\"Age group\"].eq(\"25 to 54 years\")].set_index(\"Gender\")[\"VALUE\"]\n    return s[\"Men+\"] - s[\"Women+\"]\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data)) + choose(data, [-2, -1, 1, 2], salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "14100065_2_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bars",
+      "scoring": "relative",
+      "text": "How many of the six bars in the chart are not above ${t:,.0f} per hour?",
+      "stem": "How many of the six bars in the chart are not above ${t:,.0f} per hour?",
+      "options": null,
+      "code": "def fill(data):\n    base = choose(data, sorted(float(x) for x in data[\"VALUE\"]), salt=\"q4a\")\n    return {\"t\": round(base) + choose(data, [-1, 1], salt=\"q4b\")}\n\n\ndef answer(data):\n    return float((data[\"VALUE\"] <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "14100065_2_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the average hourly wage of Women+ aged 55 years and over rose by {p:.0f}% while that of Men+ in the same age group stayed as shown, would the Women+ wage be the higher of the two?",
+      "stem": "If the average hourly wage of Women+ aged 55 years and over rose by {p:.0f}% while that of Men+ in the same age group stayed as shown, would the Women+ wage be the higher of the two?",
+      "options": null,
+      "code": "def _pair(data):\n    s = data[data[\"Age group\"].eq(\"55 years and over\")].set_index(\"Gender\")[\"VALUE\"]\n    return s[\"Men+\"], s[\"Women+\"]\n\n\ndef fill(data):\n    m, w = _pair(data)\n    need = round(100 * (m / w - 1))\n    return {\"p\": max(1, need + choose(data, [-5, -3, 3, 5], salt=\"q5\"))}\n\n\ndef answer(data):\n    m, w = _pair(data)\n    return \"Yes\" if w * (1 + fill(data)[\"p\"] / 100) > m else \"No\"\n"
+    },
+    {
+      "id": "14100065_2_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the median hourly wage of Women+ aged 25 to 54 years in the chart?",
+      "stem": "What is the median hourly wage of Women+ aged 25 to 54 years in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100065_2_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "The average hourly wage of Women+ aged 15 to 24 years is what percentage of that of Men+ aged 25 to 54 years?",
+      "stem": "The average hourly wage of Women+ aged 15 to 24 years is what percentage of that of Men+ aged 25 to 54 years?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index([\"Age group\", \"Gender\"])[\"VALUE\"]\n    return float(100 * s[(\"15 to 24 years\", \"Women+\")] / s[(\"25 to 54 years\", \"Men+\")])\n"
+    },
+    {
+      "id": "14100065_2_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering every bar in the chart, about how large is the difference in average hourly wage between the tallest bar and the shortest bar?\nA) ${o0:,.0f}\nB) ${o1:,.0f}\nC) ${o2:,.0f}\nD) ${o3:,.0f}",
+      "stem": "Considering every bar in the chart, about how large is the difference in average hourly wage between the tallest bar and the shortest bar?",
+      "options": {
+        "A": "${o0:,.0f}",
+        "B": "${o1:,.0f}",
+        "C": "${o2:,.0f}",
+        "D": "${o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    r = data[\"VALUE\"].max() - data[\"VALUE\"].min()\n    return numeric_options(data, r, step=2, salt=\"q8\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_2_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which age group has the highest ratio of the Men+ average hourly wage to the Women+ average hourly wage?",
+      "stem": "Which age group has the highest ratio of the Men+ average hourly wage to the Women+ average hourly wage?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"Age group\", columns=\"Gender\", values=\"VALUE\")\n    r = (p[\"Men+\"] / p[\"Women+\"]).sort_values(ascending=False)\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "14100065_2_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the chart, for which gender is the absolute difference in average hourly wage between the 25 to 54 years group and the 55 years and over group larger: Men+ or Women+?",
+      "stem": "Based on the chart, for which gender is the absolute difference in average hourly wage between the 25 to 54 years group and the 55 years and over group larger: Men+ or Women+?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"Gender\", columns=\"Age group\", values=\"VALUE\")\n    d = (p[\"25 to 54 years\"] - p[\"55 years and over\"]).abs().round(6)\n    if d[\"Men+\"] == d[\"Women+\"]:\n        return None\n    return \"Men+\" if d[\"Men+\"] > d[\"Women+\"] else \"Women+\"\n"
+    }
+  ]
+}

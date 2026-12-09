@@ -1,0 +1,162 @@
+{
+  "chart_id": "18100266_8",
+  "table_id": "18100266",
+  "chart_type": "radar",
+  "time_mode": "latest_period",
+  "chart_sha256": "e8e0b8596f7d90bf2735d7ac01ba7f9ce2911f26c5a37e529cf9af9c8b2db4e8",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "extreme_of_calculation",
+    "ratio",
+    "rank",
+    "comparison",
+    "negated",
+    "either_or",
+    "not_applicable",
+    "conditional",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100266_8_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the index for Cement, lime and gypsum shown in the chart is higher than {t:,.0f}.",
+      "stem": "True or false: the index for Cement, lime and gypsum shown in the chart is higher than {t:,.0f}.",
+      "options": null,
+      "code": "NAPCS = \"North American Product Classification System (NAPCS)\"\n\n\ndef _v(data):\n    return float(data.set_index(NAPCS)[\"VALUE\"][\"Cement, lime and gypsum products [465]\"])\n\n\ndef fill(data):\n    s = data[\"VALUE\"]\n    spread = float(s.max() - s.min())\n    f = choose(data, [-0.18, -0.1, 0.1, 0.18], salt=\"q1\")\n    return {\"t\": round(_v(data) + f * spread)}\n\n\ndef answer(data):\n    v, t = _v(data), fill(data)[\"t\"]\n    if v == t:\n        return None\n    return \"True\" if v > t else \"False\"\n"
+    },
+    {
+      "id": "18100266_8_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Going around the circle, compute the absolute difference in index between each pair of neighbouring spokes. How many index points is the largest of these differences?",
+      "stem": "Going around the circle, compute the absolute difference in index between each pair of neighbouring spokes. How many index points is the largest of these differences?",
+      "options": null,
+      "code": "import math\n\nNAPCS = \"North American Product Classification System (NAPCS)\"\nORDER = [\n    \"Clothing, footwear and accessories [231]\",\n    \"Carpets, textile furnishings and other textile products [232]\",\n    \"Blinds, shades, and curtain fixtures [39121]\",\n    \"Appliances [382]\",\n    \"Batteries and battery chargers [47523]\",\n    \"Cleaning products and toiletries [274]\",\n    \"Cement, lime and gypsum products [465]\",\n    \"Clay and ceramic products and refractories [29111]\",\n    \"Asphalt (except natural) and asphalt products [262]\",\n]\n\n\ndef answer(data):\n    s = data.set_index(NAPCS)[\"VALUE\"]\n    r = [float(s[m]) for m in ORDER]\n    return float(max(abs(r[i] - r[(i + 1) % len(r)]) for i in range(len(r))))\n\n\ndef span(data):\n    a, b = float(data[\"VALUE\"].min()), float(data[\"VALUE\"].max())\n    for step in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000):\n        lo = max((math.ceil(a / step) - 1) * step, 0) if a > 0.5 * b else 0\n        hi = (math.floor(b / step) + 1) * step\n        if (hi - lo) / step <= 5:\n            break\n    while (hi - lo) / step < 3:\n        hi += step\n    return float(hi - lo)\n"
+    },
+    {
+      "id": "18100266_8_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on the index values in the chart, the value for Asphalt products is how many times the value for Clothing and footwear?",
+      "stem": "Based on the index values in the chart, the value for Asphalt products is how many times the value for Clothing and footwear?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"North American Product Classification System (NAPCS)\")[\"VALUE\"]\n    return float(s[\"Asphalt (except natural) and asphalt products [262]\"]\n                 / s[\"Clothing, footwear and accessories [231]\"])\n"
+    },
+    {
+      "id": "18100266_8_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these is the index value of the product that ranks third from the top in the chart?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Which of these is the index value of the product that ranks third from the top in the chart?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[\"VALUE\"].sort_values(ascending=False)\n    step = max(1, round(float(s.iloc[0] - s.iloc[-1]) / 7))\n    return numeric_options(data, float(s.iloc[2]), step=step, salt=\"q4\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100266_8_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the index for Batteries and chargers compare with the indexes for Blinds and shades and for Clay, ceramics, refractories in the chart?\nA) Above both\nB) Between them\nC) Below both",
+      "stem": "How does the index for Batteries and chargers compare with the indexes for Blinds and shades and for Clay, ceramics, refractories in the chart?",
+      "options": {
+        "A": "Above both",
+        "B": "Between them",
+        "C": "Below both"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"North American Product Classification System (NAPCS)\")[\"VALUE\"]\n    v = s[\"Batteries and battery chargers [47523]\"]\n    x = s[\"Blinds, shades, and curtain fixtures [39121]\"]\n    y = s[\"Clay and ceramic products and refractories [29111]\"]\n    if v == x or v == y:\n        return None\n    if v > max(x, y):\n        return \"A\"\n    return \"C\" if v < min(x, y) else \"B\"\n"
+    },
+    {
+      "id": "18100266_8_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "products",
+      "scoring": "relative",
+      "text": "How many of the nine products in the chart do not have an index above {t:,.0f}?",
+      "stem": "How many of the nine products in the chart do not have an index above {t:,.0f}?",
+      "options": null,
+      "code": "def fill(data):\n    v = sorted(float(x) for x in data[\"VALUE\"])\n    need = max(0.08 * (v[-1] - v[0]), 2)\n    pairs = list(zip(v[:-1], v[1:]))\n    good = [p for p in pairs[1:] if p[1] - p[0] >= need]\n    if not good:\n        good = [max(pairs, key=lambda p: p[1] - p[0])]\n    a, b = choose(data, good, salt=\"q6\")\n    return {\"t\": round((a + b) / 2)}\n\n\ndef answer(data):\n    return float((data[\"VALUE\"] <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "18100266_8_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which product's index is closer to the index for Appliances in the chart: Carpets and textiles or Clay, ceramics, refractories?",
+      "stem": "Which product's index is closer to the index for Appliances in the chart: Carpets and textiles or Clay, ceramics, refractories?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"North American Product Classification System (NAPCS)\")[\"VALUE\"]\n    base = s[\"Appliances [382]\"]\n    x = abs(s[\"Carpets, textile furnishings and other textile products [232]\"] - base)\n    y = abs(s[\"Clay and ceramic products and refractories [29111]\"] - base)\n    if x == y:\n        return None\n    return \"Carpets and textiles\" if x < y else \"Clay, ceramics, refractories\"\n"
+    },
+    {
+      "id": "18100266_8_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the index value for Children's clothing in the chart?",
+      "stem": "What is the index value for Children's clothing in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100266_8_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Take whichever of Blinds and shades and Cleaning products and toiletries has the lower index in the chart. If that index rose by {d:,.0f} points while the other stayed the same, would it exceed the other?",
+      "stem": "Take whichever of Blinds and shades and Cleaning products and toiletries has the lower index in the chart. If that index rose by {d:,.0f} points while the other stayed the same, would it exceed the other?",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.set_index(\"North American Product Classification System (NAPCS)\")[\"VALUE\"]\n    return float(abs(s[\"Blinds, shades, and curtain fixtures [39121]\"]\n                     - s[\"Cleaning products and toiletries [274]\"]))\n\n\ndef fill(data):\n    g = _gap(data)\n    spread = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    opts = [round(g + f * spread) for f in (-0.15, -0.08, 0.08, 0.15)]\n    opts = [o for o in opts if o >= 1 and abs(o - g) >= 0.05 * spread]\n    if not opts:\n        opts = [max(1, math.ceil(g + 0.1 * spread))]\n    return {\"d\": choose(data, opts, salt=\"q9\")}\n\n\nimport math\n\n\ndef answer(data):\n    g, d = _gap(data), fill(data)[\"d\"]\n    if g == 0 or g == d:\n        return None\n    return \"Yes\" if d > g else \"No\"\n"
+    },
+    {
+      "id": "18100266_8_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "What is the spread, in index points, between the highest and the lowest index among the products in the chart?",
+      "stem": "What is the spread, in index points, between the highest and the lowest index among the products in the chart?",
+      "options": null,
+      "code": "import math\n\n\ndef answer(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n\n\ndef span(data):\n    a, b = float(data[\"VALUE\"].min()), float(data[\"VALUE\"].max())\n    for step in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000):\n        lo = max((math.ceil(a / step) - 1) * step, 0) if a > 0.5 * b else 0\n        hi = (math.floor(b / step) + 1) * step\n        if (hi - lo) / step <= 5:\n            break\n    while (hi - lo) / step < 3:\n        hi += step\n    return float(hi - lo)\n"
+    }
+  ]
+}

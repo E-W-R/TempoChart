@@ -1,0 +1,163 @@
+{
+  "chart_id": "36100639_3",
+  "table_id": "36100639",
+  "chart_type": "grouped_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "f6773bdb032426ac8547b5e54214319ffa76104fb2f67c6a4a268240bbe9dbd0",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "conditional",
+    "ratio",
+    "either_or",
+    "trend",
+    "range",
+    "extreme_of_calculation",
+    "not_applicable",
+    "negated",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "36100639_3_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By roughly how many billions of dollars did the Unadjusted credit card balance change from the first month shown to the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By roughly how many billions of dollars did the Unadjusted credit card balance change from the first month shown to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data[data[\"Seasonality\"].eq(\"Raw data\")].sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=3, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=3, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "36100639_3_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the Unadjusted balance fell by ${d:,.0f} billion from its level in the most recent month shown, would it be below the lowest Unadjusted bar in the chart?",
+      "stem": "If the Unadjusted balance fell by ${d:,.0f} billion from its level in the most recent month shown, would it be below the lowest Unadjusted bar in the chart?",
+      "options": null,
+      "code": "def _series(data):\n    return data[data[\"Seasonality\"].eq(\"Raw data\")].sort_values(\"period_start\")[\"VALUE\"] / 1000\n\n\ndef fill(data):\n    s = _series(data)\n    gap = float(s.iloc[-1] - s.min())\n    return {\"d\": max(1, int(round(gap)) + choose(data, [-2, -1, 1, 2], salt=\"q2\"))}\n\n\ndef answer(data):\n    s = _series(data)\n    return \"Yes\" if s.iloc[-1] - fill(data)[\"d\"] < s.min() else \"No\"\n"
+    },
+    {
+      "id": "36100639_3_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the Seasonally adjusted bars, what is the percentage change in the balance from the first month shown to the most recent one?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "Focusing on the Seasonally adjusted bars, what is the percentage change in the balance from the first month shown to the most recent one?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _pct(data):\n    s = data[data[\"Seasonality\"].eq(\"Seasonally adjusted data\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.iloc[-1] / s.iloc[0] - 1) * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=3, salt=\"q3\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=3, salt=\"q3\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "36100639_3_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent month's Unadjusted balance closer to the highest Unadjusted bar or the lowest Unadjusted bar of the 12 months shown?",
+      "stem": "Is the most recent month's Unadjusted balance closer to the highest Unadjusted bar or the lowest Unadjusted bar of the 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Seasonality\"].eq(\"Raw data\")].sort_values(\"period_start\")[\"VALUE\"]\n    up, down = s.max() - s.iloc[-1], s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the highest Unadjusted bar\" if up < down else \"the lowest Unadjusted bar\"\n"
+    },
+    {
+      "id": "36100639_3_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Going month by month from the first month shown to the most recent one, how many times did the Unadjusted balance rise compared with the month before?",
+      "stem": "Going month by month from the first month shown to the most recent one, how many times did the Unadjusted balance rise compared with the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Seasonality\"].eq(\"Raw data\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.diff().dropna() > 0).sum())\n"
+    },
+    {
+      "id": "36100639_3_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Over the 12 months ending with the most recent month shown, how far apart are the highest and lowest Unadjusted balances?",
+      "stem": "Over the 12 months ending with the most recent month shown, how far apart are the highest and lowest Unadjusted balances?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Seasonality\"].eq(\"Raw data\")][\"VALUE\"] / 1000\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "36100639_3_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the first month shown and the most recent one, which month had the biggest increase in the Unadjusted balance over the month before?",
+      "stem": "Between the first month shown and the most recent one, which month had the biggest increase in the Unadjusted balance over the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Seasonality\"].eq(\"Raw data\")].sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    d = s.diff().dropna().sort_values(ascending=False)\n    if d.iloc[0] <= 0 or d.iloc[0] == d.iloc[1]:\n        return None\n    return pd.Timestamp(d.index[0])\n"
+    },
+    {
+      "id": "36100639_3_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the seasonally adjusted balance on lines of credit at chartered banks in the most recent month shown?",
+      "stem": "What was the seasonally adjusted balance on lines of credit at chartered banks in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "36100639_3_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the Seasonally adjusted balance was not above ${t:,.0f} billion in the most recent month shown.",
+      "stem": "True or false: the Seasonally adjusted balance was not above ${t:,.0f} billion in the most recent month shown.",
+      "options": null,
+      "code": "def _latest(data):\n    s = data[data[\"Seasonality\"].eq(\"Seasonally adjusted data\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / 1000)\n\n\ndef fill(data):\n    return {\"t\": int(round(_latest(data))) + choose(data, [-4, -3, 3, 4], salt=\"q9\")}\n\n\ndef answer(data):\n    return \"True\" if _latest(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "36100639_3_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the tallest, what position does the most recent month hold among the Unadjusted bars of the 12 months shown?",
+      "stem": "Counting from the tallest, what position does the most recent month hold among the Unadjusted bars of the 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Seasonality\"].eq(\"Raw data\")].sort_values(\"period_start\")[\"VALUE\"]\n    if (s.iloc[:-1] == s.iloc[-1]).any():\n        return None\n    return float((s > s.iloc[-1]).sum() + 1)\n"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+- Bars to either side of zero. Work out from `draw` what a bar is (a change, a percentage change, or a value of one of two groups back to back), and compute it the same way. `data` can hold extra rows that are only used for the calculation (the earlier period, or the first 12 of a year-over-year window): never ask about those levels, which aren't shown. The level behind a change is what a `not_applicable` question can ask for.
+- Signs matter: say whether a question is about the signed change ("largest increase", "largest decrease") or its size ("largest change in either direction"). Include the zero line: counts of increases and decreases, the balance between the two sides. With back-to-back bars, both sides are positive values.
+- With `time_axis`, every question involves the most recent bar or a window that ends at it, and the first bar drawn is "the first period shown".
+- `span(data)`: lowest to highest bar value, including zero.

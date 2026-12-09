@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100108_5",
+  "table_id": "10100108",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "184e791a9aeb07f1be91e0095c675ae8d2c6e80eedb85309b038788c795a8e3f",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "ratio",
+    "negated",
+    "conditional",
+    "not_applicable",
+    "range",
+    "comparison",
+    "extreme_of_calculation",
+    "not_applicable",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_5_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the combined area of the two shorter-term rectangles (GoC bonds, 3 years and under, plus GoC bonds, over 3 to 5 years) larger or smaller than the combined area of GoC bonds, 5 to 10 years, plus GoC bonds, over 10 years?",
+      "stem": "Is the combined area of the two shorter-term rectangles (GoC bonds, 3 years and under, plus GoC bonds, over 3 to 5 years) larger or smaller than the combined area of GoC bonds, 5 to 10 years, plus GoC bonds, over 10 years?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    g = \"Government of Canada, bonds, \"\n    a = v[g + \"3 years and under\"] + v[g + \"over 3 years to 5 years\"]\n    b = v[g + \"5 years to 10 years\"] + v[g + \"over 10 years\"]\n    if a == b:\n        return None\n    return \"larger\" if a > b else \"smaller\"\n"
+    },
+    {
+      "id": "10100108_5_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The rectangle for GoC bonds, over 10 years, is how many times as large as the rectangle for GoC bonds, over 3 to 5 years?",
+      "stem": "The rectangle for GoC bonds, over 10 years, is how many times as large as the rectangle for GoC bonds, over 3 to 5 years?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    g = \"Government of Canada, bonds, \"\n    return float(v[g + \"over 10 years\"] / v[g + \"over 3 years to 5 years\"])\n"
+    },
+    {
+      "id": "10100108_5_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: GoC bonds, 5 to 10 years, do not make up more than {t:.0f}% of the total area of the treemap.",
+      "stem": "True or false: GoC bonds, 5 to 10 years, do not make up more than {t:.0f}% of the total area of the treemap.",
+      "options": null,
+      "code": "def _share(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    return 100 * v[\"Government of Canada, bonds, 5 years to 10 years\"] / v.sum()\n\n\ndef fill(data):\n    return {\"t\": round(_share(data) * choose(data, [0.75, 0.82, 1.18, 1.25], salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"False\" if _share(data) > fill(data)[\"t\"] else \"True\"\n"
+    },
+    {
+      "id": "10100108_5_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Leaving out the largest rectangle in the chart, what percentage of the remaining area does the second-largest rectangle take up?",
+      "stem": "Leaving out the largest rectangle in the chart, what percentage of the remaining area does the second-largest rectangle take up?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].clip(lower=0).sort_values(ascending=False)\n    rest = v.iloc[1:]\n    return float(100 * rest.iloc[0] / rest.sum())\n"
+    },
+    {
+      "id": "10100108_5_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the treemap's total area is taken up by Government of Canada Treasury Bills?",
+      "stem": "What percentage of the treemap's total area is taken up by Government of Canada Treasury Bills?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_5_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Focusing on the four GoC bond rectangles, how many percentage points of the treemap's total area separate the largest of them from the smallest?",
+      "stem": "Focusing on the four GoC bond rectangles, how many percentage points of the treemap's total area separate the largest of them from the smallest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"].clip(lower=0)\n    s = 100 * v / v.sum()\n    s = s[s.index.str.startswith(\"Government of Canada, bonds, \")]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"].clip(lower=0)\n    return float(100 * v.max() / v.sum())\n"
+    },
+    {
+      "id": "10100108_5_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the rectangle for GoC bonds, 3 years and under, cover a larger area than GoC bonds, over 3 to 5 years, and GoC bonds, 5 to 10 years, put together?",
+      "stem": "Does the rectangle for GoC bonds, 3 years and under, cover a larger area than GoC bonds, over 3 to 5 years, and GoC bonds, 5 to 10 years, put together?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    g = \"Government of Canada, bonds, \"\n    a = v[g + \"3 years and under\"]\n    b = v[g + \"over 3 years to 5 years\"] + v[g + \"5 years to 10 years\"]\n    if a == b:\n        return None\n    return \"Yes\" if a > b else \"No\"\n"
+    },
+    {
+      "id": "10100108_5_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When the five largest rectangles in the chart are ordered from largest to smallest, between which neighbouring positions is the drop in area the greatest?\nA) Largest to second-largest\nB) Second-largest to third-largest\nC) Third-largest to fourth-largest\nD) Fourth-largest to fifth-largest",
+      "stem": "When the five largest rectangles in the chart are ordered from largest to smallest, between which neighbouring positions is the drop in area the greatest?",
+      "options": {
+        "A": "Largest to second-largest",
+        "B": "Second-largest to third-largest",
+        "C": "Third-largest to fourth-largest",
+        "D": "Fourth-largest to fifth-largest"
+      },
+      "code": "def answer(data):\n    v = data[\"VALUE\"].clip(lower=0).sort_values(ascending=False).to_numpy()[:5]\n    d = v[:-1] - v[1:]\n    if len(d) < 4 or (d == d.max()).sum() > 1:\n        return None\n    return \"ABCD\"[int(d.argmax())]\n"
+    },
+    {
+      "id": "10100108_5_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average yield on the provincial bonds held at the month-end shown in the chart?",
+      "stem": "What was the average yield on the provincial bonds held at the month-end shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_5_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Approximately what percentage of the treemap's total area belongs to the third-largest rectangle?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Approximately what percentage of the treemap's total area belongs to the third-largest rectangle?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _share(data):\n    v = data[\"VALUE\"].clip(lower=0).sort_values(ascending=False)\n    return 100 * v.iloc[2] / v.sum()\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _share(data), step=4, salt=\"q10\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _share(data), step=4, salt=\"q10\")\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

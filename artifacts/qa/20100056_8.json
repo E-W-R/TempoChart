@@ -1,0 +1,166 @@
+{
+  "chart_id": "20100056_8",
+  "table_id": "20100056",
+  "chart_type": "map",
+  "time_mode": "two_period",
+  "chart_sha256": "ba54dcdcb12bfe758b073bede6ddadebbedd82a3176672f8ee8e3832da8f9b6a",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "not_applicable",
+    "conditional",
+    "either_or",
+    "rank",
+    "range",
+    "ratio",
+    "negated",
+    "trend",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100056_8_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: among the six provinces BC, AB, SK, MB, ON and QC, more than {n} rose faster than Canada over the year to the most recent month shown.",
+      "stem": "True or false: among the six provinces BC, AB, SK, MB, ON and QC, more than {n} rose faster than Canada over the year to the most recent month shown.",
+      "options": null,
+      "code": "def _count(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    six = [\"British Columbia\", \"Alberta\", \"Saskatchewan\", \"Manitoba\", \"Ontario\", \"Quebec\"]\n    return sum(1 for g in six\n               if w.loc[g, b] > w.loc[g, a] and w.loc[g, b] * ca0 > ca1 * w.loc[g, a])\n\n\ndef fill(data):\n    c = _count(data)\n    opts = [x for x in [c - 2, c - 1, c, c + 1] if 0 <= x <= 5]\n    return {\"n\": int(choose(data, opts, salt=\"q1\"))}\n\n\ndef answer(data):\n    return \"True\" if _count(data) > fill(data)[\"n\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_8_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the percentage change in BC's total retail sales from a year earlier to the most recent month shown?",
+      "stem": "What was the percentage change in BC's total retail sales from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100056_8_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the provinces and territories shown, apart from PE, whose sales rose over the year to the most recent month, how many rose no faster than Canada?\nA) {o0}\nB) {o1}\nC) {o2}\nD) {o3}",
+      "stem": "Considering only the provinces and territories shown, apart from PE, whose sales rose over the year to the most recent month, how many rose no faster than Canada?",
+      "options": {
+        "A": "{o0}",
+        "B": "{o1}",
+        "C": "{o2}",
+        "D": "{o3}"
+      },
+      "code": "def _pick(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    w = w.drop(index=[\"Canada\", \"Prince Edward Island\"], errors=\"ignore\")\n    c = int(((w[b] > w[a]) & ~(w[b] * ca0 > ca1 * w[a])).sum())\n    starts = list(range(max(0, c - 3), min(c, len(w) - 3) + 1))\n    return int(choose(data, starts, salt=\"q3\")), c\n\n\ndef fill(data):\n    lo, _ = _pick(data)\n    return {f\"o{i}\": lo + i for i in range(4)}\n\n\ndef answer(data):\n    lo, c = _pick(data)\n    return \"ABCD\"[c - lo]\n"
+    },
+    {
+      "id": "20100056_8_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the legend, were AB and BC in the same class or in different classes in the most recent month shown?",
+      "stem": "Based on the legend, were AB and BC in the same class or in different classes in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n\n    def cls(g):\n        then, now = w.loc[g, a], w.loc[g, b]\n        if now <= then:\n            return 0\n        return 2 if now * ca0 > ca1 * then else 1\n\n    return \"in the same class\" if cls(\"Alberta\") == cls(\"British Columbia\") else \"in different classes\"\n"
+    },
+    {
+      "id": "20100056_8_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Rank the three growth classes in the legend by how many of the provinces and territories shown, apart from PE, each contains in the most recent month. How many classes contain more of them than the class ON is in?\nA) None\nB) One\nC) Two",
+      "stem": "Rank the three growth classes in the legend by how many of the provinces and territories shown, apart from PE, each contains in the most recent month. How many classes contain more of them than the class ON is in?",
+      "options": {
+        "A": "None",
+        "B": "One",
+        "C": "Two"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    w = w.drop(index=[\"Canada\", \"Prince Edward Island\"], errors=\"ignore\")\n    cls = {g: 0 if r[b] <= r[a] else (2 if r[b] * ca0 > ca1 * r[a] else 1) for g, r in w.iterrows()}\n    n = pd.Series(cls).value_counts()\n    return \"ABC\"[int((n > n[cls[\"Ontario\"]]).sum())]\n"
+    },
+    {
+      "id": "20100056_8_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "provinces and territories",
+      "scoring": "relative",
+      "text": "Counting the provinces and territories shown, apart from PE, in each class for the most recent month, what is the difference between the largest class and the smallest class that is not empty?",
+      "stem": "Counting the provinces and territories shown, apart from PE, in each class for the most recent month, what is the difference between the largest class and the smallest class that is not empty?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    w = w.drop(index=[\"Canada\", \"Prince Edward Island\"], errors=\"ignore\")\n    cls = {g: 0 if r[b] <= r[a] else (2 if r[b] * ca0 > ca1 * r[a] else 1) for g, r in w.iterrows()}\n    n = pd.Series(cls).value_counts()\n    return float(n.max() - n.min())\n"
+    },
+    {
+      "id": "20100056_8_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Leaving PE aside, what percentage of the provinces and territories shown with data are classed as \"Rose faster than Canada\" in the most recent month?",
+      "stem": "Leaving PE aside, what percentage of the provinces and territories shown with data are classed as \"Rose faster than Canada\" in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    w = w.drop(index=[\"Canada\", \"Prince Edward Island\"], errors=\"ignore\")\n    f = (w[b] > w[a]) & (w[b] * ca0 > ca1 * w[a])\n    return float(f.mean() * 100)\n"
+    },
+    {
+      "id": "20100056_8_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: apart from PE, fewer than {n} of the provinces and territories shown with data were not in the class \"Rose faster than Canada\" in the most recent month.",
+      "stem": "True or false: apart from PE, fewer than {n} of the provinces and territories shown with data were not in the class \"Rose faster than Canada\" in the most recent month.",
+      "options": null,
+      "code": "def _count(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    w = w.drop(index=[\"Canada\", \"Prince Edward Island\"], errors=\"ignore\")\n    f = (w[b] > w[a]) & (w[b] * ca0 > ca1 * w[a])\n    return int((~f).sum()), len(w)\n\n\ndef fill(data):\n    m, total = _count(data)\n    opts = [x for x in [m - 1, m, m + 1, m + 2] if 2 <= x <= total]\n    return {\"n\": int(choose(data, opts, salt=\"q8\"))}\n\n\ndef answer(data):\n    return \"True\" if _count(data)[0] < fill(data)[\"n\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_8_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How did SK's total retail sales move from a year earlier to the most recent month shown?\nA) Rose faster than Canada\nB) Rose, but no faster than Canada\nC) Fell or unchanged",
+      "stem": "How did SK's total retail sales move from a year earlier to the most recent month shown?",
+      "options": {
+        "A": "Rose faster than Canada",
+        "B": "Rose, but no faster than Canada",
+        "C": "Fell or unchanged"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    then, now = w.loc[\"Saskatchewan\", a], w.loc[\"Saskatchewan\", b]\n    if now <= then:\n        return \"C\"\n    return \"A\" if now * ca0 > ca1 * then else \"B\"\n"
+    },
+    {
+      "id": "20100056_8_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Focusing on the nine provinces other than PE and leaving out the three territories, work out each class's share of these provinces in the most recent month. What is the largest of these shares, in percent?",
+      "stem": "Focusing on the nine provinces other than PE and leaving out the three territories, work out each class's share of these provinces in the most recent month. What is the largest of these shares, in percent?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").dropna()\n    a, b = w.columns.min(), w.columns.max()\n    ca0, ca1 = w.loc[\"Canada\", a], w.loc[\"Canada\", b]\n    w = w.drop(index=[\"Canada\", \"Prince Edward Island\", \"Yukon\", \"Northwest Territories\", \"Nunavut\"],\n               errors=\"ignore\")\n    cls = {g: 0 if r[b] <= r[a] else (2 if r[b] * ca0 > ca1 * r[a] else 1) for g, r in w.iterrows()}\n    n = pd.Series(cls).value_counts()\n    return float(n.max() / n.sum() * 100)\n"
+    }
+  ]
+}

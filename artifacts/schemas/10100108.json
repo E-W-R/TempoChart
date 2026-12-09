@@ -1,0 +1,257 @@
+{
+  "table_id": "10100108",
+  "built_at": "2026-11-21T02:54:38+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 48,
+    "n_series_eligible": 32,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "10100108",
+    "title": "Bank of Canada, assets and liabilities, at month-end",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Assets and liabilities",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Dollars",
+        "scalar_factor": "millions"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Dollars (millions)",
+    "n_series": 32,
+    "n_combinations": 32,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 91.8,
+      "series_years": {
+        "min": 6.2,
+        "p25": 6.7,
+        "median": 68.8,
+        "p75": 91.8,
+        "max": 91.8
+      },
+      "series_periods": {
+        "min": 75,
+        "p25": 80,
+        "median": 826,
+        "p75": 1102,
+        "max": 1102
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Assets and liabilities",
+        "n_members": 32,
+        "members": [
+          {
+            "name": "Total assets",
+            "depth": 0
+          },
+          {
+            "name": "Total, Government of Canada, direct and guaranteed securities",
+            "depth": 1
+          },
+          {
+            "name": "Government of Canada, Treasury Bills",
+            "depth": 2
+          },
+          {
+            "name": "Total, Government of Canada, bonds",
+            "depth": 2
+          },
+          {
+            "name": "Government of Canada, bonds, 3 years and under",
+            "depth": 3,
+            "history_years": 69
+          },
+          {
+            "name": "Government of Canada, bonds, over 3 years to 5 years",
+            "depth": 3,
+            "history_years": 69
+          },
+          {
+            "name": "Government of Canada, bonds, 5 years to 10 years",
+            "depth": 3
+          },
+          {
+            "name": "Government of Canada, bonds, over 10 years",
+            "depth": 3
+          },
+          {
+            "name": "Real return bonds",
+            "depth": 2,
+            "history_years": 7
+          },
+          {
+            "name": "Canada mortgage bonds",
+            "depth": 2,
+            "history_years": 8
+          },
+          {
+            "name": "Provincial money markets securities",
+            "depth": 1,
+            "history_years": 7
+          },
+          {
+            "name": "Provincial bonds",
+            "depth": 1,
+            "history_years": 7
+          },
+          {
+            "name": "Bankers' acceptances",
+            "depth": 1,
+            "history_years": 7
+          },
+          {
+            "name": "Commercial paper",
+            "depth": 1,
+            "history_years": 7
+          },
+          {
+            "name": "Corporate bonds",
+            "depth": 1,
+            "history_years": 6
+          },
+          {
+            "name": "Loans and receivables, advances to members of Payments Canada",
+            "depth": 1
+          },
+          {
+            "name": "Loans and receivables, securities purchased under resale agreements",
+            "depth": 1
+          },
+          {
+            "name": "Loans and receivables, other",
+            "depth": 1
+          },
+          {
+            "name": "Other investments",
+            "depth": 1
+          },
+          {
+            "name": "Foreign currency deposits",
+            "depth": 1
+          },
+          {
+            "name": "Derivatives - Indemnity agreements with the Government of Canada, assets",
+            "depth": 1,
+            "history_years": 6
+          },
+          {
+            "name": "All other assets",
+            "depth": 1,
+            "history_years": 65
+          },
+          {
+            "name": "Total liabilities",
+            "depth": 0
+          },
+          {
+            "name": "Total, notes in circulation",
+            "depth": 1
+          },
+          {
+            "name": "Canadian dollar deposits, Government of Canada",
+            "depth": 1
+          },
+          {
+            "name": "Canadian dollar deposits, members of Payments Canada",
+            "depth": 1
+          },
+          {
+            "name": "Canadian dollar deposits, other",
+            "depth": 1,
+            "history_years": 65
+          },
+          {
+            "name": "Securities sold under repurchase agreements",
+            "depth": 1,
+            "history_years": 19
+          },
+          {
+            "name": "Derivatives - Indemnity agreements with the Government of Canada, liabilities",
+            "depth": 1,
+            "history_years": 6
+          },
+          {
+            "name": "Foreign currency liabilities",
+            "depth": 1
+          },
+          {
+            "name": "All other liabilities",
+            "depth": 1,
+            "history_years": 65
+          },
+          {
+            "name": "Equity",
+            "depth": 1,
+            "history_years": 19
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    36651,
+    36652,
+    36653,
+    36654,
+    36655,
+    36656,
+    36657,
+    36658,
+    36659,
+    36660,
+    36661,
+    36663,
+    36670,
+    36671,
+    36672,
+    36677,
+    36681,
+    36682,
+    36684,
+    41550172,
+    41886561,
+    41886562,
+    41886563,
+    1038100657,
+    1146067265,
+    1146067266,
+    1146067267,
+    1160914547,
+    1160914548,
+    1160914549,
+    1210798116,
+    1210799372
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100266_6",
+  "table_id": "18100266",
+  "chart_type": "ridgeline",
+  "time_mode": "window",
+  "chart_sha256": "52154f3f53e1b9c5fa0b9549b608301816025f67b2eb8234ba6d971c42791ee3",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "range",
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "rank",
+    "comparison",
+    "conditional",
+    "conditional",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100266_6_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the latest-month markers, is the gap between the two highest values larger or smaller than the gap between the two lowest values?",
+      "stem": "Looking only at the latest-month markers, is the gap between the two highest values larger or smaller than the gap between the two lowest values?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values(ascending=False).to_numpy()\n    top, low = v[0] - v[1], v[-2] - v[-1]\n    if abs(top - low) < 1e-9:\n        return None\n    return \"larger\" if top > low else \"smaller\"\n"
+    },
+    {
+      "id": "18100266_6_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "How many index points separate the highest and the lowest most recent values among the seven products shown?",
+      "stem": "How many index points separate the highest and the lowest most recent values among the seven products shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    marks = pd.concat([wide.iloc[-1], wide.median()])\n    return float(marks.max() - marks.min())\n"
+    },
+    {
+      "id": "18100266_6_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which product's most recent value lies closest, in index points, to its own median over the last 120 months shown?",
+      "stem": "Which product's most recent value lies closest, in index points, to its own median over the last 120 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    d = (wide.iloc[-1] - wide.median()).abs().sort_values()\n    if abs(d.iloc[0] - d.iloc[1]) < 1e-9:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "18100266_6_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "products",
+      "scoring": "relative",
+      "text": "How many of the seven products do not have a most recent value above the average of all seven most recent values?",
+      "stem": "How many of the seven products do not have a most recent value above the average of all seven most recent values?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v <= v.mean()).sum())\n"
+    },
+    {
+      "id": "18100266_6_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the most recent month's price index for basic and semi-finished products of gold, silver and platinum group metals?",
+      "stem": "What was the most recent month's price index for basic and semi-finished products of gold, silver and platinum group metals?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100266_6_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the five products listed below, which one ranks third from the highest by most recent value?\nA) Animal feed\nB) Asphalt products\nC) Basic chemicals\nD) Iron and steel basic products\nE) Artificial and synthetic fibres",
+      "stem": "Of the five products listed below, which one ranks third from the highest by most recent value?",
+      "options": {
+        "A": "Animal feed",
+        "B": "Asphalt products",
+        "C": "Basic chemicals",
+        "D": "Iron and steel basic products",
+        "E": "Artificial and synthetic fibres"
+      },
+      "code": "def answer(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    names = [\n        \"Animal feed [181]\",\n        \"Asphalt (except natural) and asphalt products [262]\",\n        \"Basic chemicals [271]\",\n        \"Basic and semi-finished iron or steel products [312]\",\n        \"Artificial and synthetic fibres and filaments [28221]\",\n    ]\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(col)[\"VALUE\"]\n    v = latest[names].sort_values(ascending=False)\n    if v.iloc[2] == v.iloc[1] or v.iloc[2] == v.iloc[3]:\n        return None\n    return \"ABCDE\"[names.index(v.index[2])]\n"
+    },
+    {
+      "id": "18100266_6_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the most recent values for Aluminum basic products and Artificial and synthetic fibres are more than {d:.0f} index points apart.",
+      "stem": "True or false: the most recent values for Aluminum basic products and Artificial and synthetic fibres are more than {d:.0f} index points apart.",
+      "options": null,
+      "code": "def _gap(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(col)[\"VALUE\"]\n    a = latest[\"Basic and semi-finished products of aluminum and aluminum alloys [327]\"]\n    b = latest[\"Artificial and synthetic fibres and filaments [28221]\"]\n    return abs(a - b)\n\n\ndef fill(data):\n    g = _gap(data)\n    width = 1.16 * (data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    off = choose(data, [-0.08, -0.05, 0.05, 0.08], salt=\"q7\") * width\n    d = g + off if g + off >= 1 else g + abs(off)\n    return {\"d\": round(d)}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100266_6_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the Animal feed index fell by {p:.0f}% from its most recent value, would it be below its own median over the last 120 months shown?",
+      "stem": "If the Animal feed index fell by {p:.0f}% from its most recent value, would it be below its own median over the last 120 months shown?",
+      "options": null,
+      "code": "def _vals(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    s = data[data[col].eq(\"Animal feed [181]\")].sort_values(\"period_start\")[\"VALUE\"]\n    return s.iloc[-1], s.median()\n\n\ndef fill(data):\n    v, m = _vals(data)\n    width = 1.16 * (data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    ps = [4, 8, 12, 16, 20, 24]\n    ok = [p for p in ps if abs(v * (1 - p / 100) - m) >= 0.035 * width]\n    if not ok:\n        ok = [max(ps, key=lambda p: abs(v * (1 - p / 100) - m))]\n    return {\"p\": choose(data, ok, salt=\"q8\")}\n\n\ndef answer(data):\n    v, m = _vals(data)\n    return \"Yes\" if v * (1 - fill(data)[\"p\"] / 100) < m else \"No\"\n"
+    },
+    {
+      "id": "18100266_6_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the three products with the highest medians over the last 120 months shown, the average of their most recent values is how many times the average of their medians?\nA) Less than 1.1 times\nB) 1.1 to 1.3 times\nC) More than 1.3 times",
+      "stem": "Considering only the three products with the highest medians over the last 120 months shown, the average of their most recent values is how many times the average of their medians?",
+      "options": {
+        "A": "Less than 1.1 times",
+        "B": "1.1 to 1.3 times",
+        "C": "More than 1.3 times"
+      },
+      "code": "def answer(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    wide = data.pivot(index=\"period_start\", columns=col, values=\"VALUE\").sort_index()\n    med = wide.median().sort_values(ascending=False)\n    if med.iloc[2] == med.iloc[3]:\n        return None\n    top = med.index[:3]\n    r = wide.iloc[-1][top].mean() / med[top].mean()\n    return \"A\" if r < 1.1 else (\"B\" if r <= 1.3 else \"C\")\n"
+    },
+    {
+      "id": "18100266_6_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on the latest-month markers, the value for Other non-ferrous base metals is how many times the value for Asphalt products?",
+      "stem": "Based on the latest-month markers, the value for Other non-ferrous base metals is how many times the value for Asphalt products?",
+      "options": null,
+      "code": "def answer(data):\n    col = \"North American Product Classification System (NAPCS)\"\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(col)[\"VALUE\"]\n    a = latest[\"Basic and semi-finished products of non-ferrous metals and non-ferrous metal alloys (except gold, silver, platinum group metals and aluminum) [32611]\"]\n    b = latest[\"Asphalt (except natural) and asphalt products [262]\"]\n    return float(a / b)\n"
+    }
+  ]
+}

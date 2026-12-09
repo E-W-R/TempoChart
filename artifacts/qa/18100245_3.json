@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100245_3",
+  "table_id": "18100245",
+  "chart_type": "scatter",
+  "time_mode": "latest_period",
+  "chart_sha256": "72f7be79cab3ce6cf62636a086a51c71b830e57b29dbfcf3efd44eb73fdbdadc",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "extreme_of_calculation",
+    "range",
+    "not_applicable",
+    "not_applicable",
+    "rank",
+    "either_or",
+    "ratio",
+    "conditional",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100245_3_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: 4 litres of milk cost more than ${t:,.2f} in BC in the chart.",
+      "stem": "True or false: 4 litres of milk cost more than ${t:,.2f} in BC in the chart.",
+      "options": null,
+      "code": "def fill(data):\n    s = data[data[\"Products\"].eq(\"Milk, 4 litres\")].set_index(\"GEO\")[\"VALUE\"]\n    off = choose(data, [-0.14, -0.07, 0.07, 0.14], salt=\"q1\") * (s.max() - s.min())\n    return {\"t\": round(float(s[\"British Columbia\"] + off), 2)}\n\n\ndef answer(data):\n    s = data[data[\"Products\"].eq(\"Milk, 4 litres\")].set_index(\"GEO\")[\"VALUE\"]\n    t = fill(data)[\"t\"]\n    if abs(s[\"British Columbia\"] - t) < 1e-9:\n        return None\n    return \"True\" if s[\"British Columbia\"] > t else \"False\"\n"
+    },
+    {
+      "id": "18100245_3_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Dividing the price of a dozen eggs by the price of 4 litres of milk for each place, which of these provinces has the highest result?\nA) PE\nB) QC\nC) MB\nD) BC",
+      "stem": "Dividing the price of a dozen eggs by the price of 4 litres of milk for each place, which of these provinces has the highest result?",
+      "options": {
+        "A": "PE",
+        "B": "QC",
+        "C": "MB",
+        "D": "BC"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    r = w[\"Eggs, 1 dozen\"] / w[\"Milk, 4 litres\"]\n    names = [\"Prince Edward Island\", \"Quebec\", \"Manitoba\", \"British Columbia\"]\n    v = [float(r[n]) for n in names]\n    top = sorted(v, reverse=True)\n    if top[0] - top[1] < 1e-9:\n        return None\n    return \"ABCD\"[v.index(top[0])]\n"
+    },
+    {
+      "id": "18100245_3_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "span",
+      "text": "Across the provinces shown, leaving the Canada marker aside, how many dollars separate the highest and lowest prices for 4 litres of milk?",
+      "stem": "Across the provinces shown, leaving the Canada marker aside, how many dollars separate the highest and lowest prices for 4 litres of milk?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Milk, 4 litres\") & data[\"GEO\"].ne(\"Canada\")][\"VALUE\"]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = data[data[\"Products\"].eq(\"Milk, 4 litres\")][\"VALUE\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "18100245_3_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the average price of 2 litres of milk in MB in the chart?",
+      "stem": "What is the average price of 2 litres of milk in MB in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_3_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What did a dozen eggs cost on average in Newfoundland and Labrador in the month shown?",
+      "stem": "What did a dozen eggs cost on average in Newfoundland and Labrador in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_3_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the provinces shown (not counting Canada), what is the third-highest price for a dozen eggs?\nA) ${o0:,.2f}\nB) ${o1:,.2f}\nC) ${o2:,.2f}\nD) ${o3:,.2f}",
+      "stem": "Among the provinces shown (not counting Canada), what is the third-highest price for a dozen eggs?",
+      "options": {
+        "A": "${o0:,.2f}",
+        "B": "${o1:,.2f}",
+        "C": "${o2:,.2f}",
+        "D": "${o3:,.2f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"Products\"].eq(\"Eggs, 1 dozen\") & data[\"GEO\"].ne(\"Canada\")][\"VALUE\"]\n    v = float(s.sort_values(ascending=False).iloc[2])\n    step = max(0.04, round(0.15 * float(s.max() - s.min()), 2))\n    return numeric_options(data, v, step=step, n=4, salt=\"q6\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100245_3_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing ON with QC, is the gap between their prices, in dollars, larger for milk or for eggs?",
+      "stem": "Comparing ON with QC, is the gap between their prices, in dollars, larger for milk or for eggs?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    d = (w.loc[\"Ontario\"] - w.loc[\"Quebec\"]).abs()\n    m, e = d[\"Milk, 4 litres\"], d[\"Eggs, 1 dozen\"]\n    if abs(m - e) < 1e-9:\n        return None\n    return \"milk\" if m > e else \"eggs\"\n"
+    },
+    {
+      "id": "18100245_3_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "In NS, the price of a dozen eggs equals what percentage of the price of 4 litres of milk?",
+      "stem": "In NS, the price of a dozen eggs equals what percentage of the price of 4 litres of milk?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    return float(100 * w.loc[\"Nova Scotia\", \"Eggs, 1 dozen\"] / w.loc[\"Nova Scotia\", \"Milk, 4 litres\"])\n"
+    },
+    {
+      "id": "18100245_3_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "relative",
+      "text": "Considering only the provinces where milk is more expensive than the Canada marker indicates, what is the simple average of their prices for a dozen eggs?",
+      "stem": "Considering only the provinces where milk is more expensive than the Canada marker indicates, what is the simple average of their prices for a dozen eggs?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    p = w.drop(index=\"Canada\")\n    sel = p[p[\"Milk, 4 litres\"] > w.loc[\"Canada\", \"Milk, 4 litres\"]]\n    if sel.empty:\n        return None\n    return float(sel[\"Eggs, 1 dozen\"].mean())\n"
+    },
+    {
+      "id": "18100245_3_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that fewer than {n} of the provinces shown have a price for a dozen eggs that does not exceed Canada's?",
+      "stem": "Is it true that fewer than {n} of the provinces shown have a price for a dozen eggs that does not exceed Canada's?",
+      "options": null,
+      "code": "def _count(data):\n    s = data[data[\"Products\"].eq(\"Eggs, 1 dozen\")].set_index(\"GEO\")[\"VALUE\"]\n    return int((s.drop(\"Canada\") <= s[\"Canada\"]).sum())\n\n\ndef fill(data):\n    c = _count(data)\n    return {\"n\": max(1, choose(data, [c, c + 1], salt=\"q10\"))}\n\n\ndef answer(data):\n    return \"Yes\" if _count(data) < fill(data)[\"n\"] else \"No\"\n"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100471_1",
+  "table_id": "14100471",
+  "chart_type": "stacked_bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "55c3de710b46c2c507fa17c1b1754e7210eec49b18b402d662d8219e1e31517f",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "range",
+    "ratio",
+    "either_or",
+    "conditional",
+    "comparison",
+    "not_applicable",
+    "either_or",
+    "rank",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100471_1_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four regions listed below, which has the largest part-time share of its total employment of landed immigrants?\nA) Quebec\nB) Ontario\nC) Alberta\nD) British Columbia",
+      "stem": "Of the four regions listed below, which has the largest part-time share of its total employment of landed immigrants?",
+      "options": {
+        "A": "Quebec",
+        "B": "Ontario",
+        "C": "Alberta",
+        "D": "British Columbia"
+      },
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"GEO\", columns=\"Labour force characteristics\", values=\"VALUE\")\n    regs = [\"Quebec\", \"Ontario\", \"Alberta\", \"British Columbia\"]\n    s = (p[\"Part-time employment\"] / p.sum(axis=1)).loc[regs]\n    top = s.sort_values(ascending=False)\n    if top.iloc[0] == top.iloc[1]:\n        return None\n    return \"ABCD\"[regs.index(top.index[0])]\n"
+    },
+    {
+      "id": "14100471_1_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Looking only at the full-time segments, how many thousands of persons separate the longest segment from the shortest one across the six regions in the chart?",
+      "stem": "Looking only at the full-time segments, how many thousands of persons separate the longest segment from the shortest one across the six regions in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Labour force characteristics\"].eq(\"Full-time employment\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data.groupby(\"GEO\")[\"VALUE\"].sum().max())\n"
+    },
+    {
+      "id": "14100471_1_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the full length of each bar, what percentage of the six regions' combined employment of landed immigrants is in Alberta?",
+      "stem": "Based on the full length of each bar, what percentage of the six regions' combined employment of landed immigrants is in Alberta?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"GEO\")[\"VALUE\"].sum()\n    return float(t[\"Alberta\"] / t.sum() * 100)\n"
+    },
+    {
+      "id": "14100471_1_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which region has the longer part-time segment in the chart: Quebec or British Columbia?",
+      "stem": "Which region has the longer part-time segment in the chart: Quebec or British Columbia?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Labour force characteristics\"].eq(\"Part-time employment\")].set_index(\"GEO\")[\"VALUE\"]\n    a, b = v[\"Quebec\"], v[\"British Columbia\"]\n    if a == b:\n        return None\n    return \"Quebec\" if a > b else \"British Columbia\"\n"
+    },
+    {
+      "id": "14100471_1_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If total employment of landed immigrants in Alberta were {d:,.0f} thousand higher than the chart shows, with Quebec unchanged, would Alberta's bar be longer than Quebec's?",
+      "stem": "If total employment of landed immigrants in Alberta were {d:,.0f} thousand higher than the chart shows, with Quebec unchanged, would Alberta's bar be longer than Quebec's?",
+      "options": null,
+      "code": "def fill(data):\n    t = data.groupby(\"GEO\")[\"VALUE\"].sum()\n    gap = max(abs(t[\"Quebec\"] - t[\"Alberta\"]), 30)\n    return {\"d\": round(gap * choose(data, [0.6, 0.75, 1.25, 1.4], salt=\"q5\"))}\n\n\ndef answer(data):\n    t = data.groupby(\"GEO\")[\"VALUE\"].sum()\n    return \"Yes\" if t[\"Alberta\"] + fill(data)[\"d\"] > t[\"Quebec\"] else \"No\"\n"
+    },
+    {
+      "id": "14100471_1_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting full-time and part-time together, does Ontario have more employed landed immigrants than Quebec, Alberta and British Columbia combined?",
+      "stem": "Counting full-time and part-time together, does Ontario have more employed landed immigrants than Quebec, Alberta and British Columbia combined?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"GEO\")[\"VALUE\"].sum()\n    other = t[\"Quebec\"] + t[\"Alberta\"] + t[\"British Columbia\"]\n    if t[\"Ontario\"] == other:\n        return None\n    return \"Yes\" if t[\"Ontario\"] > other else \"No\"\n"
+    },
+    {
+      "id": "14100471_1_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the number of unemployed landed immigrants in Quebec, in thousands of persons, in the chart?",
+      "stem": "What is the number of unemployed landed immigrants in Quebec, in thousands of persons, in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100471_1_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "With the bars ordered by total length, which is larger: the gap between the second- and third-longest bars or the gap between the third- and fourth-longest bars?",
+      "stem": "With the bars ordered by total length, which is larger: the gap between the second- and third-longest bars or the gap between the third- and fourth-longest bars?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"GEO\")[\"VALUE\"].sum().sort_values(ascending=False)\n    a = t.iloc[1] - t.iloc[2]\n    b = t.iloc[2] - t.iloc[3]\n    if abs(a - b) < 1e-9:\n        return None\n    if a > b:\n        return \"the gap between the second- and third-longest bars\"\n    return \"the gap between the third- and fourth-longest bars\"\n"
+    },
+    {
+      "id": "14100471_1_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the total employment, in thousands of persons, of the region whose bar ranks third from the top in length?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "What is the total employment, in thousands of persons, of the region whose bar ranks third from the top in length?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    t = data.groupby(\"GEO\")[\"VALUE\"].sum().sort_values(ascending=False)\n    v = t.iloc[2]\n    step = max(10, int(round(v * 0.12, -1)))\n    return numeric_options(data, v, step=step, salt=\"q9\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100471_1_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "regions",
+      "scoring": "relative",
+      "text": "How many of the six regions do not have part-time employment above the average part-time employment of all six regions in the chart?",
+      "stem": "How many of the six regions do not have part-time employment above the average part-time employment of all six regions in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Labour force characteristics\"].eq(\"Part-time employment\")][\"VALUE\"]\n    return float((v <= v.mean()).sum())\n"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "table_id": "33100163",
+  "created": "2026-11-30T19:37:48+00:00",
+  "slots": [
+    {
+      "chart_id": "33100163_5",
+      "table_id": "33100163",
+      "slot": 5,
+      "library": "plotly",
+      "style": {
+        "template": "plotly_white"
+      },
+      "look_ideas": [
+        "a reference line at zero or at the first period shown, if it helps reading change",
+        "emphasise one series in a strong colour and mute the others"
+      ],
+      "chart_type": "box",
+      "time_mode": "window",
+      "map_kind": null
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "4cbb290cd44dc6b19eb2ca3eb92d439908e1e6d441ee0276db27c7f9d96013b5",
+    "user": "## Table\n\nTable 33100163: Monthly average foreign exchange rates in Canadian dollars, Bank of Canada\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Type of currency, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Dollars\nEvery combination of the members below is available.\nHistory (current data): the table goes back about 9.8 years. Available series have 9.8-9.8 years of unbroken data up to the latest period (median 9.8, middle half 9.8-9.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\n\nDimension 'GEO' (1 members):\n  - Canada\n\nDimension 'Type of currency' (21 members):\n  - Australian dollar, monthly average\n  - Brazilian real, monthly average\n  - Chinese renminbi, monthly average\n  - European euro, monthly average\n  - Hong Kong dollar, monthly average\n  - Indian rupee, monthly average\n  - Indonesian rupiah, monthly average\n  - Japanese yen, monthly average\n  - Mexican peso, monthly average\n  - New Zealand dollar, monthly average\n  - Norwegian krone, monthly average\n  - Peruvian new sol, monthly average\n  - Singapore dollar, monthly average\n  - South African rand, monthly average\n  - South Korean won, monthly average\n  - Swedish krona, monthly average\n  - Swiss franc, monthly average\n  - Taiwanese dollar, monthly average\n  - Turkish lira, monthly average\n  - U.K. pound sterling, monthly average\n  - U.S. dollar, monthly average\n\n## Chart slot\n\nSlot 5: library **plotly** (draw returns a plotly go.Figure); style preset template='plotly_white'. Look ideas: a reference line at zero or at the first period shown, if it helps reading change; emphasise one series in a strong colour and mute the others.\n\nChart type: **`box`**. Write `CHART_TYPE = \"box\"` and `TIME_MODE = \"window\"`.\n\n### Guide to `box`\n\nBox and whisker: one box per category (3–12 boxes), each summarising many observations.\n\n- `window`: each box summarises one series' monthly values over the last 24–120 periods, ending at the latest. Series are comparable in level (same unit, similar magnitude), and preferably fluctuate rather than climb steadily. A single series is fine if the boxes are the 12 calendar months (seasonality over 10+ years, 120–240 periods).\n- `latest_period`: each box summarises many members (8–40) of a second dimension at the latest period, such as the spread across industries for each province.\n- In `window` mode, **mark the latest period's value** of each series with a distinct marker on its box, named in the legend (\"latest month\"). With calendar-month boxes, mark only the latest month's value.\n- Standard boxes: median line, quartiles (linear interpolation, numpy's default), whiskers to the furthest observation within 1.5 × IQR, points beyond them drawn as outliers. Every library must give the same boxes. Plotly: compute the five numbers with numpy and pass them (`q1`, `median`, `q3`, `lowerfence`, `upperfence`), adding the outliers as a scatter trace. Altair: compute them in pandas too, and draw rules, bars and ticks. Don't draw means or notches.\n- Say in a subtitle or axis title what a box shows (\"each box: last 60 months\").\n- Choose value-axis limits that use the space. Sort boxes in a natural or fixed order.\n\n### Limits for this type\n\n- At most 40 members of a varying dimension and 240 series (combinations) in all.\n- 24 to 240 periods in the window.\n\n## Charts this table already has\n\nShow something different: other members, another dimension or comparison, or another time span.\n\n- multi_line: Four major currencies traced over the table's full history in Canadian dollars, with the latest month marked, so readers can compare current levels and long-run moves.\n- heatmap: A year-by-month grid of the Australian dollar's value in Canadian dollars with the latest month outlined, so readers can compare it with the same month in earlier years.\n- area: An area chart of the Japanese yen's value in Canadian dollars over the last four years, with the latest month marked, so readers can read its current level against recent highs and lows.\n"
+  },
+  "response": {
+    "id": "09b3ea12-fbc8-4dbf-a355-0378c641fe2a",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3643,
+      "cache_creation_input_tokens": 5843,
+      "cache_read_input_tokens": 0
+    },
+    "cost_usd": 0.119612,
+    "duration_ms": 30602,
+    "text": "<chart slot=\"1\">\n<idea>Boxes of the last 60 monthly exchange rates for six low-priced currencies, with the latest month marked on each, so readers can judge where each rate now sits in its five-year distribution and how close pairs such as the two Nordic currencies rank.</idea>\n```python\nimport numpy as np\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"box\"\nTIME_MODE = \"window\"\n\nN = 60\nDIM = \"Type of currency\"\nLABELS = {\n    \"Chinese renminbi, monthly average\": \"Chinese renminbi\",\n    \"Hong Kong dollar, monthly average\": \"Hong Kong dollar\",\n    \"Swedish krona, monthly average\": \"Swedish krona\",\n    \"Norwegian krone, monthly average\": \"Norwegian krone\",\n    \"South African rand, monthly average\": \"South African rand\",\n    \"Mexican peso, monthly average\": \"Mexican peso\",\n}\n\n\ndef select(df: pd.DataFrame) -> pd.DataFrame:\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[DIM].isin(list(LABELS))]\n    last = pd.Index(sorted(df[\"period_start\"].unique()))[-N:]\n    return sel[sel[\"period_start\"].isin(last)].sort_values([DIM, \"period_start\"])\n\n\ndef draw(data: pd.DataFrame):\n    latest = data[\"period_start\"].max()\n    first = data[\"period_start\"].min()\n    count = data[\"period_start\"].nunique()\n    names = list(LABELS.values())\n\n    stats = {k: [] for k in (\"q1\", \"median\", \"q3\", \"lowerfence\", \"upperfence\")}\n    out_x, out_y, now = [], [], []\n    for member, name in LABELS.items():\n        s = data[data[DIM].eq(member)]\n        v = s[\"VALUE\"].to_numpy(dtype=float)\n        q1, med, q3 = np.percentile(v, [25, 50, 75])\n        iqr = q3 - q1\n        inside = (v >= q1 - 1.5 * iqr) & (v <= q3 + 1.5 * iqr)\n        stats[\"q1\"].append(q1)\n        stats[\"median\"].append(med)\n        stats[\"q3\"].append(q3)\n        stats[\"lowerfence\"].append(v[inside].min())\n        stats[\"upperfence\"].append(v[inside].max())\n        out_x += list(v[~inside])\n        out_y += [name] * int((~inside).sum())\n        now.append(float(s.loc[s[\"period_start\"].eq(latest), \"VALUE\"].iloc[0]))\n\n    fig = go.Figure()\n    fig.add_trace(go.Box(\n        y=names, orientation=\"h\", boxpoints=False, width=0.56, whiskerwidth=0.5,\n        fillcolor=\"#d5dde3\", line=dict(color=\"#51626f\", width=1.6),\n        showlegend=False, **stats))\n    if out_x:\n        fig.add_trace(go.Scatter(\n            x=out_x, y=out_y, mode=\"markers\", name=\"Outlier month\",\n            marker=dict(symbol=\"circle-open\", size=7, color=\"#51626f\",\n                        line=dict(width=1.4, color=\"#51626f\"))))\n    fig.add_trace(go.Scatter(\n        x=now, y=names, mode=\"markers\",\n        name=\"Latest month (\" + latest.strftime(\"%b %Y\") + \")\",\n        marker=dict(symbol=\"diamond\", size=12, color=\"#d1341f\",\n                    line=dict(color=\"white\", width=1.4))))\n\n    lo, hi = float(data[\"VALUE\"].min()), float(data[\"VALUE\"].max())\n    pad = (hi - lo) * 0.05\n    title = \"Canadian-dollar value of six currencies, monthly average\"\n    subtitle = (f\"Each box: last {count} months ({first.strftime('%b %Y')} to \"\n                f\"{latest.strftime('%b %Y')}); whiskers reach up to 1.5 × IQR\")\n    fig.update_layout(\n        title=dict(\n            text=f\"<b>{title}</b><br><span style='font-size:12px;color:#5b6770'>{subtitle}</span>\",\n            font=dict(size=17, color=\"#1f2a33\"),\n            x=0.03, xanchor=\"left\", y=0.96, yanchor=\"top\"),\n        font=dict(size=12, color=\"#2d3943\"),\n        legend=dict(orientation=\"h\", x=0, xanchor=\"left\", y=1.02, yanchor=\"bottom\",\n                    font=dict(size=12)),\n        margin=dict(l=135, r=25, t=112, b=60),\n        plot_bgcolor=\"white\", paper_bgcolor=\"white\")\n    fig.update_xaxes(\n        title=dict(text=\"Canadian dollars per unit of foreign currency\", font=dict(size=13)),\n        range=[lo - pad, hi + pad], tickformat=\"$,.2f\", nticks=10,\n        ticks=\"outside\", tickcolor=\"#8a97a1\", showline=True, linecolor=\"#8a97a1\",\n        gridcolor=\"#e3e8ec\", zeroline=False,\n        minor=dict(ticks=\"outside\", ticklen=3, tickcolor=\"#b5bfc7\"))\n    fig.update_yaxes(\n        categoryorder=\"array\", categoryarray=names[::-1],\n        range=[-0.6, len(names) - 0.4], showgrid=False, zeroline=False,\n        ticks=\"\", tickfont=dict(size=13))\n\n    spec = {\n        \"title\": title,\n        \"x\": \"exchange rate\",\n        \"y\": \"currency\",\n        \"unit\": \"Canadian dollars per unit of foreign currency\",\n        \"encoding\": {\"y\": DIM},\n        \"labels\": dict(LABELS),\n    }\n    return fig, spec\n```\n</chart>"
+  }
+}

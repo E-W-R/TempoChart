@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100085_5",
+  "table_id": "20100085",
+  "chart_type": "rose",
+  "time_mode": "time_axis",
+  "chart_sha256": "a316eb2c8c700fd93f44f8d18f6fd1a5de451383cd1d7822e882f25fb49d8e7d",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "not_applicable",
+    "range",
+    "comparison",
+    "extreme_of_calculation",
+    "negated",
+    "trend",
+    "conditional",
+    "rank",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_5_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent month's sales figure closer to the highest value or to the lowest value among the 12 months shown?",
+      "stem": "Is the most recent month's sales figure closer to the highest value or to the lowest value among the 12 months shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "20100085_5_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of zero-emission vehicles sold in Quebec in the most recent month shown?",
+      "stem": "What was the number of zero-emission vehicles sold in Quebec in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_5_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "vehicles",
+      "scoring": "span",
+      "text": "Focusing on the last 6 months shown, up to and including the most recent one, how many vehicles separate the highest month from the lowest?",
+      "stem": "Focusing on the last 6 months shown, up to and including the most recent one, how many vehicles separate the highest month from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-6:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "20100085_5_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: sales in the most recent month and the month before it add up to more than {t:,.0f} vehicles.",
+      "stem": "True or false: sales in the most recent month and the month before it add up to more than {t:,.0f} vehicles.",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    total = s.iloc[-1] + s.iloc[-2]\n    return {\"t\": round(total * choose(data, [0.88, 0.94, 1.06, 1.12], salt=\"q4\"), -3)}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return \"True\" if s.iloc[-1] + s.iloc[-2] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100085_5_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Following the wedges from the first month shown to the most recent one, which month had the largest increase in the number of vehicles sold over the month just before it?",
+      "stem": "Following the wedges from the first month shown to the most recent one, which month had the largest increase in the number of vehicles sold over the month just before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    d = s.diff().dropna().sort_values(ascending=False)\n    if d.iloc[0] <= 0 or d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "20100085_5_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the most recent month's sales did not reach {t:.0f}% of the sales in the highest month shown.",
+      "stem": "True or false: the most recent month's sales did not reach {t:.0f}% of the sales in the highest month shown.",
+      "options": null,
+      "code": "def _pct(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return s.iloc[-1] / s.max() * 100\n\n\ndef fill(data):\n    p = _pct(data)\n    shift = choose(data, [-8, 8], salt=\"q6\")\n    if p + shift > 97:\n        shift = -8\n    return {\"t\": round(p + shift)}\n\n\ndef answer(data):\n    return \"True\" if _pct(data) < fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100085_5_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many vehicles did monthly sales change between the first month shown and the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many vehicles did monthly sales change between the first month shown and the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return numeric_options(data, s.iloc[-1] - s.iloc[0], step=4000, salt=\"q7\", ndigits=-3)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_5_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "vehicles",
+      "scoring": "relative",
+      "text": "If the single highest month is excluded from the last 6 months shown (the window ending at the most recent month), what is the average monthly sales figure of the remaining five months?",
+      "stem": "If the single highest month is excluded from the last 6 months shown (the window ending at the most recent month), what is the average monthly sales figure of the remaining five months?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-6:]\n    return float((s.sum() - s.max()) / (len(s) - 1))\n"
+    },
+    {
+      "id": "20100085_5_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent month rank by sales among the 12 months shown?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "Counting from the highest, where does the most recent month rank by sales among the 12 months shown?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    if (s == s.iloc[-1]).sum() > 1:\n        return None\n    rank = int((s > s.iloc[-1]).sum()) + 1\n    return \"ABCD\"[(rank - 1) // 3]\n"
+    },
+    {
+      "id": "20100085_5_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Going clockwise from the second month shown through to the most recent one, in how many months were sales higher than in the preceding month?",
+      "stem": "Going clockwise from the second month shown through to the most recent one, in how many months were sales higher than in the preceding month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.diff().dropna() > 0).sum())\n"
+    }
+  ]
+}

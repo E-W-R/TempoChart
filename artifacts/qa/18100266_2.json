@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100266_2",
+  "table_id": "18100266",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "0622daa2c164d2c546600d946c85b6cc2331dc5cf0f8506f99852d6608e0aaac",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "not_applicable",
+    "range",
+    "either_or",
+    "comparison",
+    "extreme_of_calculation",
+    "trend",
+    "rank",
+    "ratio",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100266_2_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many index points did the index change between the first yearly reading shown and the most recent one?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many index points did the index change between the first yearly reading shown and the most recent one?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=6, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=6, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100266_2_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the index value for chemicals and chemical products at the most recent reading shown?",
+      "stem": "What was the index value for chemicals and chemical products at the most recent reading shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100266_2_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Looking only at the last 10 yearly readings shown, ending with the most recent, how many index points separate the highest from the lowest?",
+      "stem": "Looking only at the last 10 yearly readings shown, ending with the most recent, how many index points separate the highest from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    if len(s) < 10:\n        return None\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    v = data[\"VALUE\"]\n    return float(max(v.max(), 100) - min(v.min(), 100))\n"
+    },
+    {
+      "id": "18100266_2_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Ignoring direction, was the index's move from the previous yearly reading to the most recent one larger or smaller than the move one year before that?",
+      "stem": "Ignoring direction, was the index's move from the previous yearly reading to the most recent one larger or smaller than the move one year before that?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"].diff().abs().round(6)\n    a, b = d.iloc[-1], d.iloc[-2]\n    if a == b:\n        return None\n    return \"larger\" if a > b else \"smaller\"\n"
+    },
+    {
+      "id": "18100266_2_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the most recent reading is more than {d:,.0f} index points above the reading five years earlier.",
+      "stem": "True or false: the most recent reading is more than {d:,.0f} index points above the reading five years earlier.",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[-6])\n\n\ndef fill(data):\n    f = choose(data, [0.7, 0.85, 1.15, 1.3], salt=\"q5\")\n    return {\"d\": max(1, round(_gap(data) * f))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100266_2_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the 10 yearly readings immediately before the most recent one, which is closest in value to the most recent reading?",
+      "stem": "Of the 10 yearly readings immediately before the most recent one, which is closest in value to the most recent reading?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    if len(s) < 11:\n        return None\n    gaps = (s.iloc[-11:-1] - s.iloc[-1]).abs().round(6).sort_values()\n    if gaps.iloc[0] == gaps.iloc[1]:\n        return None\n    return gaps.index[0]\n"
+    },
+    {
+      "id": "18100266_2_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "year-to-year steps",
+      "scoring": "relative",
+      "text": "Over the last 12 year-to-year steps shown, the final one ending at the most recent reading, how many times did the index rise?",
+      "stem": "Over the last 12 year-to-year steps shown, the final one ending at the most recent reading, how many times did the index rise?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna().tail(12)\n    if len(d) < 12:\n        return None\n    return float((d > 0).sum())\n"
+    },
+    {
+      "id": "18100266_2_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose the last 8 year-to-year changes in the index, measured in index points, are ordered from the biggest rise to the biggest drop. Where does the most recent change fall?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth\nD) Seventh or eighth",
+      "stem": "Suppose the last 8 year-to-year changes in the index, measured in index points, are ordered from the biggest rise to the biggest drop. Where does the most recent change fall?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth",
+        "D": "Seventh or eighth"
+      },
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"].diff().dropna().tail(8).round(6)\n    if len(d) < 8:\n        return None\n    last = d.iloc[-1]\n    if (d == last).sum() > 1:\n        return None\n    rank = int((d > last).sum()) + 1\n    return \"ABCD\"[(rank - 1) // 2]\n"
+    },
+    {
+      "id": "18100266_2_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Compared with the reading ten years earlier, what is the most recent index value as a percentage of that earlier value?",
+      "stem": "Compared with the reading ten years earlier, what is the most recent index value as a percentage of that earlier value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(s) < 11:\n        return None\n    return float(100 * s.iloc[-1] / s.iloc[-11])\n"
+    },
+    {
+      "id": "18100266_2_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the index dropped by {p:.0f}% from its most recent value, would it still be above the average of the last 10 yearly readings as plotted (including the most recent one)?",
+      "stem": "If the index dropped by {p:.0f}% from its most recent value, would it still be above the average of the last 10 yearly readings as plotted (including the most recent one)?",
+      "options": null,
+      "code": "def fill(data):\n    return {\"p\": choose(data, [5, 10, 20, 25], salt=\"q10\")}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    if len(s) < 10:\n        return None\n    new = s.iloc[-1] * (1 - fill(data)[\"p\"] / 100)\n    return \"Yes\" if new > s.mean() else \"No\"\n"
+    }
+  ]
+}

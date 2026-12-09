@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100017_2",
+  "table_id": "14100017",
+  "chart_type": "bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "bdcc005055e5c04f942e7968c8930bedda7fe9120f1deb491b43b33840758283",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "rank",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "comparison",
+    "ratio",
+    "negated",
+    "range",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100017_2_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the unemployment rate of the 15–19 age group fell by {d:.0f} percentage points from the level shown in the chart, would it be lower than the rate shown for the 20–24 age group?",
+      "stem": "If the unemployment rate of the 15–19 age group fell by {d:.0f} percentage points from the level shown in the chart, would it be lower than the rate shown for the 20–24 age group?",
+      "options": null,
+      "code": "def _gap(data):\n    s = data.set_index(\"Age group\")[\"VALUE\"]\n    return round(float(s[\"15 to 19 years\"] - s[\"20 to 24 years\"]), 6)\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data)) + choose(data, [-1, 1], salt=\"q1\"))}\n\n\ndef answer(data):\n    g, d = _gap(data), fill(data)[\"d\"]\n    if g == d:\n        return None\n    return \"Yes\" if g < d else \"No\"\n"
+    },
+    {
+      "id": "14100017_2_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these is closest to the unemployment rate of the third-tallest bar in the chart?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Which of these is closest to the unemployment rate of the third-tallest bar in the chart?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _opts(data):\n    v = float(data[\"VALUE\"].sort_values(ascending=False).iloc[2])\n    return numeric_options(data, v, step=2, salt=\"q2\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100017_2_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the unemployment rate of women aged 25–29 in the chart?",
+      "stem": "What is the unemployment rate of women aged 25–29 in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100017_2_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the unemployment rate of the 20–24 age group closer to that of the 15–19 group or the 25–29 group?",
+      "stem": "Is the unemployment rate of the 20–24 age group closer to that of the 15–19 group or the 25–29 group?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Age group\")[\"VALUE\"]\n    m = s[\"20 to 24 years\"]\n    a = round(abs(float(s[\"15 to 19 years\"] - m)), 6)\n    b = round(abs(float(s[\"25 to 29 years\"] - m)), 6)\n    if a == b:\n        return None\n    return \"the 15–19 group\" if a < b else \"the 25–29 group\"\n"
+    },
+    {
+      "id": "14100017_2_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Taking the simple average of all the bars in the chart, which age group's unemployment rate lies nearest to that average?",
+      "stem": "Taking the simple average of all the bars in the chart, which age group's unemployment rate lies nearest to that average?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Age group\")[\"VALUE\"]\n    d = (s - s.mean()).abs().round(6).sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "14100017_2_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, the unemployment rate for ages 15–19 is higher than the rates for ages 20–24 and 25–29 added together.",
+      "stem": "True or false: in the chart, the unemployment rate for ages 15–19 is higher than the rates for ages 20–24 and 25–29 added together.",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Age group\")[\"VALUE\"]\n    d = float(s[\"15 to 19 years\"] - s[\"20 to 24 years\"] - s[\"25 to 29 years\"])\n    return \"True\" if round(d, 6) > 0 else \"False\"\n"
+    },
+    {
+      "id": "14100017_2_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "How many times as high is the unemployment rate of the 20–24 age group as that of the 55–59 age group?",
+      "stem": "How many times as high is the unemployment rate of the 20–24 age group as that of the 55–59 age group?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Age group\")[\"VALUE\"]\n    return float(s[\"20 to 24 years\"] / s[\"55 to 59 years\"])\n"
+    },
+    {
+      "id": "14100017_2_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "age groups",
+      "scoring": "relative",
+      "text": "How many of the age groups shown do not reach even half of the unemployment rate of the 20–24 group?",
+      "stem": "How many of the age groups shown do not reach even half of the unemployment rate of the 20–24 group?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Age group\")[\"VALUE\"]\n    return float(((s - s[\"20 to 24 years\"] / 2).round(6) < 0).sum())\n"
+    },
+    {
+      "id": "14100017_2_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "About how many percentage points separate the highest and lowest unemployment rates in the chart?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "About how many percentage points separate the highest and lowest unemployment rates in the chart?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _opts(data):\n    r = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    return numeric_options(data, r, step=2, salt=\"q9\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100017_2_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "For each pair of side-by-side bars in the chart, divide the taller bar's rate by the shorter one's. What is the largest ratio obtained?",
+      "stem": "For each pair of side-by-side bars in the chart, divide the taller bar's rate by the shorter one's. What is the largest ratio obtained?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False).to_numpy()\n    return float((v[:-1] / v[1:]).max())\n"
+    }
+  ]
+}

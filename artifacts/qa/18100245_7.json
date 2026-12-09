@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100245_7",
+  "table_id": "18100245",
+  "chart_type": "dumbbell",
+  "time_mode": "latest_period",
+  "chart_sha256": "cba2a5c040ace94e60e6d99a966f307ddece0c7b32aaee63ebea5fedfecd555f",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "comparison",
+    "negated",
+    "rank",
+    "conditional",
+    "ratio",
+    "extreme_of_calculation",
+    "either_or",
+    "range",
+    "range"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100245_7_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average retail price of onions per kilogram in Ontario in the chart?",
+      "stem": "What was the average retail price of onions per kilogram in Ontario in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100245_7_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the price of peppers in Quebec was higher than ${t:,.2f} per kilogram.",
+      "stem": "True or false: the price of peppers in Quebec was higher than ${t:,.2f} per kilogram.",
+      "options": null,
+      "code": "def _v(data):\n    d = data[data[\"Products\"].eq(\"Peppers, per kilogram\")].set_index(\"GEO\")[\"VALUE\"]\n    return float(d[\"Quebec\"])\n\n\ndef fill(data):\n    s = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    k = choose(data, [-0.1, -0.05, 0.05, 0.1], salt=\"q2\")\n    return {\"t\": round(_v(data) + k * s, 2)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100245_7_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the ten provinces did not have a tomato price above the Canada tomato price?",
+      "stem": "How many of the ten provinces did not have a tomato price above the Canada tomato price?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Tomatoes, per kilogram\")].set_index(\"GEO\")[\"VALUE\"].round(2)\n    return float((s.drop(\"Canada\") <= s[\"Canada\"]).sum())\n"
+    },
+    {
+      "id": "18100245_7_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the four provinces listed below, which one has the second-highest tomato price?\nA) New Brunswick\nB) Manitoba\nC) Saskatchewan\nD) British Columbia",
+      "stem": "Looking only at the four provinces listed below, which one has the second-highest tomato price?",
+      "options": {
+        "A": "New Brunswick",
+        "B": "Manitoba",
+        "C": "Saskatchewan",
+        "D": "British Columbia"
+      },
+      "code": "def answer(data):\n    opts = [\"New Brunswick\", \"Manitoba\", \"Saskatchewan\", \"British Columbia\"]\n    s = data[data[\"Products\"].eq(\"Tomatoes, per kilogram\")].set_index(\"GEO\")[\"VALUE\"].round(2)\n    v = s[opts].sort_values(ascending=False)\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return \"ABCD\"[opts.index(v.index[1])]\n"
+    },
+    {
+      "id": "18100245_7_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the tomato price in Alberta rose by ${d:,.2f} per kilogram while all other prices stayed the same, would it be higher than the pepper price in Manitoba?",
+      "stem": "If the tomato price in Alberta rose by ${d:,.2f} per kilogram while all other prices stayed the same, would it be higher than the pepper price in Manitoba?",
+      "options": null,
+      "code": "def _gap(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\")\n    return float(w.loc[\"Manitoba\", \"Peppers, per kilogram\"] - w.loc[\"Alberta\", \"Tomatoes, per kilogram\"])\n\n\ndef fill(data):\n    s = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    g = _gap(data)\n    k = choose(data, [-0.12, -0.07, 0.07, 0.12], salt=\"q5\")\n    d = g + k * s\n    if d < 0.05 * s:\n        d = max(g, 0) + abs(k) * s\n    return {\"d\": round(d, 2)}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "18100245_7_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Focusing on Nova Scotia, the price of peppers is how many times the price of tomatoes?",
+      "stem": "Focusing on Nova Scotia, the price of peppers is how many times the price of tomatoes?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Nova Scotia\")].set_index(\"Products\")[\"VALUE\"]\n    return float(s[\"Peppers, per kilogram\"] / s[\"Tomatoes, per kilogram\"])\n"
+    },
+    {
+      "id": "18100245_7_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the ten provinces, which one has the widest gap between its tomato price and its pepper price?",
+      "stem": "Among the ten provinces, which one has the widest gap between its tomato price and its pepper price?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products\", values=\"VALUE\").drop(\"Canada\")\n    g = (w[\"Peppers, per kilogram\"] - w[\"Tomatoes, per kilogram\"]).abs().round(2)\n    g = g.sort_values(ascending=False)\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "18100245_7_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing pepper prices only, is the Canada price closer to the highest provincial price or the lowest provincial price?",
+      "stem": "Comparing pepper prices only, is the Canada price closer to the highest provincial price or the lowest provincial price?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Peppers, per kilogram\")].set_index(\"GEO\")[\"VALUE\"]\n    p = s.drop(\"Canada\")\n    up = round(float(p.max() - s[\"Canada\"]), 2)\n    down = round(float(s[\"Canada\"] - p.min()), 2)\n    if up == down:\n        return None\n    return \"the highest provincial price\" if up < down else \"the lowest provincial price\"\n"
+    },
+    {
+      "id": "18100245_7_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars per kilogram",
+      "scoring": "span",
+      "text": "What is the difference between the highest and the lowest tomato price across the ten provinces?",
+      "stem": "What is the difference between the highest and the lowest tomato price across the ten provinces?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Products\"].eq(\"Tomatoes, per kilogram\") & data[\"GEO\"].ne(\"Canada\")][\"VALUE\"]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100245_7_q10",
+      "n": 10,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering every marker in the chart, tomatoes and peppers together, how many dollars per kilogram separate the most expensive one from the cheapest?\nA) ${o0:,.2f}\nB) ${o1:,.2f}\nC) ${o2:,.2f}\nD) ${o3:,.2f}",
+      "stem": "Considering every marker in the chart, tomatoes and peppers together, how many dollars per kilogram separate the most expensive one from the cheapest?",
+      "options": {
+        "A": "${o0:,.2f}",
+        "B": "${o1:,.2f}",
+        "C": "${o2:,.2f}",
+        "D": "${o3:,.2f}"
+      },
+      "code": "def _opts(data):\n    v = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    return numeric_options(data, v, step=max(round(v * 0.1, 2), 0.05), salt=\"q10\", ndigits=2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

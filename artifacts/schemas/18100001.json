@@ -1,0 +1,240 @@
+{
+  "table_id": "18100001",
+  "built_at": "2026-11-21T02:54:41+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 70,
+    "n_series_eligible": 70,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "18100001",
+    "title": "Monthly average retail prices for gasoline and fuel oil, by geography",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Type of fuel",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Cents per litre",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Cents per litre",
+    "n_series": 70,
+    "n_combinations": 76,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 36.8,
+      "series_years": {
+        "min": 13.8,
+        "p25": 36.8,
+        "median": 36.8,
+        "p75": 36.8,
+        "max": 36.8
+      },
+      "series_periods": {
+        "min": 166,
+        "p25": 442,
+        "median": 442,
+        "p75": 442,
+        "max": 442
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 19,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0,
+            "history_years": 21
+          },
+          {
+            "name": "St. John's, Newfoundland and Labrador",
+            "depth": 1
+          },
+          {
+            "name": "Charlottetown and Summerside, Prince Edward Island",
+            "depth": 1
+          },
+          {
+            "name": "Halifax, Nova Scotia",
+            "depth": 1
+          },
+          {
+            "name": "Saint John, New Brunswick",
+            "depth": 1
+          },
+          {
+            "name": "Québec, Quebec",
+            "depth": 1
+          },
+          {
+            "name": "Montréal, Quebec",
+            "depth": 1
+          },
+          {
+            "name": "Ottawa-Gatineau, Ontario part, Ontario/Quebec",
+            "depth": 1
+          },
+          {
+            "name": "Toronto, Ontario",
+            "depth": 1
+          },
+          {
+            "name": "Thunder Bay, Ontario",
+            "depth": 1
+          },
+          {
+            "name": "Winnipeg, Manitoba",
+            "depth": 1
+          },
+          {
+            "name": "Regina, Saskatchewan",
+            "depth": 1
+          },
+          {
+            "name": "Saskatoon, Saskatchewan",
+            "depth": 1
+          },
+          {
+            "name": "Edmonton, Alberta",
+            "depth": 1
+          },
+          {
+            "name": "Calgary, Alberta",
+            "depth": 1
+          },
+          {
+            "name": "Vancouver, British Columbia",
+            "depth": 1
+          },
+          {
+            "name": "Victoria, British Columbia",
+            "depth": 1
+          },
+          {
+            "name": "Whitehorse, Yukon",
+            "depth": 1
+          },
+          {
+            "name": "Yellowknife, Northwest Territories",
+            "depth": 1
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Type of fuel",
+        "n_members": 4,
+        "members": [
+          {
+            "name": "Regular unleaded gasoline at self service filling stations",
+            "depth": 0
+          },
+          {
+            "name": "Premium unleaded gasoline at self service filling stations",
+            "depth": 0
+          },
+          {
+            "name": "Diesel fuel at self service filling stations",
+            "depth": 0
+          },
+          {
+            "name": "Household heating fuel",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    735082,
+    735083,
+    735084,
+    735085,
+    735086,
+    735087,
+    735088,
+    735089,
+    735090,
+    735091,
+    735092,
+    735093,
+    735094,
+    735095,
+    735096,
+    735097,
+    735098,
+    735099,
+    735100,
+    735101,
+    735102,
+    735103,
+    735104,
+    735105,
+    735106,
+    735107,
+    735108,
+    735109,
+    735110,
+    735111,
+    735112,
+    735113,
+    735114,
+    735115,
+    735116,
+    735117,
+    735135,
+    735136,
+    735137,
+    735138,
+    735139,
+    735140,
+    735141,
+    735142,
+    735143,
+    735144,
+    735145,
+    735146,
+    735147,
+    735148,
+    735149,
+    735150,
+    735151,
+    735152,
+    735153,
+    735154,
+    735155,
+    735156,
+    735157,
+    735158,
+    735159,
+    735160,
+    735161,
+    735162,
+    735163,
+    735164,
+    65584802,
+    65584803,
+    65584804,
+    1352087861
+  ]
+}

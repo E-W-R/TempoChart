@@ -1,0 +1,162 @@
+{
+  "chart_id": "10100108_6",
+  "table_id": "10100108",
+  "chart_type": "funnel",
+  "time_mode": "latest_period",
+  "chart_sha256": "87fb5770d6406d422873b2ca8741185379d7de2d838eddef531f4b00393ee071",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "extreme_of_calculation",
+    "rank",
+    "extreme_of_calculation",
+    "conditional",
+    "range",
+    "ratio",
+    "either_or",
+    "not_applicable",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_6_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Total assets exceed Government of Canada bonds by more than {d:,.0f} billion dollars in the chart.",
+      "stem": "True or false: Total assets exceed Government of Canada bonds by more than {d:,.0f} billion dollars in the chart.",
+      "options": null,
+      "code": "def _v(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"] / 1000\n    return float(s[\"Total assets\"]), float(s[\"Total, Government of Canada, bonds\"])\n\n\ndef fill(data):\n    t, b = _v(data)\n    return {\"d\": round((t - b) * choose(data, [0.75, 0.85, 1.15, 1.25], salt=\"q1\"))}\n\n\ndef answer(data):\n    t, b = _v(data)\n    return \"True\" if t - b > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "10100108_6_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Considering the drop in bar width from each stage of the funnel to the next, what is the largest single drop, in billions of dollars?",
+      "stem": "Considering the drop in bar width from each stage of the funnel to the next, what is the largest single drop, in billions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"] / 1000\n    t = s[\"Total assets\"]\n    b = s[\"Total, Government of Canada, bonds\"]\n    l = s[\"Government of Canada, bonds, over 10 years\"]\n    return float(max(t - b, b - l))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "10100108_6_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose the Total assets bar is split into three non-overlapping parts using the stages shown. Which of these parts ranks second by size?\nA) Assets other than Government of Canada bonds\nB) Government of Canada bonds other than those over 10 years\nC) Government of Canada bonds over 10 years",
+      "stem": "Suppose the Total assets bar is split into three non-overlapping parts using the stages shown. Which of these parts ranks second by size?",
+      "options": {
+        "A": "Assets other than Government of Canada bonds",
+        "B": "Government of Canada bonds other than those over 10 years",
+        "C": "Government of Canada bonds over 10 years"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    t = s[\"Total assets\"]\n    b = s[\"Total, Government of Canada, bonds\"]\n    l = s[\"Government of Canada, bonds, over 10 years\"]\n    parts = sorted([(t - b, \"A\"), (b - l, \"B\"), (l, \"C\")], reverse=True)\n    if parts[0][0] == parts[1][0] or parts[1][0] == parts[2][0]:\n        return None\n    return parts[1][1]\n"
+    },
+    {
+      "id": "10100108_6_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Express each of the two lower stages as a percentage of the stage directly above it. What is the smaller of these two percentages?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Express each of the two lower stages as a percentage of the stage directly above it. What is the smaller of these two percentages?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _p(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    t = s[\"Total assets\"]\n    b = s[\"Total, Government of Canada, bonds\"]\n    l = s[\"Government of Canada, bonds, over 10 years\"]\n    return float(min(b / t, l / b) * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _p(data), step=7, salt=\"q4\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _p(data), step=7, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100108_6_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If {d:,.0f} billion dollars of the bonds over 10 years were sold, shrinking both that stage and Government of Canada bonds by this amount, would bonds over 10 years still make up more than {p:.0f}% of Government of Canada bonds?",
+      "stem": "If {d:,.0f} billion dollars of the bonds over 10 years were sold, shrinking both that stage and Government of Canada bonds by this amount, would bonds over 10 years still make up more than {p:.0f}% of Government of Canada bonds?",
+      "options": null,
+      "code": "def _v(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"] / 1000\n    b = float(s[\"Total, Government of Canada, bonds\"])\n    l = float(s[\"Government of Canada, bonds, over 10 years\"])\n    d = round(0.2 * l)\n    return d, (l - d) / (b - d) * 100\n\n\ndef fill(data):\n    d, share = _v(data)\n    return {\"d\": d, \"p\": round(share + choose(data, [-7, -4, 4, 7], salt=\"q5\"))}\n\n\ndef answer(data):\n    d, share = _v(data)\n    return \"Yes\" if share > fill(data)[\"p\"] else \"No\"\n"
+    },
+    {
+      "id": "10100108_6_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "How many billions of dollars separate the widest and the narrowest bars of the funnel?",
+      "stem": "How many billions of dollars separate the widest and the narrowest bars of the funnel?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"] / 1000\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "10100108_6_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the chart, what percentage of Total assets is held in bonds over 10 years?",
+      "stem": "Based on the chart, what percentage of Total assets is held in bonds over 10 years?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    return float(s[\"Government of Canada, bonds, over 10 years\"] / s[\"Total assets\"] * 100)\n"
+    },
+    {
+      "id": "10100108_6_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the share of Total assets made up by Government of Canada bonds above or below {p:.0f}%?",
+      "stem": "Is the share of Total assets made up by Government of Canada bonds above or below {p:.0f}%?",
+      "options": null,
+      "code": "def _share(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    return float(s[\"Total, Government of Canada, bonds\"] / s[\"Total assets\"] * 100)\n\n\ndef fill(data):\n    return {\"p\": round(_share(data) + choose(data, [-6, -4, 4, 6], salt=\"q8\"))}\n\n\ndef answer(data):\n    v, p = _share(data), fill(data)[\"p\"]\n    if v == p:\n        return None\n    return \"above\" if v > p else \"below\"\n"
+    },
+    {
+      "id": "10100108_6_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of the Government of Canada Treasury Bills held by the Bank of Canada in the chart?",
+      "stem": "What was the value of the Government of Canada Treasury Bills held by the Bank of Canada in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_6_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "stages",
+      "scoring": "relative",
+      "text": "How many of the stages shown in the funnel do not exceed {t:,.0f} billion dollars?",
+      "stem": "How many of the stages shown in the funnel do not exceed {t:,.0f} billion dollars?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.set_index(\"Assets and liabilities\")[\"VALUE\"] / 1000\n    t = float(s[\"Total assets\"])\n    b = float(s[\"Total, Government of Canada, bonds\"])\n    l = float(s[\"Government of Canada, bonds, over 10 years\"])\n    return {\"t\": round(choose(data, [t * 0.93, b * 1.07, b * 0.93, l * 1.07], salt=\"q10\"))}\n\n\ndef answer(data):\n    return float((data[\"VALUE\"] / 1000 <= fill(data)[\"t\"]).sum())\n"
+    }
+  ]
+}

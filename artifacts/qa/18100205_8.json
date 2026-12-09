@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100205_8",
+  "table_id": "18100205",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "c2c9243020549fad17fba9abee29a265c224b33bc5ef02f91a196b8786baeb4a",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "range",
+    "comparison",
+    "rank",
+    "trend",
+    "ratio",
+    "either_or",
+    "negated",
+    "not_applicable",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_8_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many places did Edmonton's rank change from the first month shown to the most recent month (a plus sign means it moved up towards rank 1, a minus sign means it moved down)?\nA) {o0:+d}\nB) {o1:+d}\nC) {o2:+d}\nD) {o3:+d}",
+      "stem": "By how many places did Edmonton's rank change from the first month shown to the most recent month (a plus sign means it moved up towards rank 1, a minus sign means it moved down)?",
+      "options": {
+        "A": "{o0:+d}",
+        "B": "{o1:+d}",
+        "C": "{o2:+d}",
+        "D": "{o3:+d}"
+      },
+      "code": "def _change(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    s = r[\"Edmonton, Alberta\"]\n    return int(s.iloc[0] - s.iloc[-1])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=1, salt=\"q1\")\n    return {f\"o{i}\": int(o) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=1, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_8_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Across all the months shown, from the first to the most recent, how many places separate Toronto's best rank from its worst rank?",
+      "stem": "Across all the months shown, from the first to the most recent, how many places separate Toronto's best rank from its worst rank?",
+      "options": null,
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    s = r[\"Toronto, Ontario\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "18100205_8_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the ranks of Halifax and Hamilton differed by {d} or more.",
+      "stem": "True or false: in the most recent month shown, the ranks of Halifax and Hamilton differed by {d} or more.",
+      "options": null,
+      "code": "def _gap(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False).iloc[-1]\n    return int(abs(r[\"Halifax, Nova Scotia\"] - r[\"Hamilton, Ontario\"]))\n\n\ndef fill(data):\n    g = _gap(data)\n    return {\"d\": int(max(1, choose(data, [g, g + 1, g - 1, g + 1], salt=\"q3\")))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) >= fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100205_8_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the most recent month shown, which city holds rank 3?",
+      "stem": "Focusing on the most recent month shown, which city holds rank 3?",
+      "options": null,
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False).iloc[-1]\n    hit = r[r.eq(3)]\n    if len(hit) != 1:\n        return None\n    return hit.index[0]\n"
+    },
+    {
+      "id": "18100205_8_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "cities",
+      "scoring": "relative",
+      "text": "Compared with the first month shown, how many of the cities had moved down to a worse rank by the most recent month?",
+      "stem": "Compared with the first month shown, how many of the cities had moved down to a worse rank by the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    return float((r.iloc[-1] > r.iloc[0]).sum())\n"
+    },
+    {
+      "id": "18100205_8_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Of all the months shown, from the first up to and including the most recent, in what percentage was Québec ranked above Vancouver?",
+      "stem": "Of all the months shown, from the first up to and including the most recent, in what percentage was Québec ranked above Vancouver?",
+      "options": null,
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    return float((r[\"Québec, Quebec\"] < r[\"Vancouver, British Columbia\"]).mean() * 100)\n"
+    },
+    {
+      "id": "18100205_8_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is Halifax's rank in the most recent month shown the same or different compared with its rank in the same month a year earlier?",
+      "stem": "Is Halifax's rank in the most recent month shown the same or different compared with its rank in the same month a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    s = r[\"Halifax, Nova Scotia\"]\n    return \"the same\" if s.iloc[-1] == s.iloc[-2] else \"different\"\n"
+    },
+    {
+      "id": "18100205_8_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in no earlier month shown did Victoria hold a worse rank than it does in the most recent month.",
+      "stem": "True or false: in no earlier month shown did Victoria hold a worse rank than it does in the most recent month.",
+      "options": null,
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    s = r[\"Victoria, British Columbia\"]\n    return \"False\" if (s.iloc[:-1] > s.iloc[-1]).any() else \"True\"\n"
+    },
+    {
+      "id": "18100205_8_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was Montréal's rank in the most recent month shown?",
+      "stem": "What was Montréal's rank in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_8_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the cities that were ranked 4 or better in the first month shown, how many of them are also ranked 4 or better in the most recent month?\nA) None or one\nB) Two\nC) Three\nD) Four or more",
+      "stem": "Considering only the cities that were ranked 4 or better in the first month shown, how many of them are also ranked 4 or better in the most recent month?",
+      "options": {
+        "A": "None or one",
+        "B": "Two",
+        "C": "Three",
+        "D": "Four or more"
+      },
+      "code": "def answer(data):\n    r = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index().rank(axis=1, method=\"min\", ascending=False)\n    n = int(((r.iloc[0] <= 4) & (r.iloc[-1] <= 4)).sum())\n    if n <= 1:\n        return \"A\"\n    if n == 2:\n        return \"B\"\n    return \"C\" if n == 3 else \"D\"\n"
+    }
+  ]
+}

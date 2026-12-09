@@ -1,0 +1,162 @@
+{
+  "chart_id": "10100127_1",
+  "table_id": "10100127",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "7a64bd9bbe7a8f32dbf631d5b9331fb9b08d7e85fda0fb043c5926226070359b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "trend",
+    "rank",
+    "negated",
+    "not_applicable",
+    "trend",
+    "range",
+    "ratio",
+    "conditional",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100127_1_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the whole line, was its highest level reached in the most recent month shown or in an earlier month shown? Answer \"the most recent month\" or \"an earlier month\".",
+      "stem": "Looking at the whole line, was its highest level reached in the most recent month shown or in an earlier month shown? Answer \"the most recent month\" or \"an earlier month\".",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    last, prior = s[-1], s[:-1].max()\n    if last == prior:\n        return None\n    return \"the most recent month\" if last > prior else \"an earlier month\"\n"
+    },
+    {
+      "id": "10100127_1_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "billions of US dollars",
+      "scoring": "span",
+      "text": "By how many billions of US dollars did Canada's total official international reserves change from the same month ten years earlier to the most recent month shown?",
+      "stem": "By how many billions of US dollars did Canada's total official international reserves change from the same month ten years earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"] / 1000.0\n    return float(s.iloc[-1] - s.iloc[-121])\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000.0)\n"
+    },
+    {
+      "id": "10100127_1_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If every month from the first one shown through the most recent one were ranked by total reserves, about what level, in billions of US dollars, would the top-ranked month have?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "If every month from the first one shown through the most recent one were ranked by total reserves, about what level, in billions of US dollars, would the top-ranked month have?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def fill(data):\n    opts, _ = numeric_options(data, data[\"VALUE\"].max() / 1000.0, step=6, salt=\"q3\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, data[\"VALUE\"].max() / 1000.0, step=6, salt=\"q3\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_1_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the reserves were not above {t:,.0f} billion US dollars.",
+      "stem": "True or false: in the most recent month shown, the reserves were not above {t:,.0f} billion US dollars.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1] / 1000.0\n    return {\"t\": round(v * choose(data, [0.92, 0.96, 1.04, 1.08], salt=\"q4\"))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1] / 1000.0\n    return \"True\" if v <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "10100127_1_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of the gold held in Canada's official international reserves in the most recent month shown?",
+      "stem": "What was the value of the gold held in Canada's official international reserves in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100127_1_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the same month five years earlier, how did the level of reserves in the most recent month shown differ?\nA) It was lower, or higher by less than 15%\nB) It was higher by 15% to 30%\nC) It was higher by more than 30%",
+      "stem": "Compared with the same month five years earlier, how did the level of reserves in the most recent month shown differ?",
+      "options": {
+        "A": "It was lower, or higher by less than 15%",
+        "B": "It was higher by 15% to 30%",
+        "C": "It was higher by more than 30%"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    p = (s.iloc[-1] / s.iloc[-61] - 1) * 100\n    if p < 15:\n        return \"A\"\n    return \"B\" if p <= 30 else \"C\"\n"
+    },
+    {
+      "id": "10100127_1_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of US dollars",
+      "scoring": "span",
+      "text": "Focusing on the last 20 years shown, up to and including the most recent month, how far apart were the highest and lowest levels of total reserves, in billions of US dollars?",
+      "stem": "Focusing on the last 20 years shown, up to and including the most recent month, how far apart were the highest and lowest levels of total reserves, in billions of US dollars?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-241:] / 1000.0\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000.0)\n"
+    },
+    {
+      "id": "10100127_1_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The level of reserves in the most recent month shown is how many times its level in the same month 15 years earlier?",
+      "stem": "The level of reserves in the most recent month shown is how many times its level in the same month 15 years earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.iloc[-181])\n"
+    },
+    {
+      "id": "10100127_1_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If total reserves dropped by 20% from their level in the most recent month shown, would they be below their lowest level of the last five years shown?",
+      "stem": "If total reserves dropped by 20% from their level in the most recent month shown, would they be below their lowest level of the last five years shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-61:]\n    v, low = 0.8 * s.iloc[-1], s.min()\n    if v == low:\n        return None\n    return \"Yes\" if v < low else \"No\"\n"
+    },
+    {
+      "id": "10100127_1_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "billions of US dollars",
+      "scoring": "span",
+      "text": "Divide the 20 years ending at the most recent month shown into four consecutive five-year stretches. What is the largest increase in reserves from the start to the end of any one stretch, in billions of US dollars?",
+      "stem": "Divide the 20 years ending at the most recent month shown into four consecutive five-year stretches. What is the largest increase in reserves from the start to the end of any one stretch, in billions of US dollars?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy() / 1000.0\n    ch = [s[-1 - 60 * i] - s[-1 - 60 * (i + 1)] for i in range(4)]\n    m = max(ch)\n    return float(m) if m > 0 else None\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000.0)\n"
+    }
+  ]
+}

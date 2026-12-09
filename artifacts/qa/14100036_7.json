@@ -1,0 +1,161 @@
+{
+  "chart_id": "14100036_7",
+  "table_id": "14100036",
+  "chart_type": "map",
+  "time_mode": "latest_period",
+  "chart_sha256": "39f959e6aa38ad1a115b01e8cc394bb79389e30e45da953df2b3ae5392eefb05",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "negated",
+    "conditional",
+    "range",
+    "ratio",
+    "either_or",
+    "not_applicable",
+    "extreme_of_calculation",
+    "comparison",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_7_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "hours per week",
+      "scoring": "span",
+      "text": "Apart from PE, what is the difference in average weekly hours between the provinces with the highest and the lowest values on the map?",
+      "stem": "Apart from PE, what is the difference in average weekly hours between the provinces with the highest and the lowest values on the map?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100036_7_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Leaving out PE, how many of the provinces shown did not average more than {t:.0f} hours per week?",
+      "stem": "Leaving out PE, how many of the provinces shown did not average more than {t:.0f} hours per week?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    cands = [t for t in range(math.ceil(v.min()), math.floor(v.max()) + 1) if v.min() <= t < v.max()]\n    if not cands:\n        return {\"t\": round(float(v.median()))}\n    return {\"t\": max(cands, key=lambda t: round(float((v - t).abs().min()), 6))}\n\n\ndef answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    return float((v <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "14100036_7_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Setting PE aside, if the province with the highest average weekly hours saw its value drop by {d:.0f} hour(s), would it still be above QC's current value?",
+      "stem": "Setting PE aside, if the province with the highest average weekly hours saw its value drop by {d:.0f} hour(s), would it still be above QC's current value?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    return float(v.max() - v[\"Quebec\"])\n\n\ndef fill(data):\n    g = _gap(data)\n    opts = [d for d in (math.floor(g - 0.25), math.ceil(g + 0.25)) if d >= 1]\n    return {\"d\": choose(data, opts, salt=\"q3\")}\n\n\ndef answer(data):\n    g = _gap(data)\n    if g <= 0:\n        return None\n    return \"Yes\" if g > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "14100036_7_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the four western provinces (MB, SK, AB and BC), how large is the spread between their highest and lowest values, relative to the spread across all the provinces shown apart from PE?\nA) Less than one third of it\nB) One third to two thirds of it\nC) More than two thirds of it",
+      "stem": "Focusing on the four western provinces (MB, SK, AB and BC), how large is the spread between their highest and lowest values, relative to the spread across all the provinces shown apart from PE?",
+      "options": {
+        "A": "Less than one third of it",
+        "B": "One third to two thirds of it",
+        "C": "More than two thirds of it"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    w = v[[\"Manitoba\", \"Saskatchewan\", \"Alberta\", \"British Columbia\"]]\n    full = v.max() - v.min()\n    if full <= 0:\n        return None\n    r = (w.max() - w.min()) / full\n    return \"A\" if r < 1 / 3 else (\"B\" if r <= 2 / 3 else \"C\")\n"
+    },
+    {
+      "id": "14100036_7_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Take the midpoint between the highest and lowest values among the nine provinces other than PE: what percentage of those nine provinces lie above it?",
+      "stem": "Take the midpoint between the highest and lowest values among the nine provinces other than PE: what percentage of those nine provinces lie above it?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    mid = round((v.max() + v.min()) / 2, 6)\n    return float((v > mid).sum() / len(v) * 100)\n"
+    },
+    {
+      "id": "14100036_7_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which pair of provinces has the higher simple average of its two values in the chart: SK and MB, or NS and NB?",
+      "stem": "Which pair of provinces has the higher simple average of its two values in the chart: SK and MB, or NS and NB?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"]\n    a = round(float(v[\"Saskatchewan\"] + v[\"Manitoba\"]), 6)\n    b = round(float(v[\"Nova Scotia\"] + v[\"New Brunswick\"]), 6)\n    if a == b:\n        return None\n    return \"SK and MB\" if a > b else \"NS and NB\"\n"
+    },
+    {
+      "id": "14100036_7_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average number of actual weekly hours in the services-producing sector in ON in the month shown?",
+      "stem": "What was the average number of actual weekly hours in the services-producing sector in ON in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100036_7_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the nine provinces other than PE, which one's average weekly hours are furthest, in either direction, from the simple average of those nine provinces' values?",
+      "stem": "Among the nine provinces other than PE, which one's average weekly hours are furthest, in either direction, from the simple average of those nine provinces' values?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    d = (v - v.mean()).abs().round(6).sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "14100036_7_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: people at work in SK's goods-producing sector averaged more than {t:.0f} hours per week in the month shown.",
+      "stem": "True or false: people at work in SK's goods-producing sector averaged more than {t:.0f} hours per week in the month shown.",
+      "options": null,
+      "code": "def fill(data):\n    v = float(data.set_index(\"GEO\")[\"VALUE\"][\"Saskatchewan\"])\n    return {\"t\": choose(data, [math.floor(v - 0.25), math.ceil(v + 0.25)], salt=\"q9\")}\n\n\ndef answer(data):\n    v = float(data.set_index(\"GEO\")[\"VALUE\"][\"Saskatchewan\"])\n    return \"True\" if v > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100036_7_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest average weekly hours, where does MB rank among the nine provinces other than PE?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th",
+      "stem": "Counting from the highest average weekly hours, where does MB rank among the nine provinces other than PE?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"GEO\")[\"VALUE\"].drop(\"Prince Edward Island\")\n    m = v[\"Manitoba\"]\n    best = int((v > m).sum()) + 1\n    worst = int((v >= m).sum())\n    if (best - 1) // 3 != (worst - 1) // 3:\n        return None\n    return \"ABC\"[(best - 1) // 3]\n"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "chart_id": "10100132_6",
+  "table_id": "10100132",
+  "chart_type": "candlestick",
+  "time_mode": "time_axis",
+  "chart_sha256": "e7432194eb460425eb99bf94dc4c755c10c32c65649c379b60bd45a2eb0d5052",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "rank",
+    "conditional",
+    "trend",
+    "negated",
+    "trend",
+    "ratio",
+    "either_or",
+    "range",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100132_6_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the closing value of the Metals and Minerals price index in the most recent candle?",
+      "stem": "What was the closing value of the Metals and Minerals price index in the most recent candle?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100132_6_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Ordering the last 8 candles shown from the widest to the narrowest full range (highest to lowest point, wicks included), what position does the most recent candle hold, with 1 being the widest?",
+      "stem": "Ordering the last 8 candles shown from the widest to the narrowest full range (highest to lowest point, wicks included), what position does the most recent candle hold, with 1 being the widest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float).reshape(-1, 6)\n    r = (v.max(axis=1) - v.min(axis=1))[-8:]\n    if (r[:-1] == r[-1]).any():\n        return None\n    return float((r > r[-1]).sum() + 1)\n"
+    },
+    {
+      "id": "10100132_6_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the index rose by {d:,.0f} points from the close of the most recent candle, would it be above the highest point reached by any of the last 8 candles shown, wicks included?",
+      "stem": "If the index rose by {d:,.0f} points from the close of the most recent candle, would it be above the highest point reached by any of the last 8 candles shown, wicks included?",
+      "options": null,
+      "code": "def _parts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float).reshape(-1, 6)\n    return v[-1, -1], v[-8:].max(), v.max() - v.min()\n\n\ndef fill(data):\n    c, h, s = _parts(data)\n    f = choose(data, [0.75, 0.87, 1.13, 1.25], salt=\"q3\")\n    return {\"d\": round(max((h - c) * f, 0.05 * s))}\n\n\ndef answer(data):\n    c, h, s = _parts(data)\n    return \"Yes\" if c + fill(data)[\"d\"] > h else \"No\"\n"
+    },
+    {
+      "id": "10100132_6_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many index points did the close change from the previous candle to the most recent candle?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By how many index points did the close change from the previous candle to the most recent candle?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float).reshape(-1, 6)\n    step = max(10, int(round((v.max() - v.min()) * 0.06, -1)))\n    return numeric_options(data, v[-1, -1] - v[-2, -1], step=step, salt=\"q4\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100132_6_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "candles",
+      "scoring": "relative",
+      "text": "Of the 11 candles immediately before the most recent one, how many did not close above the most recent candle's close?",
+      "stem": "Of the 11 candles immediately before the most recent one, how many did not close above the most recent candle's close?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float).reshape(-1, 6)\n    c = v[:, -1][-12:]\n    return float((c[:-1] <= c[-1]).sum())\n"
+    },
+    {
+      "id": "10100132_6_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: more than half of the last 9 candles shown, up to and including the most recent one, were up candles.",
+      "stem": "True or false: more than half of the last 9 candles shown, up to and including the most recent one, were up candles.",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float).reshape(-1, 6)\n    up = (v[:, -1] >= v[:, 0])[-9:]\n    return \"True\" if up.sum() > 4.5 else \"False\"\n"
+    },
+    {
+      "id": "10100132_6_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the highest point reached by any candle shown, wicks included, does the close of the most recent candle represent?",
+      "stem": "What percentage of the highest point reached by any candle shown, wicks included, does the close of the most recent candle represent?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    return float(v[-1] / v.max() * 100)\n"
+    },
+    {
+      "id": "10100132_6_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the last 10 candles shown, wicks included, is the most recent candle's close nearer to the highest high or the lowest low of that group?",
+      "stem": "Looking at the last 10 candles shown, wicks included, is the most recent candle's close nearer to the highest high or the lowest low of that group?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)[-60:]\n    up, down = v.max() - v[-1], v[-1] - v.min()\n    if up == down:\n        return None\n    return \"the highest high\" if up < down else \"the lowest low\"\n"
+    },
+    {
+      "id": "10100132_6_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Over the last 6 candles shown, ending with the most recent one, how many index points separate the highest high from the lowest low?",
+      "stem": "Over the last 6 candles shown, ending with the most recent one, how many index points separate the highest high from the lowest low?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)[-36:]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "10100132_6_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the full range (low to high, wicks included) of the candle two places to its left, where did the most recent candle close?\nA) Above that candle's high\nB) Within that candle's range\nC) Below that candle's low",
+      "stem": "Compared with the full range (low to high, wicks included) of the candle two places to its left, where did the most recent candle close?",
+      "options": {
+        "A": "Above that candle's high",
+        "B": "Within that candle's range",
+        "C": "Below that candle's low"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float).reshape(-1, 6)\n    c, ref = v[-1, -1], v[-3]\n    if c > ref.max():\n        return \"A\"\n    return \"C\" if c < ref.min() else \"B\"\n"
+    }
+  ]
+}

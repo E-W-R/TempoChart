@@ -1,0 +1,163 @@
+{
+  "chart_id": "36100639_7",
+  "table_id": "36100639",
+  "chart_type": "combo",
+  "time_mode": "time_axis",
+  "chart_sha256": "d543d056d9a7a22788b6f0a4ec7a139f550077cf1d52fe451fd95716509a25dc",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "negated",
+    "conditional",
+    "trend",
+    "ratio",
+    "either_or",
+    "range",
+    "trend",
+    "extreme_of_calculation",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "36100639_7_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: mortgage loans in the most recent month shown were more than {d:,.0f} billion dollars above their level five bars earlier.",
+      "stem": "True or false: mortgage loans in the most recent month shown were more than {d:,.0f} billion dollars above their level five bars earlier.",
+      "options": null,
+      "code": "def _diff(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Mortgage loans\")].sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return float(s.iloc[-1] - s.iloc[-6])\n\n\ndef fill(data):\n    return {\"d\": int(round(_diff(data) * choose(data, [0.7, 0.8, 1.2, 1.3], salt=\"q1\"), -1))}\n\n\ndef answer(data):\n    return \"True\" if _diff(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "36100639_7_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "points",
+      "scoring": "relative",
+      "text": "Leaving aside the most recent point itself, how many of the points on the home equity lines of credit line are not above the level of the most recent one?",
+      "stem": "Leaving aside the most recent point itself, how many of the points on the home equity lines of credit line are not above the level of the most recent one?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Home equity lines of credit\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.iloc[:-1] <= s.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "36100639_7_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose mortgage loans grow over the next three years by the same dollar amount as they did over the three years up to the most recent month shown. About what level, in billions of dollars, would they reach?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Suppose mortgage loans grow over the next three years by the same dollar amount as they did over the three years up to the most recent month shown. About what level, in billions of dollars, would they reach?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Mortgage loans\")].sort_values(\"period_start\")[\"VALUE\"] / 1000\n    v = float(2 * s.iloc[-1] - s.iloc[-4])\n    step = int(round(0.06 * v, -1))\n    return numeric_options(data, v, step=step, salt=\"q3\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "36100639_7_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Looking at the last 10 months shown, ending with the most recent one, in how many were both mortgage loans and home equity lines of credit higher than in the same month a year earlier?",
+      "stem": "Looking at the last 10 months shown, ending with the most recent one, in how many were both mortgage loans and home equity lines of credit higher than in the same month a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"Credit liabilities of households\", values=\"VALUE\").sort_index()\n    d = wide[[\"Mortgage loans\", \"Home equity lines of credit\"]].diff().iloc[-10:]\n    return float((d > 0).all(axis=1).sum())\n"
+    },
+    {
+      "id": "36100639_7_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The most recent mortgage loans bar is how many times the height of the first bar shown?",
+      "stem": "The most recent mortgage loans bar is how many times the height of the first bar shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Mortgage loans\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.iloc[0])\n"
+    },
+    {
+      "id": "36100639_7_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering every point on the home equity lines of credit line, is the most recent value closer to the line's highest value or to the line's lowest value?",
+      "stem": "Considering every point on the home equity lines of credit line, is the most recent value closer to the line's highest value or to the line's lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Home equity lines of credit\")].sort_values(\"period_start\")[\"VALUE\"]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the line's highest value\" if up < down else \"the line's lowest value\"\n"
+    },
+    {
+      "id": "36100639_7_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Across the last 10 months shown, including the most recent, what is the gap in billions of dollars between the highest and lowest values of home equity lines of credit?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Across the last 10 months shown, including the most recent, what is the gap in billions of dollars between the highest and lowest values of home equity lines of credit?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Home equity lines of credit\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-10:] / 1000\n    r = float(s.max() - s.min())\n    return numeric_options(data, r, step=max(2, int(round(0.22 * r))), salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "36100639_7_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Have home equity lines of credit climbed by more than {d:,.0f} billion dollars from their lowest point among the last 6 months shown to the most recent month?",
+      "stem": "Have home equity lines of credit climbed by more than {d:,.0f} billion dollars from their lowest point among the last 6 months shown to the most recent month?",
+      "options": null,
+      "code": "def _calc(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Home equity lines of credit\")].sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return float(s.iloc[-1] - s.iloc[-6:].min()), float(s.max() - s.min())\n\n\ndef fill(data):\n    gap, sp = _calc(data)\n    off = choose(data, [-0.15, -0.1, 0.1, 0.15], salt=\"q8\") * sp\n    if gap + off < 1:\n        off = abs(off)\n    return {\"d\": int(round(gap + off))}\n\n\ndef answer(data):\n    return \"Yes\" if _calc(data)[0] > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "36100639_7_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the last 8 bars, up to and including the most recent, which month shows the largest dollar increase in mortgage loans over the bar just before it?",
+      "stem": "Among the last 8 bars, up to and including the most recent, which month shows the largest dollar increase in mortgage loans over the bar just before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Credit liabilities of households\"].eq(\"Mortgage loans\")].set_index(\"period_start\")[\"VALUE\"].sort_index()\n    d = s.diff().iloc[-8:]\n    top = d.nlargest(2)\n    if top.iloc[0] == top.iloc[1]:\n        return None\n    return pd.Timestamp(top.index[0])\n"
+    },
+    {
+      "id": "36100639_7_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the balance of mortgage loans held by chartered banks in the most recent month shown?",
+      "stem": "What was the balance of mortgage loans held by chartered banks in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

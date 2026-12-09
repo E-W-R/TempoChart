@@ -1,0 +1,49 @@
+{
+  "table_id": "23100312",
+  "created": "2026-11-23T23:50:14+00:00",
+  "slots": [
+    {
+      "chart_id": "23100312_3",
+      "table_id": "23100312",
+      "slot": 3,
+      "library": "plotly",
+      "style": {
+        "template": "none"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 3 failed TempoChart's checks.\n\n## Table\n\nTable 23100312: Screened passenger traffic at the largest airports in Canada\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Screened traffic, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Number\n53 of 54 member combinations are available (the rest are not published, suppressed or have gaps); prefer totals and broad groups. A selection with no rows is an error.\nHistory (current data): the table goes back about 7.7 years. Available series have 3.9-7.7 years of unbroken data up to the latest period (median 7.7, middle half 7.7-7.7). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\n\nDimension 'GEO' (9 members):\n  - Total of eight largest airports, Canada\n    - Halifax/Robert L Stanfield International, Nova Scotia\n    - Montréal/Pierre Elliott Trudeau International, Quebec\n    - Ottawa/Macdonald-Cartier International, Ontario\n    - Toronto/Lester B Pearson International, Ontario\n    - Winnipeg/James Armstrong Richardson International, Manitoba\n    - Calgary International, Alberta\n    - Edmonton International, Alberta\n    - Vancouver International, British Columbia\n\nDimension 'Screened traffic' (6 members):\n  - Total screened traffic\n    - Total passengers\n      - Domestic sector passengers\n      - Transborder sector passengers\n      - Other International sector passengers\n    - Non-passengers\n\n## Slot\n\nSlot 3: library **plotly** (draw returns a plotly go.Figure); style preset template='none'. Look ideas: put the legend outside the plotting area (top or right); a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n\n## Module\n\n```python\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"grouped_bar\"\nTIME_MODE = \"time_axis\"\n\nAIRPORTS = {\n    \"Toronto/Lester B Pearson International, Ontario\": \"Toronto Pearson\",\n    \"Vancouver International, British Columbia\": \"Vancouver\",\n    \"Montréal/Pierre Elliott Trudeau International, Quebec\": \"Montréal Trudeau\",\n}\nSECTOR = \"Other International sector passengers\"\n\n\ndef select(df: pd.DataFrame) -> pd.DataFrame:\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    sel = df[df[\"GEO\"].isin(list(AIRPORTS)) & df[\"Screened traffic\"].eq(SECTOR)]\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).eq(len(AIRPORTS))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == periods[-1].month][-10:]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values(\"period_start\")\n\n\ndef draw(data: pd.DataFrame):\n    colors = [\"#1b9e77\", \"#d95f02\", \"#7570b3\"]\n    fig = go.Figure()\n    for (geo, name), c in zip(AIRPORTS.items(), colors):\n        s = data[data[\"GEO\"].eq(geo)].sort_values(\"period_start\")\n        fig.add_trace(go.Bar(x=s[\"period_start\"].dt.strftime(\"%b %Y\"), y=s[\"VALUE\"],\n                             name=name, marker_color=c))\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    title = f\"Other international passengers screened in {month} of each year\"\n    fig.update_layout(\n        title=dict(text=title, x=0.02, font=dict(size=16)),\n        barmode=\"group\", bargap=0.22, bargroupgap=0.05,\n        legend=dict(orientation=\"h\", x=0, y=1.02, xanchor=\"left\", yanchor=\"bottom\"),\n        margin=dict(l=80, r=20, t=90, b=60), plot_bgcolor=\"white\",\n    )\n    fig.update_xaxes(type=\"category\", tickangle=0, showline=True, linecolor=\"#444\")\n    fig.update_yaxes(title=\"Passengers\", tickformat=\",\", gridcolor=\"#e5e5e5\",\n                     rangemode=\"tozero\")\n    spec = {\"title\": title, \"x\": \"same month each year\", \"y\": \"other international passengers\",\n            \"unit\": \"passengers\", \"encoding\": {\"x\": \"period_start\", \"color\": \"GEO\"},\n            \"labels\": AIRPORTS}\n    return fig, spec\n```\n\n## What failed\n\n- time window differs between latest (2019-09..2026-09, 8 periods) and pre_cutoff (2019-01..2025-01, 7 periods): keep either the number of periods or the first period fixed\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"3\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "b7efc0ce-9692-472a-a940-837d0ac5c618",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1347,
+      "cache_creation_input_tokens": 2371,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.0467022,
+    "duration_ms": 11615,
+    "text": "<chart slot=\"3\">\n<idea>Other international passengers screened at Toronto Pearson, Vancouver and Montréal Trudeau in the same month of each of the last 6 years, comparing the three hubs in the latest month and showing how that month changed from year to year.</idea>\n```python\nimport pandas as pd\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"grouped_bar\"\nTIME_MODE = \"time_axis\"\n\nAIRPORTS = {\n    \"Toronto/Lester B Pearson International, Ontario\": \"Toronto Pearson\",\n    \"Vancouver International, British Columbia\": \"Vancouver\",\n    \"Montréal/Pierre Elliott Trudeau International, Quebec\": \"Montréal Trudeau\",\n}\nSECTOR = \"Other International sector passengers\"\nN_YEARS = 6\n\n\ndef select(df: pd.DataFrame) -> pd.DataFrame:\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    sel = df[df[\"GEO\"].isin(list(AIRPORTS)) & df[\"Screened traffic\"].eq(SECTOR)]\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).eq(len(AIRPORTS))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == periods[-1].month][-N_YEARS:]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values(\"period_start\")\n\n\ndef draw(data: pd.DataFrame):\n    colors = [\"#1b9e77\", \"#d95f02\", \"#7570b3\"]\n    fig = go.Figure()\n    for (geo, name), c in zip(AIRPORTS.items(), colors):\n        s = data[data[\"GEO\"].eq(geo)].sort_values(\"period_start\")\n        fig.add_trace(go.Bar(x=s[\"period_start\"].dt.strftime(\"%b %Y\"), y=s[\"VALUE\"],\n                             name=name, marker_color=c))\n    month = data[\"period_start\"].max().strftime(\"%B\")\n    title = f\"Other international passengers screened in {month} of each year\"\n    fig.update_layout(\n        title=dict(text=title, x=0.02, font=dict(size=16)),\n        barmode=\"group\", bargap=0.22, bargroupgap=0.05,\n        legend=dict(orientation=\"h\", x=0, y=1.02, xanchor=\"left\", yanchor=\"bottom\"),\n        margin=dict(l=80, r=20, t=90, b=60), plot_bgcolor=\"white\",\n    )\n    fig.update_xaxes(type=\"category\", tickangle=0, showline=True, linecolor=\"#444\")\n    fig.update_yaxes(title=\"Passengers\", tickformat=\",\", gridcolor=\"#e5e5e5\",\n                     rangemode=\"tozero\")\n    spec = {\"title\": title, \"x\": \"same month each year\", \"y\": \"other international passengers\",\n            \"unit\": \"passengers\", \"encoding\": {\"x\": \"period_start\", \"color\": \"GEO\"},\n            \"labels\": AIRPORTS}\n    return fig, spec\n```\n</chart>"
+  }
+}

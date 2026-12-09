@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100056_7",
+  "table_id": "20100056",
+  "chart_type": "bubble",
+  "time_mode": "latest_period",
+  "chart_sha256": "5ffca0f499fbe701918715ec88f66fc0072187b754436a87d3d35c086960bb44",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "rank",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "either_or",
+    "range",
+    "negated",
+    "comparison",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100056_7_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Judging by bubble area, about how many times as large were Ontario sales of Vehicles & parts as Ontario sales of Food & beverage?\nA) {o0:.1f} times\nB) {o1:.1f} times\nC) {o2:.1f} times\nD) {o3:.1f} times",
+      "stem": "Judging by bubble area, about how many times as large were Ontario sales of Vehicles & parts as Ontario sales of Food & beverage?",
+      "options": {
+        "A": "{o0:.1f} times",
+        "B": "{o1:.1f} times",
+        "C": "{o2:.1f} times",
+        "D": "{o3:.1f} times"
+      },
+      "code": "def _opts(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"GEO\"].eq(\"Ontario\")].set_index(c)[\"VALUE\"]\n    r = s[\"Motor vehicle and parts dealers [441]\"] / s[\"Food and beverage retailers [445]\"]\n    return numeric_options(data, r, step=0.6, salt=\"q1\", ndigits=1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100056_7_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four store types listed below, which one ranks second-highest by sales in Alberta?\nA) Building & garden\nB) Health & personal\nC) Gasoline & fuel\nD) General merchandise",
+      "stem": "Of the four store types listed below, which one ranks second-highest by sales in Alberta?",
+      "options": {
+        "A": "Building & garden",
+        "B": "Health & personal",
+        "C": "Gasoline & fuel",
+        "D": "General merchandise"
+      },
+      "code": "def answer(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    names = [\"Building material and garden equipment and supplies dealers [444]\",\n             \"Health and personal care retailers [456]\",\n             \"Gasoline stations and fuel vendors [457]\",\n             \"General merchandise retailers [455]\"]\n    s = data[data[\"GEO\"].eq(\"Alberta\")].set_index(c)[\"VALUE\"][names]\n    o = s.sort_values(ascending=False)\n    if o.iloc[0] == o.iloc[1] or o.iloc[1] == o.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(o.index[1])]\n"
+    },
+    {
+      "id": "20100056_7_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What were General merchandise sales in British Columbia, in millions of dollars, in the month shown in the chart?",
+      "stem": "What were General merchandise sales in British Columbia, in millions of dollars, in the month shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100056_7_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at Quebec sales in the chart, which store type sold more: Clothing & jewellery or Sports, hobby & misc.?",
+      "stem": "Looking at Quebec sales in the chart, which store type sold more: Clothing & jewellery or Sports, hobby & misc.?",
+      "options": null,
+      "code": "def answer(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"GEO\"].eq(\"Quebec\")].set_index(c)[\"VALUE\"]\n    a = \"Clothing, clothing accessories, shoes, jewellery, luggage and leather goods retailers [458]\"\n    b = \"Sporting goods, hobby, musical instrument, book, and miscellaneous retailers [459]\"\n    if s[a] == s[b]:\n        return None\n    return a if s[a] > s[b] else b\n"
+    },
+    {
+      "id": "20100056_7_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Suppose each store type's Alberta sales are divided by its Quebec sales. What is the highest of these ratios among the store types shown?",
+      "stem": "Suppose each store type's Alberta sales are divided by its Quebec sales. What is the highest of these ratios among the store types shown?",
+      "options": null,
+      "code": "def answer(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    w = data.pivot(index=c, columns=\"GEO\", values=\"VALUE\")\n    return float((w[\"Alberta\"] / w[\"Quebec\"]).max())\n"
+    },
+    {
+      "id": "20100056_7_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the larger Ontario bubble the one for Building & garden or the one for Clothing & jewellery?",
+      "stem": "Is the larger Ontario bubble the one for Building & garden or the one for Clothing & jewellery?",
+      "options": null,
+      "code": "def answer(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"GEO\"].eq(\"Ontario\")].set_index(c)[\"VALUE\"]\n    a = \"Building material and garden equipment and supplies dealers [444]\"\n    b = \"Clothing, clothing accessories, shoes, jewellery, luggage and leather goods retailers [458]\"\n    if s[a] == s[b]:\n        return None\n    return a if s[a] > s[b] else b\n"
+    },
+    {
+      "id": "20100056_7_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of dollars",
+      "scoring": "span",
+      "text": "How many millions of dollars separate the highest and lowest Alberta sales among the store types shown in the chart, leaving out Vehicles & parts?",
+      "stem": "How many millions of dollars separate the highest and lowest Alberta sales among the store types shown in the chart, leaving out Vehicles & parts?",
+      "options": null,
+      "code": "def answer(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"GEO\"].eq(\"Alberta\")].set_index(c)[\"VALUE\"] / 1000\n    s = s.drop(\"Motor vehicle and parts dealers [441]\")\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = data[data[\"GEO\"].eq(\"Alberta\")][\"VALUE\"] / 1000\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "20100056_7_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "store types",
+      "scoring": "relative",
+      "text": "How many of the store types shown did not exceed the average Quebec sales of all the store types in the chart?",
+      "stem": "How many of the store types shown did not exceed the average Quebec sales of all the store types in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Quebec\")][\"VALUE\"]\n    return float((s <= s.mean()).sum())\n"
+    },
+    {
+      "id": "20100056_7_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Health & personal sales in Alberta were more than {t:,.0f} million dollars in the month shown.",
+      "stem": "True or false: Health & personal sales in Alberta were more than {t:,.0f} million dollars in the month shown.",
+      "options": null,
+      "code": "def _v(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"GEO\"].eq(\"Alberta\")].set_index(c)[\"VALUE\"] / 1000\n    return s[\"Health and personal care retailers [456]\"]\n\n\ndef fill(data):\n    f = choose(data, [0.82, 0.9, 1.1, 1.18], salt=\"q9\")\n    return {\"t\": round(float(_v(data) * f), -1)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_7_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Quebec sales of Food & beverage fell by {p:.0f}% while every other store type stayed the same, would they still be higher than Quebec sales of General merchandise?",
+      "stem": "If Quebec sales of Food & beverage fell by {p:.0f}% while every other store type stayed the same, would they still be higher than Quebec sales of General merchandise?",
+      "options": null,
+      "code": "def _vals(data):\n    c = \"North American Industry Classification System (NAICS)\"\n    s = data[data[\"GEO\"].eq(\"Quebec\")].set_index(c)[\"VALUE\"]\n    return s[\"Food and beverage retailers [445]\"], s[\"General merchandise retailers [455]\"]\n\n\ndef fill(data):\n    a, b = _vals(data)\n    d = choose(data, [-10, -6, 6, 10], salt=\"q10\")\n    return {\"p\": max(1, round(float(100 * (1 - b / a))) + d)}\n\n\ndef answer(data):\n    a, b = _vals(data)\n    v = a * (1 - fill(data)[\"p\"] / 100)\n    return \"Yes\" if v > b else \"No\"\n"
+    }
+  ]
+}

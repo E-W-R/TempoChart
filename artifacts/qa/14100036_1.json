@@ -1,0 +1,161 @@
+{
+  "chart_id": "14100036_1",
+  "table_id": "14100036",
+  "chart_type": "grouped_bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "d37edc02654c5c9f8c1425f354976528256f8da5d0359a79b98c16b3b7229b06",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "not_applicable",
+    "ratio",
+    "ratio",
+    "negated",
+    "comparison",
+    "range",
+    "extreme_of_calculation",
+    "conditional",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_1_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Looking only at the Women+ bars in the chart, how many of the other provinces rank above Manitoba, with strictly higher average weekly hours?",
+      "stem": "Looking only at the Women+ bars in the chart, how many of the other provinces rank above Manitoba, with strictly higher average weekly hours?",
+      "options": null,
+      "code": "def answer(data):\n    w = data[data[\"Gender\"].eq(\"Women+\")].set_index(\"GEO\")[\"VALUE\"]\n    return float((w > w[\"Manitoba\"]).sum())\n"
+    },
+    {
+      "id": "14100036_1_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average number of hours per week worked by self-employed Men+ in Alberta in the month shown?",
+      "stem": "What was the average number of hours per week worked by self-employed Men+ in Alberta in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100036_1_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "In Saskatchewan, the Women+ average weekly hours are what percentage of the Men+ average in the month shown?",
+      "stem": "In Saskatchewan, the Women+ average weekly hours are what percentage of the Men+ average in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Saskatchewan\")].set_index(\"Gender\")[\"VALUE\"]\n    return float(s[\"Women+\"] / s[\"Men+\"] * 100)\n"
+    },
+    {
+      "id": "14100036_1_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Relative to the Women+ bar, the Men+ bar for Alberta is longer by a percentage closest to which of these?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%",
+      "stem": "Relative to the Women+ bar, the Men+ bar for Alberta is longer by a percentage closest to which of these?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%"
+      },
+      "code": "def _pct(data):\n    s = data[data[\"GEO\"].eq(\"Alberta\")].set_index(\"Gender\")[\"VALUE\"]\n    return float((s[\"Men+\"] / s[\"Women+\"] - 1) * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=4, n=3, salt=\"q4\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=4, n=3, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100036_1_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the month shown, no province has a Women+ average above {t:.0f} hours per week.",
+      "stem": "True or false: in the month shown, no province has a Women+ average above {t:.0f} hours per week.",
+      "options": null,
+      "code": "def fill(data):\n    m = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"].max()\n    return {\"t\": choose(data, [round(m) - 1, round(m) + 1], salt=\"q5\")}\n\n\ndef answer(data):\n    m = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"].max()\n    return \"False\" if m > fill(data)[\"t\"] else \"True\"\n"
+    },
+    {
+      "id": "14100036_1_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the Women+ bar for Newfoundland and Labrador longer than the Men+ bar for Quebec?",
+      "stem": "Is the Women+ bar for Newfoundland and Labrador longer than the Men+ bar for Quebec?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index([\"GEO\", \"Gender\"])[\"VALUE\"]\n    return \"Yes\" if v[(\"Newfoundland and Labrador\", \"Women+\")] > v[(\"Quebec\", \"Men+\")] else \"No\"\n"
+    },
+    {
+      "id": "14100036_1_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Taking all the bars in the chart together, Men+ and Women+ alike, which option is closest to the difference between the longest and the shortest bar?\nA) {o0:.0f} hours\nB) {o1:.0f} hours\nC) {o2:.0f} hours",
+      "stem": "Taking all the bars in the chart together, Men+ and Women+ alike, which option is closest to the difference between the longest and the shortest bar?",
+      "options": {
+        "A": "{o0:.0f} hours",
+        "B": "{o1:.0f} hours",
+        "C": "{o2:.0f} hours"
+      },
+      "code": "def _rng(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _rng(data), step=2, n=3, salt=\"q7\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _rng(data), step=2, n=3, salt=\"q7\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100036_1_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province has the lowest Women+ average hours as a percentage of its Men+ average hours in the chart?",
+      "stem": "Which province has the lowest Women+ average hours as a percentage of its Men+ average hours in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"GEO\", columns=\"Gender\", values=\"VALUE\")\n    r = (p[\"Women+\"] / p[\"Men+\"]).sort_values()\n    if abs(r.iloc[0] - r.iloc[1]) < 1e-9:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "14100036_1_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Among the provinces whose Men+ value is above the simple average of the ten Men+ bars, how many also have a Women+ value above the simple average of the ten Women+ bars?",
+      "stem": "Among the provinces whose Men+ value is above the simple average of the ten Men+ bars, how many also have a Women+ value above the simple average of the ten Women+ bars?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"GEO\", columns=\"Gender\", values=\"VALUE\")\n    above = p > p.mean() + 1e-9\n    return float((above[\"Men+\"] & above[\"Women+\"]).sum())\n"
+    },
+    {
+      "id": "14100036_1_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the simple average of the ten Women+ bars in the chart closer to the longest Women+ bar or the shortest Women+ bar?",
+      "stem": "Is the simple average of the ten Women+ bars in the chart closer to the longest Women+ bar or the shortest Women+ bar?",
+      "options": null,
+      "code": "def answer(data):\n    w = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    up = w.max() - w.mean()\n    down = w.mean() - w.min()\n    if abs(up - down) < 1e-9:\n        return None\n    return \"the longest Women+ bar\" if up < down else \"the shortest Women+ bar\"\n"
+    }
+  ]
+}

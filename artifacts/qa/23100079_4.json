@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100079_4",
+  "table_id": "23100079",
+  "chart_type": "bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "7b8e27419d8ec92f3e8ac14eba70c7c555b98a7ec24fe21422bcdb3a172284a5",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "negated",
+    "either_or",
+    "negated",
+    "conditional",
+    "range",
+    "not_applicable",
+    "comparison",
+    "extreme_of_calculation",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_4_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these is closest to the value of the bar that ranks second in length in the chart?\nA) {o0:,.1f} billion kilometres\nB) {o1:,.1f} billion kilometres\nC) {o2:,.1f} billion kilometres\nD) {o3:,.1f} billion kilometres",
+      "stem": "Which of these is closest to the value of the bar that ranks second in length in the chart?",
+      "options": {
+        "A": "{o0:,.1f} billion kilometres",
+        "B": "{o1:,.1f} billion kilometres",
+        "C": "{o2:,.1f} billion kilometres",
+        "D": "{o3:,.1f} billion kilometres"
+      },
+      "code": "def _opts(data):\n    v = (data[\"VALUE\"] / 1e6).sort_values(ascending=False).iloc[1]\n    return numeric_options(data, v, step=1.2, salt=\"q1\", ndigits=1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": round(o, 1) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_4_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, Passenger-km (seats filled) did not exceed {p:.0f}% of Available seat-km.",
+      "stem": "True or false: in the chart, Passenger-km (seats filled) did not exceed {p:.0f}% of Available seat-km.",
+      "options": null,
+      "code": "def _share(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"]\n    return float(s[\"Passenger-kilometres\"] / s[\"Available seat-kilometres\"] * 100)\n\n\ndef fill(data):\n    return {\"p\": round(_share(data)) + choose(data, [-5, -3, 3, 5], salt=\"q2\")}\n\n\ndef answer(data):\n    return \"True\" if _share(data) <= fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "23100079_4_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Measured against the length of the Available seat-km bar, is the gap between the two bars more than one-sixth or less than one-sixth of it?",
+      "stem": "Measured against the length of the Available seat-km bar, is the gap between the two bars more than one-sixth or less than one-sixth of it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"]\n    a, p = s[\"Available seat-kilometres\"], s[\"Passenger-kilometres\"]\n    g = abs(a - p) / a\n    if g == 1 / 6:\n        return None\n    return \"more than one-sixth\" if g > 1 / 6 else \"less than one-sixth\"\n"
+    },
+    {
+      "id": "23100079_4_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of the bars in the chart do not reach {t:,.1f} billion kilometres?\nA) Only Available seat-km\nB) Only Passenger-km (seats filled)\nC) Both bars\nD) Neither bar",
+      "stem": "Which of the bars in the chart do not reach {t:,.1f} billion kilometres?",
+      "options": {
+        "A": "Only Available seat-km",
+        "B": "Only Passenger-km (seats filled)",
+        "C": "Both bars",
+        "D": "Neither bar"
+      },
+      "code": "def fill(data):\n    v = data[\"VALUE\"] / 1e6\n    lo, hi = float(v.min()), float(v.max())\n    t = choose(data, [lo * 0.95, (lo + hi) / 2, hi * 1.05], salt=\"q4\")\n    return {\"t\": round(t, 1)}\n\n\ndef answer(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"] / 1e6\n    t = fill(data)[\"t\"]\n    a = s[\"Available seat-kilometres\"] < t\n    p = s[\"Passenger-kilometres\"] < t\n    if a and p:\n        return \"C\"\n    if a:\n        return \"A\"\n    return \"B\" if p else \"D\"\n"
+    },
+    {
+      "id": "23100079_4_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "billions of kilometres",
+      "scoring": "relative",
+      "text": "If Available seat-km were 10% higher than shown and Passenger-km (seats filled) stayed the same, what would the two bars add up to, in billions of kilometres?",
+      "stem": "If Available seat-km were 10% higher than shown and Passenger-km (seats filled) stayed the same, what would the two bars add up to, in billions of kilometres?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"] / 1e6\n    return float(s[\"Available seat-kilometres\"] * 1.1 + s[\"Passenger-kilometres\"])\n"
+    },
+    {
+      "id": "23100079_4_q06",
+      "n": 6,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of kilometres",
+      "scoring": "span",
+      "text": "How far apart, in billions of kilometres, are the longest and shortest bars in the chart?",
+      "stem": "How far apart, in billions of kilometres, are the longest and shortest bars in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"] / 1e6\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float((data[\"VALUE\"] / 1e6).max())\n"
+    },
+    {
+      "id": "23100079_4_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of hours flown by major Canadian airlines in the month shown?",
+      "stem": "What was the number of hours flown by major Canadian airlines in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100079_4_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did Available seat-km come to more than {t:,.1f} billion kilometres in the month shown?",
+      "stem": "Did Available seat-km come to more than {t:,.1f} billion kilometres in the month shown?",
+      "options": null,
+      "code": "def _v(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"] / 1e6\n    return float(s[\"Available seat-kilometres\"])\n\n\ndef fill(data):\n    f = choose(data, [0.93, 0.96, 1.04, 1.07], salt=\"q8\")\n    return {\"t\": round(_v(data) * f, 1)}\n\n\ndef answer(data):\n    return \"Yes\" if _v(data) > fill(data)[\"t\"] else \"No\"\n"
+    },
+    {
+      "id": "23100079_4_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Taking each bar's distance from {t:,.1f} billion kilometres, which measure has the smallest distance?",
+      "stem": "Taking each bar's distance from {t:,.1f} billion kilometres, which measure has the smallest distance?",
+      "options": null,
+      "code": "def fill(data):\n    v = data[\"VALUE\"] / 1e6\n    lo, hi = float(v.min()), float(v.max())\n    f = choose(data, [0.2, 0.3, 0.7, 0.8], salt=\"q9\")\n    return {\"t\": round(lo + f * (hi - lo), 1)}\n\n\ndef answer(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"] / 1e6\n    d = (s - fill(data)[\"t\"]).abs().sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "23100079_4_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Based on the two bars, what percentage of Available seat-km was left over once Passenger-km (seats filled) is subtracted?",
+      "stem": "Based on the two bars, what percentage of Available seat-km was left over once Passenger-km (seats filled) is subtracted?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"Operational and financial statistics\")[\"VALUE\"]\n    a, p = s[\"Available seat-kilometres\"], s[\"Passenger-kilometres\"]\n    return float((a - p) / a * 100)\n"
+    }
+  ]
+}

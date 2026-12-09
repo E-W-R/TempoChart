@@ -1,0 +1,7 @@
+A rose (coxcomb / polar area) chart: equal-angle wedges whose size is the value.
+
+- `latest_period`: 5–12 categories of one dimension at the latest period, in one unit and of comparable magnitude.
+- `time_axis`: one series over the last 12 consecutive months, one wedge per month, clockwise, **ending with the latest month**, which is highlighted and named. Label wedges with short month-and-year text derived from the data. Best for seasonal series.
+- The **radius** is proportional to the value (linear, from zero), with 3–4 labelled rings at round values and the unit, so wedges can be read. The outermost ring is just above the largest value (choose the ring step so that it is within about 15%). Avoid a selection where one category dwarfs the others: in every snapshot the smallest wedge should be at least a fifth of the largest, so drop tiny categories or choose another dimension. Say "radius = value" in the subtitle or axis title. Put the ring labels where they can be read over the wedges.
+- Wedges start at 12 o'clock and go clockwise. Category labels outside the circle, unclipped; shorten them if needed (`spec["labels"]`). A colour per category is fine (then skip a redundant legend), or one colour with a highlight.
+- matplotlib and seaborn: polar bars (`ax.bar` with `set_theta_zero_location("N")`, `set_theta_direction(-1)`). plotly: `go.Barpolar`. altair: `mark_arc` with `theta`, `radius` (`scale=alt.Scale(type="linear", zero=True)`), plus rings and text layers.

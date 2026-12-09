@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100036_2",
+  "table_id": "14100036",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "e238874e1e6fcdc7b496b41517a32605b9f3c094d5d2a3098cb9db2e1c49d5aa",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "rank",
+    "extreme_of_calculation",
+    "not_applicable",
+    "range",
+    "trend",
+    "comparison",
+    "negated",
+    "conditional",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_2_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the thickness of the Self-employed layer over the last 20 years shown, is its value in the most recent year closer to its highest value or its lowest value in that window?",
+      "stem": "Looking at the thickness of the Self-employed layer over the last 20 years shown, is its value in the most recent year closer to its highest value or its lowest value in that window?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Class of worker\"].eq(\"Self-employed\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-20:]\n    up, down = s.max() - s.iloc[-1], s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"its highest value\" if up < down else \"its lowest value\"\n"
+    },
+    {
+      "id": "14100036_2_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the last 6 years shown, where does the most recent year rank for hours worked by the Self-employed, counting from the highest?\nA) First (the highest)\nB) Second or third\nC) Fourth or fifth\nD) Sixth (the lowest)",
+      "stem": "Among the last 6 years shown, where does the most recent year rank for hours worked by the Self-employed, counting from the highest?",
+      "options": {
+        "A": "First (the highest)",
+        "B": "Second or third",
+        "C": "Fourth or fifth",
+        "D": "Sixth (the lowest)"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Class of worker\"].eq(\"Self-employed\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-6:]\n    if (s.iloc[:-1] == s.iloc[-1]).any():\n        return None\n    r = 1 + int((s > s.iloc[-1]).sum())\n    return {1: \"A\", 2: \"B\", 3: \"B\", 4: \"C\", 5: \"C\", 6: \"D\"}[r]\n"
+    },
+    {
+      "id": "14100036_2_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which class of worker had the larger percentage change in hours, in either direction, from the previous year shown to the most recent year?",
+      "stem": "Which class of worker had the larger percentage change in hours, in either direction, from the previous year shown to the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Class of worker\", values=\"VALUE\").sort_index()\n    c = (w.iloc[-1] / w.iloc[-2] - 1).abs()\n    if c[\"Employees\"] == c[\"Self-employed\"]:\n        return None\n    return c.idxmax()\n"
+    },
+    {
+      "id": "14100036_2_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average number of hours worked per person among Employees in the most recent year shown?",
+      "stem": "What was the average number of hours worked per person among Employees in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100036_2_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of hours",
+      "scoring": "span",
+      "text": "Over the last 20 years shown, ending with the most recent one, what is the difference between the highest and lowest weekly hours worked by Employees?",
+      "stem": "Over the last 20 years shown, ending with the most recent one, what is the difference between the highest and lowest weekly hours worked by Employees?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Class of worker\"].eq(\"Employees\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-20:] / 1000\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1000)\n"
+    },
+    {
+      "id": "14100036_2_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the first year shown to the most recent one, by about how many million hours per week did the Employees layer change?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "From the first year shown to the most recent one, by about how many million hours per week did the Employees layer change?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data[data[\"Class of worker\"].eq(\"Employees\")].sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return s.iloc[-1] - s.iloc[0]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=35, salt=\"q6\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=35, salt=\"q6\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100036_2_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent year shown, the top of the whole stack (both classes of worker together) stood above {t:,.0f} million hours per week.",
+      "stem": "True or false: in the most recent year shown, the top of the whole stack (both classes of worker together) stood above {t:,.0f} million hours per week.",
+      "options": null,
+      "code": "def _total(data):\n    return data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().iloc[-1] / 1000\n\n\ndef fill(data):\n    return {\"t\": round(_total(data) * choose(data, [0.91, 0.95, 1.05, 1.09], salt=\"q7\"))}\n\n\ndef answer(data):\n    return \"True\" if _total(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100036_2_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that the Self-employed did not account for more than {p:.0f}% of all hours worked in the most recent year shown?",
+      "stem": "Is it true that the Self-employed did not account for more than {p:.0f}% of all hours worked in the most recent year shown?",
+      "options": null,
+      "code": "def _share(data):\n    w = data.pivot(index=\"period_start\", columns=\"Class of worker\", values=\"VALUE\").sort_index().iloc[-1]\n    return 100 * w[\"Self-employed\"] / w.sum()\n\n\ndef fill(data):\n    return {\"p\": round(_share(data)) + choose(data, [-3, -2, 2, 3], salt=\"q8\")}\n\n\ndef answer(data):\n    return \"Yes\" if _share(data) <= fill(data)[\"p\"] else \"No\"\n"
+    },
+    {
+      "id": "14100036_2_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "millions of hours",
+      "scoring": "relative",
+      "text": "If hours worked by the Self-employed were cut in half from their most recent level while the Employees' hours stayed the same, what would the combined weekly total be?",
+      "stem": "If hours worked by the Self-employed were cut in half from their most recent level while the Employees' hours stayed the same, what would the combined weekly total be?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Class of worker\", values=\"VALUE\").sort_index().iloc[-1] / 1000\n    return float(w[\"Employees\"] + 0.5 * w[\"Self-employed\"])\n"
+    },
+    {
+      "id": "14100036_2_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Comparing each of the last 8 years shown (through the most recent one) with the year just before it, in how many did the combined total of the two layers decline?",
+      "stem": "Comparing each of the last 8 years shown (through the most recent one) with the year just before it, in how many did the combined total of the two layers decline?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    return float((t.diff().iloc[-8:] < 0).sum())\n"
+    }
+  ]
+}

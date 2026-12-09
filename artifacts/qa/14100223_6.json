@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100223_6",
+  "table_id": "14100223",
+  "chart_type": "box",
+  "time_mode": "window",
+  "chart_sha256": "2fd091e8a4a55bd7a80c6a88a49cad4988d0ce3194667f98810527eb41d9dc6a",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "range",
+    "negated",
+    "ratio",
+    "conditional",
+    "not_applicable",
+    "extreme_of_calculation",
+    "either_or",
+    "rank",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100223_6_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Looking only at the latest-month markers, the highest industry's average weekly earnings are how many times the lowest industry's?",
+      "stem": "Looking only at the latest-month markers, the highest industry's average weekly earnings are how many times the lowest industry's?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() / v.min())\n"
+    },
+    {
+      "id": "14100223_6_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For the 36 months ending at the most recent one, what is the difference between the highest and the lowest median among the industries shown?\nA) ${o0:,.0f}\nB) ${o1:,.0f}\nC) ${o2:,.0f}\nD) ${o3:,.0f}",
+      "stem": "For the 36 months ending at the most recent one, what is the difference between the highest and the lowest median among the industries shown?",
+      "options": {
+        "A": "${o0:,.0f}",
+        "B": "${o1:,.0f}",
+        "C": "${o2:,.0f}",
+        "D": "${o3:,.0f}"
+      },
+      "code": "NAICS = \"North American Industry Classification System (NAICS)\"\n\n\ndef _gap(data):\n    m = data.groupby(NAICS)[\"VALUE\"].median()\n    return float(m.max() - m.min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _gap(data), step=80, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _gap(data), step=80, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100223_6_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "industries",
+      "scoring": "relative",
+      "text": "How many of the industries have a latest-month marker that does not lie to the right of the upper-quartile edge of their own box?",
+      "stem": "How many of the industries have a latest-month marker that does not lie to the right of the upper-quartile edge of their own box?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[\"period_start\"].max()\n    n = 0\n    for _, g in data.groupby(\"North American Industry Classification System (NAICS)\"):\n        q3 = np.percentile(g[\"VALUE\"].to_numpy(dtype=float), 75)\n        v = g.loc[g[\"period_start\"].eq(last), \"VALUE\"].iloc[0]\n        n += int(v <= q3)\n    return float(n)\n"
+    },
+    {
+      "id": "14100223_6_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month, average weekly earnings in Construction were more than {p:.0f}% of those in Public administration.",
+      "stem": "True or false: in the most recent month, average weekly earnings in Construction were more than {p:.0f}% of those in Public administration.",
+      "options": null,
+      "code": "def _pct(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    return float(100 * v[\"Construction [23]\"] / v[\"Public administration [91]\"])\n\n\ndef fill(data):\n    return {\"p\": round(_pct(data)) + choose(data, [-4, -3, 3, 4], salt=\"q4\")}\n\n\ndef answer(data):\n    return \"True\" if _pct(data) > fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "14100223_6_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Manufacturing's average weekly earnings rose by ${d:,.0f} from the level of its latest-month marker, would they exceed the latest-month value for Information & culture?",
+      "stem": "If Manufacturing's average weekly earnings rose by ${d:,.0f} from the level of its latest-month marker, would they exceed the latest-month value for Information & culture?",
+      "options": null,
+      "code": "def _gap(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    return float(v[\"Information and cultural industries [51]\"] - v[\"Manufacturing [31-33]\"])\n\n\ndef fill(data):\n    s = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    f = choose(data, [-0.08, -0.05, 0.05, 0.08], salt=\"q5\")\n    return {\"d\": int(round((_gap(data) + f * s) / 10) * 10)}\n\n\ndef answer(data):\n    d = fill(data)[\"d\"]\n    if d <= 0:\n        return None\n    return \"Yes\" if d > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100223_6_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What were average weekly earnings in the Utilities industry in the most recent month?",
+      "stem": "What were average weekly earnings in the Utilities industry in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100223_6_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Measured in dollars, which industry's latest-month marker is furthest above the median of its own box?",
+      "stem": "Measured in dollars, which industry's latest-month marker is furthest above the median of its own box?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(n)[\"VALUE\"]\n    g = (v - data.groupby(n)[\"VALUE\"].median()).sort_values(ascending=False)\n    if g.iloc[0] <= 0 or g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "14100223_6_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the 36 months ending at the most recent one, which industry has the longer box (the larger interquartile range): Management of companies or Information & culture?",
+      "stem": "Over the 36 months ending at the most recent one, which industry has the longer box (the larger interquartile range): Management of companies or Information & culture?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n\n    def iqr(name):\n        q1, q3 = np.percentile(data.loc[data[n].eq(name), \"VALUE\"].to_numpy(dtype=float), [25, 75])\n        return q3 - q1\n\n    a = iqr(\"Management of companies and enterprises [55]\")\n    b = iqr(\"Information and cultural industries [51]\")\n    if a == b:\n        return None\n    return \"Management of companies\" if a > b else \"Information & culture\"\n"
+    },
+    {
+      "id": "14100223_6_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering just the four industries listed below, which one has the second-highest average weekly earnings in the most recent month?\nA) Construction\nB) Finance & insurance\nC) Professional & technical\nD) Public administration",
+      "stem": "Considering just the four industries listed below, which one has the second-highest average weekly earnings in the most recent month?",
+      "options": {
+        "A": "Construction",
+        "B": "Finance & insurance",
+        "C": "Professional & technical",
+        "D": "Public administration"
+      },
+      "code": "def answer(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    names = [\"Construction [23]\", \"Finance and insurance [52]\",\n             \"Professional, scientific and technical services [54]\", \"Public administration [91]\"]\n    s = v[names].sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1] or s.iloc[1] == s.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(s.index[1])]\n"
+    },
+    {
+      "id": "14100223_6_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "span",
+      "text": "Based on the latest-month markers, by how many dollars do average weekly earnings in Wholesale trade and Finance & insurance differ?",
+      "stem": "Based on the latest-month markers, by how many dollars do average weekly earnings in Wholesale trade and Finance & insurance differ?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    return float(abs(v[\"Finance and insurance [52]\"] - v[\"Wholesale trade [41]\"]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    }
+  ]
+}

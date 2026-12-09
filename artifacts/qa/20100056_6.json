@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100056_6",
+  "table_id": "20100056",
+  "chart_type": "treemap",
+  "time_mode": "latest_period",
+  "chart_sha256": "3b7709f554145e9f588666bccb63ccf6a0c4c86335143a84312a9c8f5306daa5",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "rank",
+    "range",
+    "ratio",
+    "negated",
+    "comparison",
+    "either_or",
+    "not_applicable",
+    "ratio",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100056_6_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For each of the four groups in the chart, divide the area of its largest rectangle by the area of its second-largest rectangle. Which group has the lowest result?\nA) Auto\nB) Food & drink\nC) Fashion\nD) Home",
+      "stem": "For each of the four groups in the chart, divide the area of its largest rectangle by the area of its second-largest rectangle. Which group has the lowest result?",
+      "options": {
+        "A": "Auto",
+        "B": "Food & drink",
+        "C": "Fashion",
+        "D": "Home"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    groups = [\n        [\"Used car dealers [44112]\", \"Other motor vehicle dealers [4412]\", \"Automotive parts, accessories and tire retailers [4413]\"],\n        [\"Beer, wine and liquor retailers [4453]\", \"Convenience retailers and vending machine operators [44513]\", \"Specialty food retailers [4452]\"],\n        [\"Clothing and clothing accessories retailers [4581]\", \"Shoe retailers [4582]\", \"Jewellery, luggage and leather goods retailers [4583]\"],\n        [\"Furniture retailers [44911]\", \"Floor covering, window treatment and other home furnishing retailers [44912]\", \"Electronics and appliances retailers [4492]\"],\n    ]\n    r = []\n    for g in groups:\n        s = sorted([float(v[m]) for m in g], reverse=True)\n        r.append(s[0] / s[1])\n    if r.count(min(r)) > 1:\n        return None\n    return \"ABCD\"[r.index(min(r))]\n"
+    },
+    {
+      "id": "20100056_6_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which store type has the fourth-largest rectangle among the 12 shown in the chart?",
+      "stem": "Which store type has the fourth-largest rectangle among the 12 shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[3] == v.iloc[2] or v.iloc[3] == v.iloc[4]:\n        return None\n    return v.index[3]\n"
+    },
+    {
+      "id": "20100056_6_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Focusing on the four groups' shares of the chart's total area, how many percentage points separate the largest group from the smallest?",
+      "stem": "Focusing on the four groups' shares of the chart's total area, how many percentage points separate the largest group from the smallest?",
+      "options": null,
+      "code": "def _shares(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    groups = [\n        [\"Used car dealers [44112]\", \"Other motor vehicle dealers [4412]\", \"Automotive parts, accessories and tire retailers [4413]\"],\n        [\"Beer, wine and liquor retailers [4453]\", \"Convenience retailers and vending machine operators [44513]\", \"Specialty food retailers [4452]\"],\n        [\"Clothing and clothing accessories retailers [4581]\", \"Shoe retailers [4582]\", \"Jewellery, luggage and leather goods retailers [4583]\"],\n        [\"Furniture retailers [44911]\", \"Floor covering, window treatment and other home furnishing retailers [44912]\", \"Electronics and appliances retailers [4492]\"],\n    ]\n    return [100 * float(v[g].sum()) / float(v.sum()) for g in groups]\n\n\ndef answer(data):\n    s = _shares(data)\n    return float(max(s) - min(s))\n\n\ndef span(data):\n    return float(max(_shares(data)))\n"
+    },
+    {
+      "id": "20100056_6_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the Auto group's sales is accounted for by Used car dealers?",
+      "stem": "What percentage of the Auto group's sales is accounted for by Used car dealers?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    g = [\"Used car dealers [44112]\", \"Other motor vehicle dealers [4412]\", \"Automotive parts, accessories and tire retailers [4413]\"]\n    return float(100 * v[g[0]] / v[g].sum())\n"
+    },
+    {
+      "id": "20100056_6_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: apart from Clothing & accessories, no store type in the chart accounts for more than {t:.0f}% of the combined sales of the 12 store types.",
+      "stem": "True or false: apart from Clothing & accessories, no store type in the chart accounts for more than {t:.0f}% of the combined sales of the 12 store types.",
+      "options": null,
+      "code": "def _top(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    rest = v.drop(\"Clothing and clothing accessories retailers [4581]\")\n    return float(100 * rest.max() / v.sum())\n\n\ndef fill(data):\n    return {\"t\": round(_top(data) * choose(data, [0.75, 0.83, 1.17, 1.25], salt=\"q5\"))}\n\n\ndef answer(data):\n    return \"True\" if _top(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_6_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the Beer, wine & liquor rectangle larger than the Convenience & vending and Specialty food rectangles put together?",
+      "stem": "Is the Beer, wine & liquor rectangle larger than the Convenience & vending and Specialty food rectangles put together?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    a = float(v[\"Beer, wine and liquor retailers [4453]\"])\n    b = float(v[\"Convenience retailers and vending machine operators [44513]\"] + v[\"Specialty food retailers [4452]\"])\n    if a == b:\n        return None\n    return \"Yes\" if a > b else \"No\"\n"
+    },
+    {
+      "id": "20100056_6_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these two store types had the higher sales according to the chart: Specialty food or Furniture?",
+      "stem": "Which of these two store types had the higher sales according to the chart: Specialty food or Furniture?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    a = float(v[\"Specialty food retailers [4452]\"])\n    b = float(v[\"Furniture retailers [44911]\"])\n    if a == b:\n        return None\n    return \"Specialty food\" if a > b else \"Furniture\"\n"
+    },
+    {
+      "id": "20100056_6_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What percentage of the Electronics & appliances sales in the chart came from e-commerce?",
+      "stem": "What percentage of the Electronics & appliances sales in the chart came from e-commerce?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100056_6_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the rectangle areas, Clothing & accessories sales are about how many times Beer, wine & liquor sales?\nA) {o0:.2f} times\nB) {o1:.2f} times\nC) {o2:.2f} times\nD) {o3:.2f} times",
+      "stem": "Based on the rectangle areas, Clothing & accessories sales are about how many times Beer, wine & liquor sales?",
+      "options": {
+        "A": "{o0:.2f} times",
+        "B": "{o1:.2f} times",
+        "C": "{o2:.2f} times",
+        "D": "{o3:.2f} times"
+      },
+      "code": "def _ratio(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    return float(v[\"Clothing and clothing accessories retailers [4581]\"] / v[\"Beer, wine and liquor retailers [4453]\"])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _ratio(data), step=0.25, salt=\"q9\", ndigits=2)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _ratio(data), step=0.25, salt=\"q9\", ndigits=2)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100056_6_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the largest of the four groups were left out of the chart, what percentage of the remaining three groups' combined sales would belong to the smallest group?",
+      "stem": "If the largest of the four groups were left out of the chart, what percentage of the remaining three groups' combined sales would belong to the smallest group?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    groups = [\n        [\"Used car dealers [44112]\", \"Other motor vehicle dealers [4412]\", \"Automotive parts, accessories and tire retailers [4413]\"],\n        [\"Beer, wine and liquor retailers [4453]\", \"Convenience retailers and vending machine operators [44513]\", \"Specialty food retailers [4452]\"],\n        [\"Clothing and clothing accessories retailers [4581]\", \"Shoe retailers [4582]\", \"Jewellery, luggage and leather goods retailers [4583]\"],\n        [\"Furniture retailers [44911]\", \"Floor covering, window treatment and other home furnishing retailers [44912]\", \"Electronics and appliances retailers [4492]\"],\n    ]\n    s = sorted(float(v[g].sum()) for g in groups)\n    return float(100 * s[0] / sum(s[:3]))\n"
+    }
+  ]
+}

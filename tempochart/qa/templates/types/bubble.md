@@ -1,0 +1,4 @@
+- Three measures per category: x, y and bubble area. Name the measure in each question and use all three across the questions. Position is read precisely; area only roughly, against the size legend, so ask about area through clear rankings, options well apart, or ratios of clearly different bubbles.
+- `data` is long (one row per category and measure): pivot it before computing. Categories and measures differ in unit, so never add or rank across measures. On a log axis, read differences as ratios.
+- `span(data)`: the plotted range of the axis concerned (lowest to highest value of that measure).
+- Ideas: which of two named orchards has the higher yield although it has the smaller planted area; among orchards with above-average area, which has the lowest yield; does the largest bubble also have the highest x value; how many orchards exceed a filled-in level on both axes.

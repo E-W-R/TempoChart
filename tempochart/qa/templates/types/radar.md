@@ -1,0 +1,4 @@
+- All spokes share one radial axis, whose centre may not be zero: use the values, not the drawn lengths, and don't ask about area. Name spokes and polygons by their labels.
+- Use the spokes' order only where a reader can see it ("going clockwise from the top spoke" is fine, "adjacent spokes" needs the plotted order).
+- Include both polygons where there are two: gaps per spoke, on how many spokes one is outside the other.
+- `span(data)`: the value at the outermost ring minus the value at the centre, or the plotted range if that is hard to derive.

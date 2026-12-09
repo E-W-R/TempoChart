@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100085_7",
+  "table_id": "20100085",
+  "chart_type": "bubble",
+  "time_mode": "latest_period",
+  "chart_sha256": "bcd873a6d935191aa3fc37755316f22c4cd252fe078b8baac9b78d3262b0bb04",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "range",
+    "ratio",
+    "conditional",
+    "extreme_of_calculation",
+    "negated",
+    "not_applicable",
+    "comparison",
+    "either_or",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_7_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of zero-emission trucks, excluding passenger cars, sold in Quebec in the most recent month shown?",
+      "stem": "What was the number of zero-emission trucks, excluding passenger cars, sold in Quebec in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_7_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "vehicles",
+      "scoring": "span",
+      "text": "Across the nine provinces in the chart, what is the difference between the highest and the lowest zero-emission vehicle sales?",
+      "stem": "Across the nine provinces in the chart, what is the difference between the highest and the lowest zero-emission vehicle sales?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Fuel type\"].eq(\"Zero-emission\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    v = data[data[\"Fuel type\"].eq(\"Zero-emission\")][\"VALUE\"]\n    return float(v.max() - v.min())\n"
+    },
+    {
+      "id": "20100085_7_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Reading the horizontal axis, Saskatchewan's sales of all other fuel types are how many times New Brunswick's?",
+      "stem": "Reading the horizontal axis, Saskatchewan's sales of all other fuel types are how many times New Brunswick's?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Fuel type\"].eq(\"All other fuel types\")].set_index(\"GEO\")[\"VALUE\"]\n    if v[\"New Brunswick\"] == 0:\n        return None\n    return float(v[\"Saskatchewan\"] / v[\"New Brunswick\"])\n"
+    },
+    {
+      "id": "20100085_7_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "vehicles",
+      "scoring": "relative",
+      "text": "Considering only the five provinces with the smallest bubbles (sales of all fuel types), what is the average of their sales of all other fuel types?",
+      "stem": "Considering only the five provinces with the smallest bubbles (sales of all fuel types), what is the average of their sales of all other fuel types?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Fuel type\", values=\"VALUE\")\n    w = w.sort_values(\"All fuel types\")\n    if w[\"All fuel types\"].iloc[4] == w[\"All fuel types\"].iloc[5]:\n        return None\n    return float(w[\"All other fuel types\"].iloc[:5].mean())\n"
+    },
+    {
+      "id": "20100085_7_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the following provinces, which has the lowest ratio of zero-emission sales to sales of all other fuel types in the chart?\nA) Alberta\nB) Manitoba\nC) Nfld. & Labrador\nD) Saskatchewan",
+      "stem": "Of the following provinces, which has the lowest ratio of zero-emission sales to sales of all other fuel types in the chart?",
+      "options": {
+        "A": "Alberta",
+        "B": "Manitoba",
+        "C": "Nfld. & Labrador",
+        "D": "Saskatchewan"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Fuel type\", values=\"VALUE\")\n    r = w[\"Zero-emission\"] / w[\"All other fuel types\"]\n    names = [\"Alberta\", \"Manitoba\", \"Newfoundland and Labrador\", \"Saskatchewan\"]\n    r = r.loc[names]\n    s = r.sort_values()\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return \"ABCD\"[names.index(s.index[0])]\n"
+    },
+    {
+      "id": "20100085_7_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that neither Nova Scotia nor New Brunswick sold more zero-emission vehicles than Manitoba in the most recent month shown?",
+      "stem": "Is it true that neither Nova Scotia nor New Brunswick sold more zero-emission vehicles than Manitoba in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Fuel type\"].eq(\"Zero-emission\")].set_index(\"GEO\")[\"VALUE\"]\n    m = max(v[\"Nova Scotia\"], v[\"New Brunswick\"])\n    if m == v[\"Manitoba\"]:\n        return None\n    return \"Yes\" if m < v[\"Manitoba\"] else \"No\"\n"
+    },
+    {
+      "id": "20100085_7_q07",
+      "n": 7,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the total dollar value of the zero-emission vehicles sold in B.C. & Territories in the most recent month shown?",
+      "stem": "What was the total dollar value of the zero-emission vehicles sold in B.C. & Territories in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_7_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: judging by bubble area, Quebec's sales of all fuel types were more than {p:.0f}% of Ontario's.",
+      "stem": "True or false: judging by bubble area, Quebec's sales of all fuel types were more than {p:.0f}% of Ontario's.",
+      "options": null,
+      "code": "def _pct(data):\n    v = data[data[\"Fuel type\"].eq(\"All fuel types\")].set_index(\"GEO\")[\"VALUE\"]\n    return 100 * v[\"Quebec\"] / v[\"Ontario\"]\n\n\ndef fill(data):\n    f = choose(data, [0.7, 0.8, 1.2, 1.3], salt=\"q8\")\n    return {\"p\": round(_pct(data) * f)}\n\n\ndef answer(data):\n    return \"True\" if _pct(data) > fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "20100085_7_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the vertical axis, which sold more zero-emission vehicles in the most recent month shown: Quebec or the other eight provinces combined?",
+      "stem": "Based on the vertical axis, which sold more zero-emission vehicles in the most recent month shown: Quebec or the other eight provinces combined?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Fuel type\"].eq(\"Zero-emission\")].set_index(\"GEO\")[\"VALUE\"]\n    q = v[\"Quebec\"]\n    rest = v.drop(\"Quebec\").sum()\n    if q == rest:\n        return None\n    return \"Quebec\" if q > rest else \"the other eight provinces combined\"\n"
+    },
+    {
+      "id": "20100085_7_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When the provinces are ordered by sales of all other fuel types from highest to lowest, about how many such vehicles did the fourth-ranked province sell?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "When the provinces are ordered by sales of all other fuel types from highest to lowest, about how many such vehicles did the fourth-ranked province sell?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"Fuel type\"].eq(\"All other fuel types\")][\"VALUE\"].sort_values(ascending=False)\n    x = float(v.iloc[3])\n    step = max(100, int(round(x * 0.15, -2)))\n    return numeric_options(data, x, step=step, n=4, salt=\"q10\", ndigits=-2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

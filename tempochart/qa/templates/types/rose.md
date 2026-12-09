@@ -1,0 +1,3 @@
+- The radius is the value, read against the rings. Wedges with one series per month (`time_axis`) end at the most recent month; then follow the rules for time axes and name months only relative to the most recent one ("the most recent month shown", "the first month shown", "the month before"). An answer that is a month is returned as its `period_start`.
+- With categories, ask about values, shares of the categories' total and ranks. Don't ask about angles or areas. Very small wedges can't be read precisely, so don't ask for their exact values.
+- `span(data)`: 0 to the highest value plotted.

@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100312_3",
+  "table_id": "23100312",
+  "chart_type": "grouped_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "e1e1dc363528d0743c0542953f4796575f4dbafaee2b43f9b0a9af983a03ceb7",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "ratio",
+    "comparison",
+    "either_or",
+    "trend",
+    "extreme_of_calculation",
+    "range",
+    "not_applicable",
+    "conditional",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100312_3_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Approximately how many passengers does the second-tallest bar in the most recent year's group represent?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Approximately how many passengers does the second-tallest bar in the most recent year's group represent?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _second(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.sort_values(ascending=False).iloc[1])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _second(data), step=30000, salt=\"q1\", ndigits=-3)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _second(data), step=30000, salt=\"q1\", ndigits=-3)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100312_3_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the three airports' combined passengers in the most recent year shown were screened at Toronto Pearson?",
+      "stem": "What percentage of the three airports' combined passengers in the most recent year shown were screened at Toronto Pearson?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(latest[\"Toronto/Lester B Pearson International, Ontario\"] / latest.sum() * 100)\n"
+    },
+    {
+      "id": "23100312_3_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent year shown, Toronto Pearson screened more passengers than Vancouver and Montréal Trudeau combined.",
+      "stem": "True or false: in the most recent year shown, Toronto Pearson screened more passengers than Vancouver and Montréal Trudeau combined.",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    t = latest[\"Toronto/Lester B Pearson International, Ontario\"]\n    rest = latest.sum() - t\n    if t == rest:\n        return None\n    return \"True\" if t > rest else \"False\"\n"
+    },
+    {
+      "id": "23100312_3_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the previous year shown, was the gap between the Vancouver and Montréal Trudeau bars wider or narrower in the most recent year?",
+      "stem": "Compared with the previous year shown, was the gap between the Vancouver and Montréal Trudeau bars wider or narrower in the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    gap = (p[\"Vancouver International, British Columbia\"]\n           - p[\"Montréal/Pierre Elliott Trudeau International, Quebec\"]).abs()\n    if gap.iloc[-1] == gap.iloc[-2]:\n        return None\n    return \"wider\" if gap.iloc[-1] > gap.iloc[-2] else \"narrower\"\n"
+    },
+    {
+      "id": "23100312_3_q05",
+      "n": 5,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did the number of passengers at Toronto Pearson change by more than {d:,.0f}, whether up or down, from the previous year shown to the most recent one?",
+      "stem": "Did the number of passengers at Toronto Pearson change by more than {d:,.0f}, whether up or down, from the previous year shown to the most recent one?",
+      "options": null,
+      "code": "def _change(data):\n    s = data[data[\"GEO\"].eq(\"Toronto/Lester B Pearson International, Ontario\")].sort_values(\"period_start\")[\"VALUE\"]\n    return abs(float(s.iloc[-1] - s.iloc[-2]))\n\n\ndef fill(data):\n    f = choose(data, [0.4, 0.6, 1.5, 2.0], salt=\"q5\")\n    return {\"d\": max(1000, round(_change(data) * f, -3))}\n\n\ndef answer(data):\n    return \"Yes\" if _change(data) > fill(data)[\"d\"] else \"No\"\n"
+    },
+    {
+      "id": "23100312_3_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which airport had the highest percentage growth in passengers from the previous year shown to the most recent year?",
+      "stem": "Which airport had the highest percentage growth in passengers from the previous year shown to the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    g = (p.iloc[-1] / p.iloc[-2] - 1).sort_values(ascending=False)\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "23100312_3_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "passengers",
+      "scoring": "span",
+      "text": "Focusing on the most recent year shown, what is the difference in passengers between the tallest and shortest of the three bars?",
+      "stem": "Focusing on the most recent year shown, what is the difference in passengers between the tallest and shortest of the three bars?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.max() - latest.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "23100312_3_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of other international passengers screened at Calgary International in the most recent year shown?",
+      "stem": "What was the number of other international passengers screened at Calgary International in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100312_3_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "passengers",
+      "scoring": "relative",
+      "text": "Assuming Vancouver's passenger count changes next year by the same number of passengers as it did from the previous year shown to the most recent one, what would it be?",
+      "stem": "Assuming Vancouver's passenger count changes next year by the same number of passengers as it did from the previous year shown to the most recent one, what would it be?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Vancouver International, British Columbia\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(2 * s.iloc[-1] - s.iloc[-2])\n"
+    },
+    {
+      "id": "23100312_3_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Adding the three airports together, how did total passengers move from the previous year shown to the most recent year?\nA) Fell or stayed the same\nB) Rose by up to 5%\nC) Rose by more than 5% and up to 10%\nD) Rose by more than 10%",
+      "stem": "Adding the three airports together, how did total passengers move from the previous year shown to the most recent year?",
+      "options": {
+        "A": "Fell or stayed the same",
+        "B": "Rose by up to 5%",
+        "C": "Rose by more than 5% and up to 10%",
+        "D": "Rose by more than 10%"
+      },
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    g = (t.iloc[-1] / t.iloc[-2] - 1) * 100\n    if g <= 0:\n        return \"A\"\n    if g <= 5:\n        return \"B\"\n    return \"C\" if g <= 10 else \"D\"\n"
+    }
+  ]
+}

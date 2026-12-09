@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100021_2",
+  "table_id": "14100021",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "a0c5c6e37c1dee54986be9821721d6a657391a590ffeb00cc887f4868ae0298a",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "trend",
+    "range",
+    "comparison",
+    "rank",
+    "ratio",
+    "either_or",
+    "trend",
+    "negated",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100021_2_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Looking at the last 10 year-to-year changes shown, ending with the change to the most recent year, how large was the biggest one-year increase in the unemployment rate?",
+      "stem": "Looking at the last 10 year-to-year changes shown, ending with the change to the most recent year, how large was the biggest one-year increase in the unemployment rate?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 11:\n        return None\n    m = float(v.diff().tail(10).max())\n    return m if m > 0 else None\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100021_2_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many percentage points did the unemployment rate change from the previous year shown to the most recent year?\nA) {o0:+.0f}\nB) {o1:+.0f}\nC) {o2:+.0f}\nD) {o3:+.0f}",
+      "stem": "By about how many percentage points did the unemployment rate change from the previous year shown to the most recent year?",
+      "options": {
+        "A": "{o0:+.0f}",
+        "B": "{o1:+.0f}",
+        "C": "{o2:+.0f}",
+        "D": "{o3:+.0f}"
+      },
+      "code": "def _change(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(v.iloc[-1] - v.iloc[-2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=2, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=2, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100021_2_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Over the last 20 years shown, up to and including the most recent one, what is the difference between the highest and lowest unemployment rates?",
+      "stem": "Over the last 20 years shown, up to and including the most recent one, what is the difference between the highest and lowest unemployment rates?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 20:\n        return None\n    w = v.tail(20)\n    return float(w.max() - w.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100021_2_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the unemployment rate in the most recent year shown was more than {d:.0f} percentage points above the lowest rate on the whole line.",
+      "stem": "True or false: the unemployment rate in the most recent year shown was more than {d:.0f} percentage points above the lowest rate on the whole line.",
+      "options": null,
+      "code": "def _diff(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(v.iloc[-1] - v.min())\n\n\ndef fill(data):\n    r = round(_diff(data))\n    options = [r + k for k in (-2, -1, 1, 2) if r + k >= 1]\n    return {\"d\": choose(data, options, salt=\"q4\")}\n\n\ndef answer(data):\n    return \"True\" if _diff(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "14100021_2_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Among the last 15 years shown, the most recent one included, how many years had a higher unemployment rate than the most recent year?",
+      "stem": "Among the last 15 years shown, the most recent one included, how many years had a higher unemployment rate than the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 15:\n        return None\n    w = v.tail(15)\n    return float((w > w.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "14100021_2_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Expressed as a percentage of the highest point anywhere on the line, how high is the unemployment rate in the most recent year shown?",
+      "stem": "Expressed as a percentage of the highest point anywhere on the line, how high is the unemployment rate in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(v.iloc[-1] / v.max() * 100)\n"
+    },
+    {
+      "id": "14100021_2_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Was the unemployment rate of full-time students higher in the first year shown or the most recent year shown?",
+      "stem": "Was the unemployment rate of full-time students higher in the first year shown or the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    a, b = v.iloc[0], v.iloc[-1]\n    if a == b:\n        return None\n    return \"the first year shown\" if a > b else \"the most recent year shown\"\n"
+    },
+    {
+      "id": "14100021_2_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with the average of the 10 years immediately before it, where did the unemployment rate stand in the most recent year shown?\nA) More than 10% above that average\nB) Within 10% of that average\nC) More than 10% below that average",
+      "stem": "Compared with the average of the 10 years immediately before it, where did the unemployment rate stand in the most recent year shown?",
+      "options": {
+        "A": "More than 10% above that average",
+        "B": "Within 10% of that average",
+        "C": "More than 10% below that average"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 11:\n        return None\n    r = v.iloc[-1] / v.iloc[-11:-1].mean()\n    if r > 1.1:\n        return \"A\"\n    return \"C\" if r < 0.9 else \"B\"\n"
+    },
+    {
+      "id": "14100021_2_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it the case that none of the five years immediately before the most recent year shown had a higher unemployment rate than the most recent year?",
+      "stem": "Is it the case that none of the five years immediately before the most recent year shown had a higher unemployment rate than the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 6:\n        return None\n    return \"No\" if (v.iloc[-6:-1] > v.iloc[-1]).any() else \"Yes\"\n"
+    },
+    {
+      "id": "14100021_2_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the unemployment rate of part-time students aged 15 to 24 in Canada in the most recent year shown?",
+      "stem": "What was the unemployment rate of part-time students aged 15 to 24 in Canada in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

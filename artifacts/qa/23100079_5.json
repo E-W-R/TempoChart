@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100079_5",
+  "table_id": "23100079",
+  "chart_type": "combo",
+  "time_mode": "time_axis",
+  "chart_sha256": "4b69d5d59b6a88c8bbc0b83a0dc4c4840b8d8fa22ce74b8f9b92b3bc2ea5ae42",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "negated",
+    "trend",
+    "comparison",
+    "conditional",
+    "either_or",
+    "rank",
+    "trend",
+    "ratio",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_5_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, ending with the most recent one, how many percentage points separate the highest and lowest points of the Load factor line?",
+      "stem": "Over the last 12 months shown, ending with the most recent one, how many percentage points separate the highest and lowest points of the Load factor line?",
+      "options": null,
+      "code": "def _line(data):\n    d = data[data[\"Operational and financial statistics\"].eq(\"Load factor\")]\n    return d.sort_values(\"period_start\")[\"VALUE\"]\n\n\ndef answer(data):\n    s = _line(data).iloc[-12:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = _line(data)\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "23100079_5_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: neither in the most recent month shown nor in the same month a year earlier did the Load factor line exceed {t:,.0f} percent.",
+      "stem": "True or false: neither in the most recent month shown nor in the same month a year earlier did the Load factor line exceed {t:,.0f} percent.",
+      "options": null,
+      "code": "def _m(data):\n    d = data[data[\"Operational and financial statistics\"].eq(\"Load factor\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"]\n    return max(s.iloc[-1], s.iloc[-13])\n\n\ndef fill(data):\n    return {\"t\": round(_m(data) + choose(data, [-3, -2, 2, 3], salt=\"q2\"))}\n\n\ndef answer(data):\n    return \"False\" if _m(data) > fill(data)[\"t\"] else \"True\"\n"
+    },
+    {
+      "id": "23100079_5_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many thousand hours did Hours flown change from the previous month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By how many thousand hours did Hours flown change from the previous month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    d = data[data[\"Operational and financial statistics\"].eq(\"Hours flown\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"]\n    step = max(1, round(0.05 * float(s.max())))\n    return numeric_options(data, float(s.iloc[-1] - s.iloc[-2]), step=step, salt=\"q3\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_5_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent month's load factor above the average load factor of the last 12 months shown (including the most recent one)?",
+      "stem": "Is the most recent month's load factor above the average load factor of the last 12 months shown (including the most recent one)?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Operational and financial statistics\"].eq(\"Load factor\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    if s.iloc[-1] == s.mean():\n        return None\n    return \"Yes\" if s.iloc[-1] > s.mean() else \"No\"\n"
+    },
+    {
+      "id": "23100079_5_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "thousands of hours",
+      "scoring": "relative",
+      "text": "Among the last 12 months shown, consider only those whose load factor was at or below that of the most recent month, counting the most recent month itself. What is the average of Hours flown over those months, in thousands of hours?",
+      "stem": "Among the last 12 months shown, consider only those whose load factor was at or below that of the most recent month, counting the most recent month itself. What is the average of Hours flown over those months, in thousands of hours?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Operational and financial statistics\", values=\"VALUE\").sort_index().iloc[-12:]\n    keep = w[w[\"Load factor\"] <= w[\"Load factor\"].iloc[-1]]\n    return float(keep[\"Hours flown\"].mean())\n"
+    },
+    {
+      "id": "23100079_5_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at all the Hours flown bars, is the most recent month's value closer to that of the tallest bar or the shortest bar shown?",
+      "stem": "Looking at all the Hours flown bars, is the most recent month's value closer to that of the tallest bar or the shortest bar shown?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"Operational and financial statistics\"].eq(\"Hours flown\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"]\n    up, down = s.max() - s.iloc[-1], s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the tallest bar\" if up < down else \"the shortest bar\"\n"
+    },
+    {
+      "id": "23100079_5_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent month rank for load factor among the 24 months shown?\nA) 1st to 6th\nB) 7th to 12th\nC) 13th to 18th\nD) 19th to 24th",
+      "stem": "Counting from the highest, where does the most recent month rank for load factor among the 24 months shown?",
+      "options": {
+        "A": "1st to 6th",
+        "B": "7th to 12th",
+        "C": "13th to 18th",
+        "D": "19th to 24th"
+      },
+      "code": "def answer(data):\n    d = data[data[\"Operational and financial statistics\"].eq(\"Load factor\")]\n    s = d.sort_values(\"period_start\")[\"VALUE\"]\n    if len(s) != 24:\n        return None\n    r = int((s > s.iloc[-1]).sum())\n    return \"ABCD\"[r // 6]\n"
+    },
+    {
+      "id": "23100079_5_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "In how many of the last 12 months shown, up to and including the most recent one, did Hours flown and Load factor both rise from the month before?",
+      "stem": "In how many of the last 12 months shown, up to and including the most recent one, did Hours flown and Load factor both rise from the month before?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Operational and financial statistics\", values=\"VALUE\").sort_index()\n    ch = w[[\"Hours flown\", \"Load factor\"]].diff().iloc[-12:]\n    return float((ch > 0).all(axis=1).sum())\n"
+    },
+    {
+      "id": "23100079_5_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Find the month with the highest load factor among the last 12 months shown. What percentage of that month's Hours flown does the most recent month's Hours flown represent?",
+      "stem": "Find the month with the highest load factor among the last 12 months shown. What percentage of that month's Hours flown does the most recent month's Hours flown represent?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Operational and financial statistics\", values=\"VALUE\").sort_index().iloc[-12:]\n    lf = w[\"Load factor\"]\n    if (lf == lf.max()).sum() > 1:\n        return None\n    h = w[\"Hours flown\"]\n    return float(h.iloc[-1] / h[lf.idxmax()] * 100)\n"
+    },
+    {
+      "id": "23100079_5_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the amount of turbo fuel consumed by major Canadian airlines in the most recent month shown?",
+      "stem": "What was the amount of turbo fuel consumed by major Canadian airlines in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

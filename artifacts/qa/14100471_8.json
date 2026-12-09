@@ -1,0 +1,169 @@
+{
+  "chart_id": "14100471_8",
+  "table_id": "14100471",
+  "chart_type": "dumbbell",
+  "time_mode": "two_period",
+  "chart_sha256": "1e828e44c603320fc3eaec55e2ac35cbe2cfea2725851f16f88797a0ef13f02c",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "range",
+    "rank",
+    "comparison",
+    "not_applicable",
+    "ratio",
+    "either_or",
+    "conditional",
+    "extreme_of_calculation",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100471_8_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Other than Canada itself, how many of the places shown did not have an unemployment rate above Canada's in the most recent month shown?",
+      "stem": "Other than Canada itself, how many of the places shown did not have an unemployment rate above Canada's in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    others = s.drop(\"Canada\")\n    return float((others <= s[\"Canada\"]).sum())\n"
+    },
+    {
+      "id": "14100471_8_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Looking only at the dots for the most recent month shown, how many percentage points separate the highest unemployment rate from the lowest across all the places?",
+      "stem": "Looking only at the dots for the most recent month shown, how many percentage points separate the highest unemployment rate from the lowest across all the places?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100471_8_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the five provinces shown (leaving out Canada and the metro areas), which one had the second-highest unemployment rate in the most recent month shown?\nA) Quebec\nB) Ontario\nC) Manitoba\nD) Alberta\nE) British Columbia",
+      "stem": "Among the five provinces shown (leaving out Canada and the metro areas), which one had the second-highest unemployment rate in the most recent month shown?",
+      "options": {
+        "A": "Quebec",
+        "B": "Ontario",
+        "C": "Manitoba",
+        "D": "Alberta",
+        "E": "British Columbia"
+      },
+      "code": "def answer(data):\n    names = [\"Quebec\", \"Ontario\", \"Manitoba\", \"Alberta\", \"British Columbia\"]\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    r = s[names].sort_values(ascending=False)\n    if r.iloc[1] == r.iloc[2] or r.iloc[0] == r.iloc[1]:\n        return None\n    return \"ABCDE\"[names.index(r.index[1])]\n"
+    },
+    {
+      "id": "14100471_8_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the unemployment rate in Toronto (metro) was above {t:.0f}% in the most recent month shown.",
+      "stem": "True or false: the unemployment rate in Toronto (metro) was above {t:.0f}% in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(s[\"Toronto, Ontario\"])\n\n\ndef fill(data):\n    v = _v(data)\n    m = 0.04 * float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    f = math.floor(v)\n    cands = [c for c in range(f - 2, f + 4) if abs(c - v) >= m]\n    below = max(c for c in cands if c < v)\n    above = min(c for c in cands if c > v)\n    return {\"t\": choose(data, [below, above], salt=\"q4\")}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100471_8_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the unemployment rate of landed immigrants in Saskatchewan in the most recent month shown?",
+      "stem": "What was the unemployment rate of landed immigrants in Saskatchewan in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100471_8_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Relative to its level a year earlier, by about what percentage had Alberta's unemployment rate changed in the most recent month shown?\nA) {o0:+d}%\nB) {o1:+d}%\nC) {o2:+d}%\nD) {o3:+d}%",
+      "stem": "Relative to its level a year earlier, by about what percentage had Alberta's unemployment rate changed in the most recent month shown?",
+      "options": {
+        "A": "{o0:+d}%",
+        "B": "{o1:+d}%",
+        "C": "{o2:+d}%",
+        "D": "{o3:+d}%"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"GEO\"].eq(\"Alberta\")].sort_values(\"period_start\")[\"VALUE\"]\n    pct = float((s.iloc[-1] / s.iloc[0] - 1) * 100)\n    return numeric_options(data, pct, step=8, salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": int(round(o)) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100471_8_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the most recent month shown, is Canada's unemployment rate closer to the highest rate or the lowest rate among the places in the chart?",
+      "stem": "Considering only the most recent month shown, is Canada's unemployment rate closer to the highest rate or the lowest rate among the places in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    up = round(float(s.max() - s[\"Canada\"]), 6)\n    down = round(float(s[\"Canada\"] - s.min()), 6)\n    if up == down:\n        return None\n    return \"the highest rate\" if up < down else \"the lowest rate\"\n"
+    },
+    {
+      "id": "14100471_8_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the lowest unemployment rate among the places in the most recent month shown were {d:d}% higher than it is (a relative increase, not percentage points), would it be above Canada's rate for that same month?",
+      "stem": "If the lowest unemployment rate among the places in the most recent month shown were {d:d}% higher than it is (a relative increase, not percentage points), would it be above Canada's rate for that same month?",
+      "options": null,
+      "code": "def _pair(data):\n    s = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(s.min()), float(s[\"Canada\"])\n\n\ndef fill(data):\n    low, can = _pair(data)\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    p = (can / low - 1) * 100\n    off = max(0.4 * p, 100 * 0.06 * sp / low)\n    opts = [int(math.ceil(p + off))]\n    if math.floor(p - off) >= 1:\n        opts.append(int(math.floor(p - off)))\n    return {\"d\": int(choose(data, opts, salt=\"q8\"))}\n\n\ndef answer(data):\n    low, can = _pair(data)\n    return \"Yes\" if low * (1 + fill(data)[\"d\"] / 100) > can else \"No\"\n"
+    },
+    {
+      "id": "14100471_8_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "For the place whose two dots are furthest apart, how wide is the gap between the most recent unemployment rate and the rate a year earlier?",
+      "stem": "For the place whose two dots are furthest apart, how wide is the gap between the most recent unemployment rate and the rate a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    return float((w[w.columns.max()] - w[w.columns.min()]).abs().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100471_8_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting Canada along with the provinces and metro areas, in how many of the places shown did the unemployment rate rise from a year earlier to the most recent month shown?\nA) Fewer than three\nB) Three or four\nC) Five or six\nD) More than six",
+      "stem": "Counting Canada along with the provinces and metro areas, in how many of the places shown did the unemployment rate rise from a year earlier to the most recent month shown?",
+      "options": {
+        "A": "Fewer than three",
+        "B": "Three or four",
+        "C": "Five or six",
+        "D": "More than six"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    n = int((w[w.columns.max()] > w[w.columns.min()]).sum())\n    if n < 3:\n        return \"A\"\n    if n <= 4:\n        return \"B\"\n    return \"C\" if n <= 6 else \"D\"\n"
+    }
+  ]
+}

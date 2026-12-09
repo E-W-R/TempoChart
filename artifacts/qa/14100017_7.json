@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100017_7",
+  "table_id": "14100017",
+  "chart_type": "combo",
+  "time_mode": "time_axis",
+  "chart_sha256": "362025defba78115040cc0daf54f1da92d6d393ae23e03bc8343edd08b856107",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "range",
+    "trend",
+    "negated",
+    "comparison",
+    "not_applicable",
+    "extreme_of_calculation",
+    "ratio",
+    "rank",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100017_7_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many thousands of persons did Employment (left axis) change from the previous month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By how many thousands of persons did Employment (left axis) change from the previous month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Employment\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[-2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=40, salt=\"q1\")\n    return {f\"o{i}\": o + 0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=40, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100017_7_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, ending with the most recent one, how many percentage points separate the highest and lowest points of the Unemployment rate (right axis) line?",
+      "stem": "Over the last 12 months shown, ending with the most recent one, how many percentage points separate the highest and lowest points of the Unemployment rate (right axis) line?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")][\"VALUE\"]\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "14100017_7_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Focusing on the last 12 months shown, up to and including the most recent, in how many of them did Employment (left axis) and Unemployment rate (right axis) move in opposite directions from the month before (one rising while the other fell)?",
+      "stem": "Focusing on the last 12 months shown, up to and including the most recent, in how many of them did Employment (left axis) and Unemployment rate (right axis) move in opposite directions from the month before (one rising while the other fell)?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"period_start\", columns=\"Labour force characteristics\", values=\"VALUE\").sort_index()\n    d = p.diff().round(6).iloc[-12:]\n    return float((d[\"Employment\"] * d[\"Unemployment rate\"] < 0).sum())\n"
+    },
+    {
+      "id": "14100017_7_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the Unemployment rate (right axis) was higher than neither its level in the previous month nor its level in the same month a year earlier.",
+      "stem": "True or false: in the most recent month shown, the Unemployment rate (right axis) was higher than neither its level in the previous month nor its level in the same month a year earlier.",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].sort_values(\"period_start\")[\"VALUE\"]\n    v = s.iloc[-1]\n    return \"True\" if v <= s.iloc[-2] and v <= s.iloc[-13] else \"False\"\n"
+    },
+    {
+      "id": "14100017_7_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Was Employment (left axis) above {t:,.0f} thousand persons in the most recent month shown?",
+      "stem": "Was Employment (left axis) above {t:,.0f} thousand persons in the most recent month shown?",
+      "options": null,
+      "code": "def _latest(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Employment\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1])\n\n\ndef fill(data):\n    return {\"t\": round(_latest(data) * choose(data, [0.92, 0.95, 1.05, 1.08], salt=\"q5\"))}\n\n\ndef answer(data):\n    return \"Yes\" if _latest(data) > fill(data)[\"t\"] else \"No\"\n"
+    },
+    {
+      "id": "14100017_7_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the participation rate of Ontario youth aged 15 to 24 in the most recent month shown?",
+      "stem": "What was the participation rate of Ontario youth aged 15 to 24 in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100017_7_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the last 12 months shown, ending with the most recent, in which month did Employment (left axis) drop the most compared with the month before?",
+      "stem": "Looking at the last 12 months shown, ending with the most recent, in which month did Employment (left axis) drop the most compared with the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Employment\")].set_index(\"period_start\")[\"VALUE\"].sort_index()\n    d = s.diff().round(6).iloc[-12:].sort_values()\n    if d.iloc[0] >= 0 or d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "14100017_7_q08",
+      "n": 8,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Considering all months shown up to the most recent one, the most recent Unemployment rate (right axis) is how many times the Unemployment rate in the month with the tallest Employment (left axis) bar?",
+      "stem": "Considering all months shown up to the most recent one, the most recent Unemployment rate (right axis) is how many times the Unemployment rate in the month with the tallest Employment (left axis) bar?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot_table(index=\"period_start\", columns=\"Labour force characteristics\", values=\"VALUE\").sort_index()\n    peak = p[\"Employment\"].idxmax()\n    return float(p[\"Unemployment rate\"].iloc[-1] / p.loc[peak, \"Unemployment rate\"])\n"
+    },
+    {
+      "id": "14100017_7_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest (one plus the number of months with a strictly higher value), where does the most recent month's Unemployment rate (right axis) rank among the last 12 months shown?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "Counting from the highest (one plus the number of months with a strictly higher value), where does the most recent month's Unemployment rate (right axis) rank among the last 12 months shown?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].sort_values(\"period_start\")[\"VALUE\"].iloc[-12:]\n    rank = 1 + int((s > s.iloc[-1]).sum())\n    return \"ABCD\"[(rank - 1) // 3]\n"
+    },
+    {
+      "id": "14100017_7_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the Unemployment rate (right axis) changes over the next 12 months by the same number of percentage points as it did from the same month a year earlier to the most recent month shown, what will it be?",
+      "stem": "If the Unemployment rate (right axis) changes over the next 12 months by the same number of percentage points as it did from the same month a year earlier to the most recent month shown, what will it be?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Labour force characteristics\"].eq(\"Unemployment rate\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(2 * s.iloc[-1] - s.iloc[-13])\n"
+    }
+  ]
+}

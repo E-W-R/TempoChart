@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100021_8",
+  "table_id": "14100021",
+  "chart_type": "ridgeline",
+  "time_mode": "window",
+  "chart_sha256": "f721b65cd4e337e06f14bb1b05d587d959fa61942bb63fea1c79c56e2e87ec79",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "extreme_of_calculation",
+    "rank",
+    "range",
+    "ratio",
+    "conditional",
+    "either_or",
+    "not_applicable",
+    "comparison",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100021_8_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, neither Manitoba nor Saskatchewan had an employment rate below its own median over the last 96 school months shown.",
+      "stem": "True or false: in the most recent month shown, neither Manitoba nor Saskatchewan had an employment rate below its own median over the last 96 school months shown.",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    below = [latest[g] < med[g] for g in [\"Manitoba\", \"Saskatchewan\"]]\n    return \"False\" if any(below) else \"True\"\n"
+    },
+    {
+      "id": "14100021_8_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at both markers on every row, which province's most recent employment rate lies furthest, in either direction, from its own median over the last 96 school months shown?",
+      "stem": "Looking at both markers on every row, which province's most recent employment rate lies furthest, in either direction, from its own median over the last 96 school months shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    gap = (latest - med).abs().round(6).sort_values(ascending=False)\n    if gap.iloc[0] == gap.iloc[1]:\n        return None\n    return gap.index[0]\n"
+    },
+    {
+      "id": "14100021_8_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When the provinces are ordered by their employment rates in the most recent month shown, approximately what is the third-highest rate?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "When the provinces are ordered by their employment rates in the most recent month shown, approximately what is the third-highest rate?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _third(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.sort_values(ascending=False).iloc[2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _third(data), step=3, salt=\"q3\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _third(data), step=3, salt=\"q3\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100021_8_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "percentage points",
+      "scoring": "span",
+      "text": "How many percentage points separate the highest and lowest provincial employment rates in the most recent month shown?",
+      "stem": "How many percentage points separate the highest and lowest provincial employment rates in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.max() - latest.min())\n\n\ndef span(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    return float(max(latest.max(), med.max()) - min(latest.min(), med.min()))\n"
+    },
+    {
+      "id": "14100021_8_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Expressed as a percentage of Quebec's employment rate in the most recent month shown, how large is Ontario's rate in that same month?",
+      "stem": "Expressed as a percentage of Quebec's employment rate in the most recent month shown, how large is Ontario's rate in that same month?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(latest[\"Ontario\"] / latest[\"Quebec\"] * 100)\n"
+    },
+    {
+      "id": "14100021_8_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the province with the lowest employment rate in the most recent month shown had a rate {d:.0f} percentage points higher, would it exceed the current simple average of all ten provinces' most recent rates?",
+      "stem": "If the province with the lowest employment rate in the most recent month shown had a rate {d:.0f} percentage points higher, would it exceed the current simple average of all ten provinces' most recent rates?",
+      "options": null,
+      "code": "def _gap(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(latest.mean() - latest.min())\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data) + choose(data, [-2, 2], salt=\"q6\")))}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100021_8_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, is New Brunswick's employment rate closer to that of Manitoba or British Columbia?",
+      "stem": "In the most recent month shown, is New Brunswick's employment rate closer to that of Manitoba or British Columbia?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    a = round(abs(latest[\"New Brunswick\"] - latest[\"Manitoba\"]), 6)\n    b = round(abs(latest[\"New Brunswick\"] - latest[\"British Columbia\"]), 6)\n    if a == b:\n        return None\n    return \"Manitoba\" if a < b else \"British Columbia\"\n"
+    },
+    {
+      "id": "14100021_8_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the employment rate of non-students aged 15 to 24 in Alberta in the most recent month shown?",
+      "stem": "What was the employment rate of non-students aged 15 to 24 in Alberta in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100021_8_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does Alberta's employment rate in the most recent month shown compare with the simple average of the Ontario and British Columbia rates in that month?\nA) More than 2 percentage points higher\nB) Within 2 percentage points\nC) More than 2 percentage points lower",
+      "stem": "How does Alberta's employment rate in the most recent month shown compare with the simple average of the Ontario and British Columbia rates in that month?",
+      "options": {
+        "A": "More than 2 percentage points higher",
+        "B": "Within 2 percentage points",
+        "C": "More than 2 percentage points lower"
+      },
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    d = round(latest[\"Alberta\"] - (latest[\"Ontario\"] + latest[\"British Columbia\"]) / 2, 6)\n    return \"A\" if d > 2 else \"C\" if d < -2 else \"B\"\n"
+    },
+    {
+      "id": "14100021_8_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Judging by the markers for the most recent month shown, how many provinces rank above Nova Scotia in employment rate?",
+      "stem": "Judging by the markers for the most recent month shown, how many provinces rank above Nova Scotia in employment rate?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float((latest > latest[\"Nova Scotia\"]).sum())\n"
+    }
+  ]
+}

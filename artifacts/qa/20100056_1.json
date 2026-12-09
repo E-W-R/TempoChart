@@ -1,0 +1,167 @@
+{
+  "chart_id": "20100056_1",
+  "table_id": "20100056",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "8e753312b16f0fd4978bfb3a4492c1ea046786bcb8c1b1bf7237ee142f48883c",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "comparison",
+    "rank",
+    "range",
+    "negated",
+    "trend",
+    "ratio",
+    "conditional",
+    "not_applicable",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100056_1_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Split the last 36 months shown, ending with the most recent month, into three consecutive 12-month blocks. Which block has the largest gap between its highest and lowest monthly sales?\nA) The most recent 12 months\nB) The 12 months just before those\nC) The earliest 12 of the 36 months",
+      "stem": "Split the last 36 months shown, ending with the most recent month, into three consecutive 12-month blocks. Which block has the largest gap between its highest and lowest monthly sales?",
+      "options": {
+        "A": "The most recent 12 months",
+        "B": "The 12 months just before those",
+        "C": "The earliest 12 of the 36 months"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    if len(v) < 36:\n        return None\n    v = v[-36:]\n    r = [np.ptp(v[24:]), np.ptp(v[12:24]), np.ptp(v[:12])]\n    if sorted(r)[-1] == sorted(r)[-2]:\n        return None\n    return \"ABC\"[int(np.argmax(r))]\n"
+    },
+    {
+      "id": "20100056_1_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: retail sales in the most recent month shown were above {t:,.0f} billion dollars.",
+      "stem": "True or false: retail sales in the most recent month shown were above {t:,.0f} billion dollars.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1] / 1e6\n    return {\"t\": round(v + choose(data, [-2, -1, 1, 2], salt=\"q2\"))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1] / 1e6\n    return \"True\" if v > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "20100056_1_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent month rank by sales among the last 24 months shown?\nA) First\nB) Second or third\nC) Fourth to sixth\nD) Seventh or lower",
+      "stem": "Counting from the highest, where does the most recent month rank by sales among the last 24 months shown?",
+      "options": {
+        "A": "First",
+        "B": "Second or third",
+        "C": "Fourth to sixth",
+        "D": "Seventh or lower"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    if len(v) < 24:\n        return None\n    v = v[-24:]\n    if (v[:-1] == v[-1]).any():\n        return None\n    rank = int((v > v[-1]).sum()) + 1\n    return \"A\" if rank == 1 else \"B\" if rank <= 3 else \"C\" if rank <= 6 else \"D\"\n"
+    },
+    {
+      "id": "20100056_1_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Over the last 60 months shown, up to and including the most recent one, how far apart were the highest and lowest monthly sales, in billions of dollars?",
+      "stem": "Over the last 60 months shown, up to and including the most recent one, how far apart were the highest and lowest monthly sales, in billions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if len(v) < 60:\n        return None\n    v = v.iloc[-60:] / 1e6\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1e6)\n"
+    },
+    {
+      "id": "20100056_1_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that in none of the last 24 months shown, including the most recent one, did sales drop below {t:,.0f} billion dollars?",
+      "stem": "Is it true that in none of the last 24 months shown, including the most recent one, did sales drop below {t:,.0f} billion dollars?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-24:].min() / 1e6\n    return {\"t\": round(v + choose(data, [-1.5, -0.75, 0.75, 1.5], salt=\"q5\"))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-24:].min() / 1e6\n    return \"No\" if v < fill(data)[\"t\"] else \"Yes\"\n"
+    },
+    {
+      "id": "20100056_1_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "From the first month shown to the most recent one, by how many billions of dollars did monthly retail sales change?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "From the first month shown to the most recent one, by how many billions of dollars did monthly retail sales change?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1e6\n    return float(v.iloc[-1] - v.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=3, salt=\"q6\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=3, salt=\"q6\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100056_1_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Sales in the most recent month shown are how many times the lowest monthly level anywhere on the line?",
+      "stem": "Sales in the most recent month shown are how many times the lowest monthly level anywhere on the line?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(v.iloc[-1] / v.min())\n"
+    },
+    {
+      "id": "20100056_1_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "relative",
+      "text": "Assuming sales change over the next 12 months by the same dollar amount as they did between the same month a year earlier and the most recent month shown, what level would they reach, in billions of dollars?",
+      "stem": "Assuming sales change over the next 12 months by the same dollar amount as they did between the same month a year earlier and the most recent month shown, what level would they reach, in billions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"] / 1e6\n    if len(v) < 13:\n        return None\n    return float(2 * v.iloc[-1] - v.iloc[-13])\n"
+    },
+    {
+      "id": "20100056_1_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of Canada's retail e-commerce sales in the most recent month shown?",
+      "stem": "What was the value of Canada's retail e-commerce sales in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100056_1_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Following the line from the first month shown through to the most recent one, in which month did retail sales reach their highest level?",
+      "stem": "Following the line from the first month shown through to the most recent one, in which month did retail sales reach their highest level?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"VALUE\", ascending=False)\n    if d[\"VALUE\"].iloc[0] == d[\"VALUE\"].iloc[1]:\n        return None\n    return pd.Timestamp(d[\"period_start\"].iloc[0])\n"
+    }
+  ]
+}

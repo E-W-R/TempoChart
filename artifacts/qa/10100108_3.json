@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100108_3",
+  "table_id": "10100108",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "a13950aabdca398f9a4fe0cef7cb3ae4ff62e6c1ef043c78193bdc16b2597be0",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "conditional",
+    "ratio",
+    "range",
+    "extreme_of_calculation",
+    "not_applicable",
+    "trend",
+    "either_or",
+    "comparison",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_3_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, the combined height of all four maturity bands did not exceed {t:,.0f} billion dollars.",
+      "stem": "True or false: in the most recent month shown, the combined height of all four maturity bands did not exceed {t:,.0f} billion dollars.",
+      "options": null,
+      "code": "def _total(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    return last[\"VALUE\"].sum() / 1000\n\n\ndef fill(data):\n    f = choose(data, [0.88, 0.94, 1.06, 1.12], salt=\"q1\")\n    return {\"t\": round(_total(data) * f)}\n\n\ndef answer(data):\n    return \"True\" if _total(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "10100108_3_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "relative",
+      "text": "Excluding the largest maturity band, what is the average holding of the remaining three bands in the most recent month shown?",
+      "stem": "Excluding the largest maturity band, what is the average holding of the remaining three bands in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = last[\"VALUE\"].sort_values() / 1000\n    return float(v.iloc[:-1].mean())\n"
+    },
+    {
+      "id": "10100108_3_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the total bond holdings shown did the \"Over 10 years\" band make up in the most recent month?",
+      "stem": "What percentage of the total bond holdings shown did the \"Over 10 years\" band make up in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = last.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    return float(v[\"Government of Canada, bonds, over 10 years\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "10100108_3_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Looking at the right-hand edge of the chart, how many billions of dollars separate the thickest and thinnest maturity bands in the most recent month shown?",
+      "stem": "Looking at the right-hand edge of the chart, how many billions of dollars separate the thickest and thinnest maturity bands in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1000\n    return float(last.max() - last.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1000)\n"
+    },
+    {
+      "id": "10100108_3_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which maturity band's holdings changed the most in dollar terms, whether up or down, between the same month a year earlier and the most recent month shown?\nA) 3 years and under\nB) Over 3 to 5 years\nC) 5 to 10 years\nD) Over 10 years",
+      "stem": "Which maturity band's holdings changed the most in dollar terms, whether up or down, between the same month a year earlier and the most recent month shown?",
+      "options": {
+        "A": "3 years and under",
+        "B": "Over 3 to 5 years",
+        "C": "5 to 10 years",
+        "D": "Over 10 years"
+      },
+      "code": "def answer(data):\n    m = [\n        \"Government of Canada, bonds, 3 years and under\",\n        \"Government of Canada, bonds, over 3 years to 5 years\",\n        \"Government of Canada, bonds, 5 years to 10 years\",\n        \"Government of Canada, bonds, over 10 years\",\n    ]\n    p = data.pivot(index=\"period_start\", columns=\"Assets and liabilities\", values=\"VALUE\")[m].sort_index()\n    if len(p) < 13:\n        return None\n    c = (p.iloc[-1] - p.iloc[-13]).abs()\n    s = c.sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return \"ABCD\"[m.index(s.index[0])]\n"
+    },
+    {
+      "id": "10100108_3_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of the Bank of Canada's holdings of real return bonds in the most recent month shown?",
+      "stem": "What was the value of the Bank of Canada's holdings of real return bonds in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_3_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "From its highest point on the chart to the most recent month shown, by how many billions of dollars did the total of the four bands decline?",
+      "stem": "From its highest point on the chart to the most recent month shown, by how many billions of dollars did the total of the four bands decline?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index() / 1000\n    d = float(t.max() - t.iloc[-1])\n    return d if d > 0 else None\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1000)\n"
+    },
+    {
+      "id": "10100108_3_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, which holding was larger: \"Over 3 to 5 years\" or \"5 to 10 years\"?",
+      "stem": "In the most recent month shown, which holding was larger: \"Over 3 to 5 years\" or \"5 to 10 years\"?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = last.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    a = v[\"Government of Canada, bonds, over 3 years to 5 years\"]\n    b = v[\"Government of Canada, bonds, 5 years to 10 years\"]\n    if a == b:\n        return None\n    return \"Over 3 to 5 years\" if a > b else \"5 to 10 years\"\n"
+    },
+    {
+      "id": "10100108_3_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Was the \"3 years and under\" band larger than the \"Over 3 to 5 years\" and \"5 to 10 years\" bands put together in the most recent month shown?",
+      "stem": "Was the \"3 years and under\" band larger than the \"Over 3 to 5 years\" and \"5 to 10 years\" bands put together in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = last.set_index(\"Assets and liabilities\")[\"VALUE\"]\n    a = v[\"Government of Canada, bonds, 3 years and under\"]\n    b = (v[\"Government of Canada, bonds, over 3 years to 5 years\"]\n         + v[\"Government of Canada, bonds, 5 years to 10 years\"])\n    if a == b:\n        return None\n    return \"Yes\" if a > b else \"No\"\n"
+    },
+    {
+      "id": "10100108_3_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the most recent month shown, about how large was the second-largest maturity band, in billions of dollars?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Focusing on the most recent month shown, about how large was the second-largest maturity band, in billions of dollars?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    last = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = float(last[\"VALUE\"].sort_values(ascending=False).iloc[1] / 1000)\n    step = max(3, round(v * 0.15))\n    return numeric_options(data, v, step=step, salt=\"q10\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

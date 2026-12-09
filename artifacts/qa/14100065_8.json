@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100065_8",
+  "table_id": "14100065",
+  "chart_type": "box",
+  "time_mode": "window",
+  "chart_sha256": "f6229be9317c10657df735806fd8073925f02e47b93ebba2901e11098e381846",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "comparison",
+    "extreme_of_calculation",
+    "not_applicable",
+    "negated",
+    "rank",
+    "range",
+    "conditional",
+    "either_or",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100065_8_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the diamonds for the most recent month, Alberta's average weekly wage is about what percentage of Nova Scotia's?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Based on the diamonds for the most recent month, Alberta's average weekly wage is about what percentage of Nova Scotia's?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _pct(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(100 * v[\"Alberta\"] / v[\"Nova Scotia\"])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=8, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=8, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_8_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month shown, Ontario's average weekly wage was higher than {t:,.0f} dollars.",
+      "stem": "True or false: in the most recent month shown, Ontario's average weekly wage was higher than {t:,.0f} dollars.",
+      "options": null,
+      "code": "def fill(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return {\"t\": round(float(v[\"Ontario\"]) * choose(data, [0.93, 0.96, 1.04, 1.07], salt=\"q2\"))}\n\n\ndef answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return \"True\" if v[\"Ontario\"] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100065_8_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "span",
+      "text": "For each province, consider the distance, in either direction, between the most recent month's diamond and the median line of its box. How many dollars is the largest such distance?",
+      "stem": "For each province, consider the distance, in either direction, between the most recent month's diamond and the median line of its box. How many dollars is the largest such distance?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    return float((wide.iloc[-1] - wide.median()).abs().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100065_8_q04",
+      "n": 4,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average weekly wage of employees aged 15 to 24 in Canada as a whole in the most recent month shown?",
+      "stem": "What was the average weekly wage of employees aged 15 to 24 in Canada as a whole in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100065_8_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many provinces did not have a most recent value above the upper quartile (right edge) of their box?",
+      "stem": "How many provinces did not have a most recent value above the upper quartile (right edge) of their box?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    return float((wide.iloc[-1] <= wide.quantile(0.75)).sum())\n"
+    },
+    {
+      "id": "14100065_8_q06",
+      "n": 6,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the four provinces listed below, which one had the second-highest average weekly wage in the most recent month shown?\nA) Manitoba\nB) Quebec\nC) New Brunswick\nD) British Columbia",
+      "stem": "Considering only the four provinces listed below, which one had the second-highest average weekly wage in the most recent month shown?",
+      "options": {
+        "A": "Manitoba",
+        "B": "Quebec",
+        "C": "New Brunswick",
+        "D": "British Columbia"
+      },
+      "code": "def answer(data):\n    names = [\"Manitoba\", \"Quebec\", \"New Brunswick\", \"British Columbia\"]\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"GEO\")[\"VALUE\"][names].sort_values(ascending=False)\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(v.index[1])]\n"
+    },
+    {
+      "id": "14100065_8_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars",
+      "scoring": "span",
+      "text": "Over the last 36 months shown, ending at the most recent month, how many dollars separate the highest provincial median from the lowest provincial median?",
+      "stem": "Over the last 36 months shown, ending at the most recent month, how many dollars separate the highest provincial median from the lowest provincial median?",
+      "options": null,
+      "code": "def answer(data):\n    m = data.groupby(\"GEO\")[\"VALUE\"].median()\n    return float(m.max() - m.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100065_8_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the province with the highest wage in the most recent month shown had earned {d:,.0f} dollars less that month, would its wage still be above that of the province with the lowest most recent wage?",
+      "stem": "If the province with the highest wage in the most recent month shown had earned {d:,.0f} dollars less that month, would its wage still be above that of the province with the lowest most recent wage?",
+      "options": null,
+      "code": "def fill(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    gap = float(v.max() - v.min())\n    return {\"d\": round(gap * choose(data, [0.75, 0.85, 1.15, 1.25], salt=\"q8\"))}\n\n\ndef answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return \"Yes\" if v.max() - fill(data)[\"d\"] > v.min() else \"No\"\n"
+    },
+    {
+      "id": "14100065_8_q09",
+      "n": 9,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on Prince Edward Island, is the diamond for the most recent month closer to the left edge or the right edge of its box?",
+      "stem": "Focusing on Prince Edward Island, is the diamond for the most recent month closer to the left edge or the right edge of its box?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Prince Edward Island\")].sort_values(\"period_start\")[\"VALUE\"]\n    v = s.iloc[-1]\n    left, right = abs(v - s.quantile(0.25)), abs(v - s.quantile(0.75))\n    if left == right:\n        return None\n    return \"the left edge\" if left < right else \"the right edge\"\n"
+    },
+    {
+      "id": "14100065_8_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average weekly wage of women aged 15 to 24 in Saskatchewan in the most recent month shown?",
+      "stem": "What was the average weekly wage of women aged 15 to 24 in Saskatchewan in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

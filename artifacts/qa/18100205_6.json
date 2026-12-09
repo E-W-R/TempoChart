@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100205_6",
+  "table_id": "18100205",
+  "chart_type": "radar",
+  "time_mode": "latest_period",
+  "chart_sha256": "2bb3e0e1b9781ff2c422a7291a0bd2d221a836017810e610d78c5c4829b90cae",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "not_applicable",
+    "either_or",
+    "extreme_of_calculation",
+    "extreme_of_calculation",
+    "ratio",
+    "rank",
+    "range",
+    "conditional",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_6_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the chart, Winnipeg's house-only and land-only indexes differ by more than {d} index points.",
+      "stem": "True or false: in the chart, Winnipeg's house-only and land-only indexes differ by more than {d} index points.",
+      "options": null,
+      "code": "def _gap(data):\n    t = data.pivot(index=\"GEO\", columns=\"New housing price indexes\", values=\"VALUE\").loc[\"Winnipeg, Manitoba\"]\n    return float(abs(t[\"House only\"] - t[\"Land only\"]))\n\n\ndef fill(data):\n    gap = _gap(data)\n    o = max(2, math.ceil(0.07 * float(data[\"VALUE\"].max() - data[\"VALUE\"].min())))\n    d = round(gap + choose(data, [-o, o], salt=\"q1\"))\n    if d < 2:\n        d = round(gap + o)\n    return {\"d\": int(d)}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100205_6_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the land-only index for Edmonton in the chart?",
+      "stem": "What is the land-only index for Edmonton in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_6_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is Montréal's land-only index closer in value to its own house-only index or to Québec City's land-only index?",
+      "stem": "Is Montréal's land-only index closer in value to its own house-only index or to Québec City's land-only index?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.pivot(index=\"GEO\", columns=\"New housing price indexes\", values=\"VALUE\")\n    m = t.loc[\"Montréal, Quebec\"]\n    a = abs(m[\"Land only\"] - m[\"House only\"])\n    b = abs(m[\"Land only\"] - t.loc[\"Québec, Quebec\", \"Land only\"])\n    if math.isclose(a, b, abs_tol=1e-9):\n        return None\n    return \"its own house-only index\" if a < b else \"Québec City's land-only index\"\n"
+    },
+    {
+      "id": "18100205_6_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which metropolitan area shows the widest gap, in either direction, between its house-only and land-only indexes?",
+      "stem": "Which metropolitan area shows the widest gap, in either direction, between its house-only and land-only indexes?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.pivot(index=\"GEO\", columns=\"New housing price indexes\", values=\"VALUE\")\n    g = (t[\"House only\"] - t[\"Land only\"]).abs().sort_values(ascending=False)\n    if math.isclose(g.iloc[0], g.iloc[1], abs_tol=1e-9):\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "18100205_6_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose each metropolitan area's house-only and land-only indexes are averaged. About what is the highest such average among the areas shown?\nA) {o0}\nB) {o1}\nC) {o2}\nD) {o3}",
+      "stem": "Suppose each metropolitan area's house-only and land-only indexes are averaged. About what is the highest such average among the areas shown?",
+      "options": {
+        "A": "{o0}",
+        "B": "{o1}",
+        "C": "{o2}",
+        "D": "{o3}"
+      },
+      "code": "def _pick(data):\n    t = data.pivot(index=\"GEO\", columns=\"New housing price indexes\", values=\"VALUE\")\n    v = float(t[[\"House only\", \"Land only\"]].mean(axis=1).max())\n    step = max(3, round(0.1 * float(data[\"VALUE\"].max() - data[\"VALUE\"].min())))\n    return numeric_options(data, v, step=step, salt=\"q5\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": int(o) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_6_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The highest house-only index among the metropolitan areas shown is how many times the lowest house-only index?",
+      "stem": "The highest house-only index among the metropolitan areas shown is how many times the lowest house-only index?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"New housing price indexes\"].eq(\"House only\")][\"VALUE\"]\n    return float(v.max() / v.min())\n"
+    },
+    {
+      "id": "18100205_6_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on only the four metropolitan areas listed below, which one has the second-highest house-only index?\nA) Montréal\nB) Windsor\nC) Winnipeg\nD) Calgary",
+      "stem": "Focusing on only the four metropolitan areas listed below, which one has the second-highest house-only index?",
+      "options": {
+        "A": "Montréal",
+        "B": "Windsor",
+        "C": "Winnipeg",
+        "D": "Calgary"
+      },
+      "code": "def answer(data):\n    names = [\"Montréal, Quebec\", \"Windsor, Ontario\", \"Winnipeg, Manitoba\", \"Calgary, Alberta\"]\n    h = data[data[\"New housing price indexes\"].eq(\"House only\")].set_index(\"GEO\")[\"VALUE\"]\n    v = h.loc[names].sort_values(ascending=False)\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(v.index[1])]\n"
+    },
+    {
+      "id": "18100205_6_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "How many index points separate the highest and lowest land-only indexes across the metropolitan areas in the chart?",
+      "stem": "How many index points separate the highest and lowest land-only indexes across the metropolitan areas in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"New housing price indexes\"].eq(\"Land only\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    lo, hi = float(data[\"VALUE\"].min()), float(data[\"VALUE\"].max())\n    for step in (1, 2, 5, 10, 20, 25, 50, 100, 200, 500):\n        base = max(0, math.floor((lo - 0.5 * step) / step) * step)\n        top = (math.floor(hi / step) + 1) * step\n        if (top - base) / step <= 5:\n            break\n    while (top - base) / step < 3:\n        top += step\n    return float(top - base)\n"
+    },
+    {
+      "id": "18100205_6_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the metropolitan areas whose house-only index is higher than their land-only index, does the one with the highest house-only index also have the highest land-only index of that group?",
+      "stem": "Considering only the metropolitan areas whose house-only index is higher than their land-only index, does the one with the highest house-only index also have the highest land-only index of that group?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.pivot(index=\"GEO\", columns=\"New housing price indexes\", values=\"VALUE\")\n    t = t[t[\"House only\"] > t[\"Land only\"]]\n    if len(t) < 2:\n        return None\n    h = t[\"House only\"].sort_values(ascending=False)\n    l = t[\"Land only\"].sort_values(ascending=False)\n    if h.iloc[0] == h.iloc[1] or l.iloc[0] == l.iloc[1]:\n        return None\n    return \"Yes\" if h.index[0] == l.index[0] else \"No\"\n"
+    },
+    {
+      "id": "18100205_6_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "metropolitan areas",
+      "scoring": "relative",
+      "text": "Compared with Ottawa (Ont. part), how many of the other nine metropolitan areas do not have a higher land-only index?",
+      "stem": "Compared with Ottawa (Ont. part), how many of the other nine metropolitan areas do not have a higher land-only index?",
+      "options": null,
+      "code": "def answer(data):\n    ref = \"Ottawa-Gatineau, Ontario part, Ontario/Quebec\"\n    v = data[data[\"New housing price indexes\"].eq(\"Land only\")].set_index(\"GEO\")[\"VALUE\"]\n    return float((v.drop(ref) <= v[ref]).sum())\n"
+    }
+  ]
+}

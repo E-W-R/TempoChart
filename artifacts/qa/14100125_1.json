@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100125_1",
+  "table_id": "14100125",
+  "chart_type": "multi_line",
+  "time_mode": "time_axis",
+  "chart_sha256": "35da985f23a4e682715c00a35713ea75d9a0c03bf5b9d321c463a87cdc1be741",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "range",
+    "either_or",
+    "trend",
+    "ratio",
+    "extreme_of_calculation",
+    "negated",
+    "conditional",
+    "not_applicable",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100125_1_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many thousand persons did the \"25 to 54 years\" line change from the previous year shown to the most recent year shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many thousand persons did the \"25 to 54 years\" line change from the previous year shown to the most recent year shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data[data[\"Age group\"].eq(\"25 to 54 years\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[-2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=40, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=40, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100125_1_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "At the most recent year shown, how many thousand persons separate the highest of the three age-group lines from the lowest?",
+      "stem": "At the most recent year shown, how many thousand persons separate the highest of the three age-group lines from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100125_1_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the \"15 to 24 years\" line from the first year shown to the most recent, is its most recent value closer to its highest value or its lowest value?",
+      "stem": "Looking at the \"15 to 24 years\" line from the first year shown to the most recent, is its most recent value closer to its highest value or its lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Age group\"].eq(\"15 to 24 years\")].sort_values(\"period_start\")[\"VALUE\"]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"its highest value\" if up < down else \"its lowest value\"\n"
+    },
+    {
+      "id": "14100125_1_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did the \"15 to 24 years\" line and the \"55 years and over\" line move in the same direction from the previous year shown to the most recent one?",
+      "stem": "Did the \"15 to 24 years\" line and the \"55 years and over\" line move in the same direction from the previous year shown to the most recent one?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot_table(index=\"period_start\", columns=\"Age group\", values=\"VALUE\").sort_index()\n    d = w.iloc[-1] - w.iloc[-2]\n    a, b = d[\"15 to 24 years\"], d[\"55 years and over\"]\n    if a == 0 or b == 0:\n        return None\n    return \"Yes\" if (a > 0) == (b > 0) else \"No\"\n"
+    },
+    {
+      "id": "14100125_1_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent year shown, the number of unemployed job losers aged 25 to 54 years was how many times the number aged 15 to 24 years?",
+      "stem": "In the most recent year shown, the number of unemployed job losers aged 25 to 54 years was how many times the number aged 15 to 24 years?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Age group\")[\"VALUE\"]\n    return float(v[\"25 to 54 years\"] / v[\"15 to 24 years\"])\n"
+    },
+    {
+      "id": "14100125_1_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which age group's most recent value is the largest relative to its own average over the last 10 years shown (including the most recent year)?\nA) 15 to 24 years\nB) 25 to 54 years\nC) 55 years and over",
+      "stem": "Which age group's most recent value is the largest relative to its own average over the last 10 years shown (including the most recent year)?",
+      "options": {
+        "A": "15 to 24 years",
+        "B": "25 to 54 years",
+        "C": "55 years and over"
+      },
+      "code": "def answer(data):\n    ages = [\"15 to 24 years\", \"25 to 54 years\", \"55 years and over\"]\n    w = data.pivot_table(index=\"period_start\", columns=\"Age group\", values=\"VALUE\").sort_index()[ages].tail(10)\n    r = w.iloc[-1] / w.mean()\n    if (r == r.max()).sum() > 1:\n        return None\n    return \"ABC\"[ages.index(r.idxmax())]\n"
+    },
+    {
+      "id": "14100125_1_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Of the last 10 years shown, counting the most recent one, how many had a \"25 to 54 years\" value that did not exceed the most recent value?",
+      "stem": "Of the last 10 years shown, counting the most recent one, how many had a \"25 to 54 years\" value that did not exceed the most recent value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Age group\"].eq(\"25 to 54 years\")].sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    return float((s <= s.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "14100125_1_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the \"25 to 54 years\" line fell by {d:,.0f} thousand persons from its most recent value while the other lines stayed put, would it still be above the most recent value of the \"15 to 24 years\" line?",
+      "stem": "If the \"25 to 54 years\" line fell by {d:,.0f} thousand persons from its most recent value while the other lines stayed put, would it still be above the most recent value of the \"15 to 24 years\" line?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Age group\")[\"VALUE\"]\n    return float(v[\"25 to 54 years\"] - v[\"15 to 24 years\"])\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) * choose(data, [0.75, 0.85, 1.15, 1.25], salt=\"q8\"))}\n\n\ndef answer(data):\n    g = _gap(data)\n    d = fill(data)[\"d\"]\n    if g <= 0 or g == d:\n        return None\n    return \"Yes\" if g > d else \"No\"\n"
+    },
+    {
+      "id": "14100125_1_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of unemployed job losers on temporary layoff among those aged 25 to 54 years in the most recent year shown?",
+      "stem": "What was the number of unemployed job losers on temporary layoff among those aged 25 to 54 years in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100125_1_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Focusing on the \"55 years and over\" line, what is the absolute difference, in thousands of persons, between its value in the most recent year shown and its value in the first year shown?",
+      "stem": "Focusing on the \"55 years and over\" line, what is the absolute difference, in thousands of persons, between its value in the most recent year shown and its value in the first year shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Age group\"].eq(\"55 years and over\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(abs(s.iloc[-1] - s.iloc[0]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "chart_id": "33100163_5",
+  "table_id": "33100163",
+  "chart_type": "box",
+  "time_mode": "window",
+  "chart_sha256": "57a6148cd0e8884857e43988c7926e8b84829de659c3deef386587175c8eb0b3",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "rank",
+    "ratio",
+    "range",
+    "either_or",
+    "not_applicable",
+    "extreme_of_calculation",
+    "comparison",
+    "not_applicable",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "33100163_5_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the Chinese renminbi's rate fell by {p}% from its marked most recent value while the Hong Kong dollar's stayed at its own marked value, would the renminbi be below the Hong Kong dollar?",
+      "stem": "If the Chinese renminbi's rate fell by {p}% from its marked most recent value while the Hong Kong dollar's stayed at its own marked value, would the renminbi be below the Hong Kong dollar?",
+      "options": null,
+      "code": "def _now(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    return d.set_index(\"Type of currency\")[\"VALUE\"]\n\n\ndef fill(data):\n    v = _now(data)\n    need = 100 * (1 - v[\"Hong Kong dollar, monthly average\"] / v[\"Chinese renminbi, monthly average\"])\n    return {\"p\": max(1, round(need + choose(data, [-4, 4], salt=\"q1\")))}\n\n\ndef answer(data):\n    v = _now(data)\n    new = v[\"Chinese renminbi, monthly average\"] * (1 - fill(data)[\"p\"] / 100)\n    return \"Yes\" if new < v[\"Hong Kong dollar, monthly average\"] else \"No\"\n"
+    },
+    {
+      "id": "33100163_5_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the last 60 months shown, ending at the most recent month, where does the Norwegian krone's box rank among the six boxes when ordered from longest to shortest interquartile range?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth",
+      "stem": "Based on the last 60 months shown, ending at the most recent month, where does the Norwegian krone's box rank among the six boxes when ordered from longest to shortest interquartile range?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth"
+      },
+      "code": "def answer(data):\n    g = data.groupby(\"Type of currency\")[\"VALUE\"]\n    iqr = g.quantile(0.75) - g.quantile(0.25)\n    me = \"Norwegian krone, monthly average\"\n    others = iqr.drop(me)\n    if (others == iqr[me]).any():\n        return None\n    rank = int((others > iqr[me]).sum()) + 1\n    return \"ABC\"[(rank - 1) // 2]\n"
+    },
+    {
+      "id": "33100163_5_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month marked, the Swedish krona's exchange rate is how many times the Mexican peso's?",
+      "stem": "In the most recent month marked, the Swedish krona's exchange rate is how many times the Mexican peso's?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"Type of currency\")[\"VALUE\"]\n    return float(v[\"Swedish krona, monthly average\"] / v[\"Mexican peso, monthly average\"])\n"
+    },
+    {
+      "id": "33100163_5_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the most recent month's markers, about how far apart are the highest and the lowest of the six exchange rates?\nA) ${o0:.2f}\nB) ${o1:.2f}\nC) ${o2:.2f}\nD) ${o3:.2f}",
+      "stem": "Looking only at the most recent month's markers, about how far apart are the highest and the lowest of the six exchange rates?",
+      "options": {
+        "A": "${o0:.2f}",
+        "B": "${o1:.2f}",
+        "C": "${o2:.2f}",
+        "D": "${o3:.2f}"
+      },
+      "code": "def _rng(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _rng(data), step=0.02, salt=\"q4\", ndigits=2)\n    return {f\"o{i}\": round(o, 2) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _rng(data), step=0.02, salt=\"q4\", ndigits=2)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_5_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the Hong Kong dollar's most recent marked value closer to the left edge of its box or the right edge of its box?",
+      "stem": "Is the Hong Kong dollar's most recent marked value closer to the left edge of its box or the right edge of its box?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Type of currency\"].eq(\"Hong Kong dollar, monthly average\")].sort_values(\"period_start\")[\"VALUE\"]\n    now = s.iloc[-1]\n    left = abs(now - s.quantile(0.25))\n    right = abs(now - s.quantile(0.75))\n    if left == right:\n        return None\n    return \"the left edge of its box\" if left < right else \"the right edge of its box\"\n"
+    },
+    {
+      "id": "33100163_5_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the Japanese yen's exchange rate in Canadian dollars in the most recent month marked?",
+      "stem": "What was the Japanese yen's exchange rate in Canadian dollars in the most recent month marked?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "33100163_5_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "Canadian dollars per unit of foreign currency",
+      "scoring": "span",
+      "text": "For each currency, take the distance between its two whisker ends over the last 60 months shown, ending at the most recent month. How large is the greatest of these distances?",
+      "stem": "For each currency, take the distance between its two whisker ends over the last 60 months shown, ending at the most recent month. How large is the greatest of these distances?",
+      "options": null,
+      "code": "def answer(data):\n    out = []\n    for _, s in data.groupby(\"Type of currency\")[\"VALUE\"]:\n        q1, q3 = s.quantile(0.25), s.quantile(0.75)\n        w = 1.5 * (q3 - q1)\n        inside = s[(s >= q1 - w) & (s <= q3 + w)]\n        out.append(inside.max() - inside.min())\n    return float(max(out))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "33100163_5_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent month marked, the Norwegian krone's exchange rate was more than ${t:.2f} above the South African rand's.",
+      "stem": "True or false: in the most recent month marked, the Norwegian krone's exchange rate was more than ${t:.2f} above the South African rand's.",
+      "options": null,
+      "code": "def _gap(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = d.set_index(\"Type of currency\")[\"VALUE\"]\n    return float(v[\"Norwegian krone, monthly average\"] - v[\"South African rand, monthly average\"])\n\n\ndef fill(data):\n    return {\"t\": round(_gap(data) + choose(data, [-0.01, 0.01], salt=\"q8\"), 2)}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "33100163_5_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the lowest daily exchange rate of the Swedish krona within the most recent month marked?",
+      "stem": "What was the lowest daily exchange rate of the Swedish krona within the most recent month marked?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "33100163_5_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "currencies",
+      "scoring": "relative",
+      "text": "How many of the six currencies have a most recent marked value that does not lie above the upper quartile (right edge) of their own box?",
+      "stem": "How many of the six currencies have a most recent marked value that does not lie above the upper quartile (right edge) of their own box?",
+      "options": null,
+      "code": "def answer(data):\n    n = 0\n    for _, g in data.groupby(\"Type of currency\"):\n        s = g.sort_values(\"period_start\")[\"VALUE\"]\n        n += int(s.iloc[-1] <= s.quantile(0.75))\n    return float(n)\n"
+    }
+  ]
+}

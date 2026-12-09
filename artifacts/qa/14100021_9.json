@@ -1,0 +1,162 @@
+{
+  "chart_id": "14100021_9",
+  "table_id": "14100021",
+  "chart_type": "bump",
+  "time_mode": "time_axis",
+  "chart_sha256": "66e0223f5049db15344cb67606dba2e5d917def973d0188285dc13c2b5b31dd7",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "trend",
+    "conditional",
+    "range",
+    "ratio",
+    "negated",
+    "rank",
+    "comparison",
+    "extreme_of_calculation",
+    "not_applicable"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100021_9_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How did Ontario's position in the ranking change from the previous year shown to the most recent one?\nA) It moved up (closer to rank 1)\nB) It moved down (further from rank 1)\nC) It kept the same rank",
+      "stem": "How did Ontario's position in the ranking change from the previous year shown to the most recent one?",
+      "options": {
+        "A": "It moved up (closer to rank 1)",
+        "B": "It moved down (further from rank 1)",
+        "C": "It kept the same rank"
+      },
+      "code": "def answer(data):\n    r = data.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    s = r[data[\"GEO\"].eq(\"Ontario\")].groupby(data[\"period_start\"]).first().sort_index()\n    diff = s.iloc[-1] - s.iloc[-2]\n    if diff < 0:\n        return \"A\"\n    return \"B\" if diff > 0 else \"C\"\n"
+    },
+    {
+      "id": "14100021_9_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "periods",
+      "scoring": "relative",
+      "text": "Following the Alberta line from the first year shown to the most recent, in how many years did it move up to a rank closer to 1 than in the year shown just before?",
+      "stem": "Following the Alberta line from the first year shown to the most recent, in how many years did it move up to a rank closer to 1 than in the year shown just before?",
+      "options": null,
+      "code": "def answer(data):\n    r = data.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    s = r[data[\"GEO\"].eq(\"Alberta\")].groupby(data[\"period_start\"]).first().sort_index()\n    return float((s.diff().dropna() < 0).sum())\n"
+    },
+    {
+      "id": "14100021_9_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Considering only the provinces ranked 1 to 5 in the most recent year shown, how many of them were ranked further from 1 in the first year shown than they are now?",
+      "stem": "Considering only the provinces ranked 1 to 5 in the most recent year shown, how many of them were ranked further from 1 in the first year shown than they are now?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.copy()\n    d[\"rank\"] = d.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    t = d.pivot(index=\"period_start\", columns=\"GEO\", values=\"rank\").sort_index()\n    first, last = t.iloc[0], t.iloc[-1]\n    return float(((last <= 5) & (first > last)).sum())\n"
+    },
+    {
+      "id": "14100021_9_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Across all the years shown, up to and including the most recent, how many places separate Saskatchewan's best rank (closest to 1) from its worst rank?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Across all the years shown, up to and including the most recent, how many places separate Saskatchewan's best rank (closest to 1) from its worst rank?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _spread(data):\n    r = data.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    s = r[data[\"GEO\"].eq(\"Saskatchewan\")]\n    return float(s.max() - s.min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _spread(data), step=1, salt=\"q4\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _spread(data), step=1, salt=\"q4\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100021_9_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "In what percentage of the years shown, up to and including the most recent, was Nova Scotia ranked above Alberta (that is, closer to rank 1)?",
+      "stem": "In what percentage of the years shown, up to and including the most recent, was Nova Scotia ranked above Alberta (that is, closer to rank 1)?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.copy()\n    d[\"rank\"] = d.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    t = d.pivot(index=\"period_start\", columns=\"GEO\", values=\"rank\")\n    return float((t[\"Nova Scotia\"] < t[\"Alberta\"]).mean() * 100)\n"
+    },
+    {
+      "id": "14100021_9_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that neither Nova Scotia nor New Brunswick is ranked in the top three (ranks 1 to 3) in the most recent year shown?",
+      "stem": "Is it true that neither Nova Scotia nor New Brunswick is ranked in the top three (ranks 1 to 3) in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    r = latest.set_index(\"GEO\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    return \"Yes\" if r[\"Nova Scotia\"] > 3 and r[\"New Brunswick\"] > 3 else \"No\"\n"
+    },
+    {
+      "id": "14100021_9_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province holds rank 2 in the most recent year shown?",
+      "stem": "Which province holds rank 2 in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    r = latest.set_index(\"GEO\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    hit = r[r.eq(2)]\n    if len(hit) != 1:\n        return None\n    return hit.index[0]\n"
+    },
+    {
+      "id": "14100021_9_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in the most recent year shown, the ranks of Manitoba and British Columbia were more than {t:.0f} place(s) apart.",
+      "stem": "True or false: in the most recent year shown, the ranks of Manitoba and British Columbia were more than {t:.0f} place(s) apart.",
+      "options": null,
+      "code": "def _gap(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    r = latest.set_index(\"GEO\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    return int(abs(r[\"Manitoba\"] - r[\"British Columbia\"]))\n\n\ndef fill(data):\n    g = _gap(data)\n    options = [x for x in [g - 1, g + 1] if x >= 1]\n    return {\"t\": choose(data, options, salt=\"q8\")}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100021_9_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "places",
+      "scoring": "relative",
+      "text": "Comparing each province's rank in the previous year shown with its rank in the most recent year, what is the largest number of places that any one province moved, whether up or down?",
+      "stem": "Comparing each province's rank in the previous year shown with its rank in the most recent year, what is the largest number of places that any one province moved, whether up or down?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.copy()\n    d[\"rank\"] = d.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\")\n    t = d.pivot(index=\"period_start\", columns=\"GEO\", values=\"rank\").sort_index()\n    return float((t.iloc[-1] - t.iloc[-2]).abs().max())\n"
+    },
+    {
+      "id": "14100021_9_q10",
+      "n": 10,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the unemployment rate, in percent, of non-students aged 15 to 29 in Quebec in the most recent year shown?",
+      "stem": "What was the unemployment rate, in percent, of non-students aged 15 to 29 in Quebec in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    }
+  ]
+}

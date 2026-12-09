@@ -1,0 +1,163 @@
+{
+  "chart_id": "33100163_7",
+  "table_id": "33100163",
+  "chart_type": "histogram",
+  "time_mode": "window",
+  "chart_sha256": "9645b2c24d89c7e6952f5bb2a5b0efbec2785c20da60df88386a0a544ae5bfdf",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "negated",
+    "not_applicable",
+    "either_or",
+    "range",
+    "conditional",
+    "extreme_of_calculation",
+    "rank",
+    "conditional",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "33100163_7_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the last 84 months shown fell in the bin that contains the most recent month's rate?",
+      "stem": "What percentage of the last 84 months shown fell in the bin that contains the most recent month's rate?",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    idx = int(np.clip(np.searchsorted(edges, v[-1], side=\"right\") - 1, 0, len(counts) - 1))\n    return edges, counts, idx, float(v[-1])\n\n\ndef answer(data):\n    edges, counts, idx, latest = _h(data)\n    return float(counts[idx] / counts.sum() * 100)\n"
+    },
+    {
+      "id": "33100163_7_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "bins",
+      "scoring": "relative",
+      "text": "Over the last 84 months shown, ending at the most recent one, how many of the bins along the axis (counting any empty ones) did not reach half the count of the tallest bin?",
+      "stem": "Over the last 84 months shown, ending at the most recent one, how many of the bins along the axis (counting any empty ones) did not reach half the count of the tallest bin?",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    return counts\n\n\ndef answer(data):\n    counts = _h(data)\n    return float((counts * 2 < counts.max()).sum())\n"
+    },
+    {
+      "id": "33100163_7_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the monthly average rate of the European euro, in Canadian dollars, in the most recent month shown?",
+      "stem": "What was the monthly average rate of the European euro, in Canadian dollars, in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "33100163_7_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the bin that contains the most recent month's rate, is that rate closer to the bin's left edge or right edge?",
+      "stem": "Looking only at the bin that contains the most recent month's rate, is that rate closer to the bin's left edge or right edge?",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    idx = int(np.clip(np.searchsorted(edges, v[-1], side=\"right\") - 1, 0, len(counts) - 1))\n    return edges, counts, idx, float(v[-1])\n\n\ndef answer(data):\n    edges, counts, idx, latest = _h(data)\n    left, right = latest - edges[idx], edges[idx + 1] - latest\n    if left == right:\n        return None\n    return \"left edge\" if left < right else \"right edge\"\n"
+    },
+    {
+      "id": "33100163_7_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "span",
+      "text": "Across the last 84 months shown, ending at the most recent one, what is the difference in number of months between the tallest bar and the shortest non-empty bar?",
+      "stem": "Across the last 84 months shown, ending at the most recent one, what is the difference in number of months between the tallest bar and the shortest non-empty bar?",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    return counts\n\n\ndef answer(data):\n    counts = _h(data)\n    return float(counts.max() - counts[counts > 0].min())\n\n\ndef span(data):\n    return float(_h(data).max())\n"
+    },
+    {
+      "id": "33100163_7_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the most recent month's rate changed by {d:+.2f} Canadian dollars, would it be higher than the left edge of the tallest bar (the leftmost such bar if tied)?",
+      "stem": "If the most recent month's rate changed by {d:+.2f} Canadian dollars, would it be higher than the left edge of the tallest bar (the leftmost such bar if tied)?",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    return edges, counts, float(v[-1])\n\n\ndef fill(data):\n    edges, counts, latest = _h(data)\n    target = float(edges[int(np.argmax(counts))])\n    width = float(edges[-1] - edges[0])\n    opts = [round(target - latest + f * width, 2) for f in (-0.14, -0.07, 0.07, 0.14)]\n    opts = [o for o in opts if abs(o) >= 0.01]\n    return {\"d\": choose(data, opts, salt=\"q6\")}\n\n\ndef answer(data):\n    edges, counts, latest = _h(data)\n    target = float(edges[int(np.argmax(counts))])\n    return \"Yes\" if latest + fill(data)[\"d\"] > target else \"No\"\n"
+    },
+    {
+      "id": "33100163_7_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "For the last 84 months shown, ending at the most recent one, take the difference in number of months between each pair of neighbouring bins. How large is the biggest such difference, in months?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "For the last 84 months shown, ending at the most recent one, take the difference in number of months between each pair of neighbouring bins. How large is the biggest such difference, in months?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    return counts\n\n\ndef _opts(data):\n    counts = _h(data)\n    value = float(np.abs(np.diff(counts)).max())\n    step = max(1, int(round(counts.max() * 0.1)))\n    return numeric_options(data, value, step=step, salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "33100163_7_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Counting from the tallest bar as 1, what rank does the bar containing the most recent month's rate hold by number of months, if its rank is one plus the number of strictly taller bars?",
+      "stem": "Counting from the tallest bar as 1, what rank does the bar containing the most recent month's rate hold by number of months, if its rank is one plus the number of strictly taller bars?",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    idx = int(np.clip(np.searchsorted(edges, v[-1], side=\"right\") - 1, 0, len(counts) - 1))\n    return counts, idx\n\n\ndef answer(data):\n    counts, idx = _h(data)\n    return float(1 + (counts > counts[idx]).sum())\n"
+    },
+    {
+      "id": "33100163_7_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving out the tallest bar (the leftmost such bar if tied), what share of the remaining months in the 84-month window ending at the most recent month lies in bins to the left of that bar?\nA) Less than 30%\nB) At least 30% but less than 45%\nC) At least 45% but less than 60%\nD) 60% or more",
+      "stem": "Leaving out the tallest bar (the leftmost such bar if tied), what share of the remaining months in the 84-month window ending at the most recent month lies in bins to the left of that bar?",
+      "options": {
+        "A": "Less than 30%",
+        "B": "At least 30% but less than 45%",
+        "C": "At least 45% but less than 60%",
+        "D": "60% or more"
+      },
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    counts, _ = np.histogram(v, bins=edges)\n    return counts\n\n\ndef answer(data):\n    counts = _h(data)\n    i = int(np.argmax(counts))\n    rest = int(counts.sum() - counts[i])\n    if rest == 0:\n        return None\n    left = int(counts[:i].sum()) * 100\n    return \"ABCD\"[sum(left >= e * rest for e in (30, 45, 60))]\n"
+    },
+    {
+      "id": "33100163_7_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the U.K. pound's rate in the most recent month shown was above {t:.2f} Canadian dollars.",
+      "stem": "True or false: the U.K. pound's rate in the most recent month shown was above {t:.2f} Canadian dollars.",
+      "options": null,
+      "code": "def _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy(dtype=float)\n    lo, hi = float(v.min()), float(v.max())\n    if hi <= lo:\n        hi = lo + max(abs(lo) * 0.01, 1e-4)\n    k0 = math.floor(math.log10(hi - lo))\n    best = None\n    for k in range(k0 - 2, k0 + 2):\n        for m in (1, 2, 2.5, 5):\n            s = m * 10.0 ** k\n            a = math.floor(lo / s + 1e-9)\n            b = math.ceil(hi / s - 1e-9)\n            if 6 <= b - a <= 14 and (best is None or abs(b - a - 9) < best[0]):\n                best = (abs(b - a - 9), s, a, b)\n    _, s, a, b = best\n    dec = next((d for d in range(10) if abs(round(s, d) - s) < s * 1e-6), 10)\n    edges = np.round(np.arange(a, b + 1) * s, dec)\n    return edges, float(v[-1])\n\n\ndef fill(data):\n    edges, latest = _h(data)\n    width = float(edges[-1] - edges[0])\n    f = choose(data, [-0.09, -0.06, 0.06, 0.09], salt=\"q10\")\n    return {\"t\": round(latest + f * width, 2)}\n\n\ndef answer(data):\n    edges, latest = _h(data)\n    return \"True\" if latest > fill(data)[\"t\"] else \"False\"\n"
+    }
+  ]
+}

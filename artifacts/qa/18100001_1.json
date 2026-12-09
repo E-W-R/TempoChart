@@ -1,0 +1,162 @@
+{
+  "chart_id": "18100001_1",
+  "table_id": "18100001",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "9c53236191953bece5771145773ab6566c936a2d2ed0799d02f3e5ad106e9cdd",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "either_or",
+    "conditional",
+    "range",
+    "extreme_of_calculation",
+    "comparison",
+    "trend",
+    "negated",
+    "trend",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_1_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the highest price reached anywhere on the line is the price in the most recent month shown?",
+      "stem": "What percentage of the highest price reached anywhere on the line is the price in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(v.iloc[-1] / v.max() * 100)\n"
+    },
+    {
+      "id": "18100001_1_q02",
+      "n": 2,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the last 36 months shown, is the most recent price closer to the highest price or to the lowest price of that window?",
+      "stem": "Looking at the last 36 months shown, is the most recent price closer to the highest price or to the lowest price of that window?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(36)\n    up = v.max() - v.iloc[-1]\n    down = v.iloc[-1] - v.min()\n    if abs(up - down) < 1e-9:\n        return None\n    return \"the highest price\" if up < down else \"the lowest price\"\n"
+    },
+    {
+      "id": "18100001_1_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the price rose by {d:,.0f} cents per litre from its most recent level, would it be above the highest point reached anywhere on the line so far?",
+      "stem": "If the price rose by {d:,.0f} cents per litre from its most recent level, would it be above the highest point reached anywhere on the line so far?",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    gap = v.max() - v.iloc[-1]\n    return {\"d\": max(1, round(gap * choose(data, [0.75, 0.85, 1.15, 1.25], salt=\"q3\")))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return \"Yes\" if v.iloc[-1] + fill(data)[\"d\"] > v.max() else \"No\"\n"
+    },
+    {
+      "id": "18100001_1_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Over the last 24 months shown, ending with the most recent one, how far apart were the highest and lowest monthly prices?",
+      "stem": "Over the last 24 months shown, ending with the most recent one, how far apart were the highest and lowest monthly prices?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(24)\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100001_1_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Considering the last 12 month-to-month moves up to the most recent month shown, how large was the biggest one, whether up or down, in cents per litre (give its size without a sign)?",
+      "stem": "Considering the last 12 month-to-month moves up to the most recent month shown, how large was the biggest one, whether up or down, in cents per litre (give its size without a sign)?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(13)\n    return float(v.diff().abs().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100001_1_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How many cents per litre separate the price in the most recent month shown from the dashed reference line?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "How many cents per litre separate the price in the most recent month shown from the dashed reference line?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _gap(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return abs(v.iloc[-1] - v.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _gap(data), step=10, salt=\"q6\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _gap(data), step=10, salt=\"q6\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100001_1_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "How does the price in the most recent month compare with the average of the last 12 months shown (including the most recent)?\nA) More than 5% above the average\nB) Within 5% of the average\nC) More than 5% below the average",
+      "stem": "How does the price in the most recent month compare with the average of the last 12 months shown (including the most recent)?",
+      "options": {
+        "A": "More than 5% above the average",
+        "B": "Within 5% of the average",
+        "C": "More than 5% below the average"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    r = v.iloc[-1] / v.mean() - 1\n    if r > 0.05:\n        return \"A\"\n    return \"C\" if r < -0.05 else \"B\"\n"
+    },
+    {
+      "id": "18100001_1_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in none of the last 24 months shown, including the most recent one, was the price below {t:,.0f} cents per litre.",
+      "stem": "True or false: in none of the last 24 months shown, including the most recent one, was the price below {t:,.0f} cents per litre.",
+      "options": null,
+      "code": "def fill(data):\n    m = data.sort_values(\"period_start\")[\"VALUE\"].tail(24).min()\n    return {\"t\": round(m * choose(data, [0.92, 0.96, 1.04, 1.08], salt=\"q8\"))}\n\n\ndef answer(data):\n    m = data.sort_values(\"period_start\")[\"VALUE\"].tail(24).min()\n    return \"True\" if m >= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100001_1_q09",
+      "n": 9,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did the price of regular gasoline fall between the same month a year earlier and the most recent month shown?",
+      "stem": "Did the price of regular gasoline fall between the same month a year earlier and the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    if v.iloc[-1] == v.iloc[-13]:\n        return None\n    return \"Yes\" if v.iloc[-1] < v.iloc[-13] else \"No\"\n"
+    },
+    {
+      "id": "18100001_1_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the last 3 months shown, up to and including the most recent one, which month had the second-highest price?",
+      "stem": "Among the last 3 months shown, up to and including the most recent one, which month had the second-highest price?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\").tail(3)\n    if d[\"VALUE\"].nunique() < 3:\n        return None\n    return pd.Timestamp(d.sort_values(\"VALUE\", ascending=False)[\"period_start\"].iloc[1])\n"
+    }
+  ]
+}

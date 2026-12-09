@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_3",
+  "table_id": "18100004",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "721b541bc30ea85ecf90fac9e07af1e9c65058b3dfb8a7f33c190fc7e7252dd6",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "extreme_of_calculation",
+    "rank",
+    "range",
+    "either_or",
+    "trend",
+    "ratio",
+    "not_applicable",
+    "comparison",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_3_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the energy price index fell by {p:.0f}% from its value in the most recent year shown, would it be below its lowest value among the last 10 years shown?",
+      "stem": "If the energy price index fell by {p:.0f}% from its value in the most recent year shown, would it be below its lowest value among the last 10 years shown?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    drop = 100 * (1 - s.min() / s.iloc[-1])\n    return {\"p\": max(3, round(drop + choose(data, [-10, -5, 5, 10], salt=\"q1\")))}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    v = s.iloc[-1] * (1 - fill(data)[\"p\"] / 100)\n    return \"Yes\" if v < s.min() else \"No\"\n"
+    },
+    {
+      "id": "18100004_3_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the five years immediately before the most recent one, which year's energy index is furthest from the most recent value?",
+      "stem": "Of the five years immediately before the most recent one, which year's energy index is furthest from the most recent value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    gaps = (s.iloc[-6:-1] - s.iloc[-1]).abs().sort_values(ascending=False)\n    if gaps.iloc[0] == gaps.iloc[1]:\n        return None\n    return gaps.index[0]\n"
+    },
+    {
+      "id": "18100004_3_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent year's energy index rank among the last 10 years shown?\nA) First\nB) Second\nC) Third\nD) Fourth or lower",
+      "stem": "Counting from the highest, where does the most recent year's energy index rank among the last 10 years shown?",
+      "options": {
+        "A": "First",
+        "B": "Second",
+        "C": "Third",
+        "D": "Fourth or lower"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    last = s.iloc[-1]\n    if (s.iloc[:-1] == last).any():\n        return None\n    return \"ABCD\"[min(int((s > last).sum()), 3)]\n"
+    },
+    {
+      "id": "18100004_3_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points (2002=100)",
+      "scoring": "span",
+      "text": "Over the last 10 years shown, ending with the most recent one, how many index points separate the highest and lowest values on the line?",
+      "stem": "Over the last 10 years shown, ending with the most recent one, how many index points separate the highest and lowest values on the line?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100004_3_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the last two year-to-year changes in the energy index by their size in points, regardless of direction, which was larger: the most recent change or the change before it?",
+      "stem": "Comparing the last two year-to-year changes in the energy index by their size in points, regardless of direction, which was larger: the most recent change or the change before it?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"].diff().abs()\n    a, b = round(d.iloc[-1], 6), round(d.iloc[-2], 6)\n    if a == b:\n        return None\n    return \"the most recent change\" if a > b else \"the change before it\"\n"
+    },
+    {
+      "id": "18100004_3_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Approximately how many points did the energy index change by from five years before the most recent year shown to the most recent year?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "Approximately how many points did the energy index change by from five years before the most recent year shown to the most recent year?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return s.iloc[-1] - s.iloc[-6]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=12, salt=\"q6\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=12, salt=\"q6\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_3_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The energy index in the most recent year shown is how many times its value in the first year shown?",
+      "stem": "The energy index in the most recent year shown is how many times its value in the first year shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.iloc[0])\n"
+    },
+    {
+      "id": "18100004_3_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the index value for water, fuel and electricity in the most recent year shown?",
+      "stem": "What was the index value for water, fuel and electricity in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100004_3_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the most recent energy index value higher than the average of the five yearly values just before it?",
+      "stem": "Is the most recent energy index value higher than the average of the five yearly values just before it?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    m = s.iloc[-6:-1].mean()\n    if s.iloc[-1] == m:\n        return None\n    return \"Yes\" if s.iloc[-1] > m else \"No\"\n"
+    },
+    {
+      "id": "18100004_3_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Focusing on the last 10 years shown, up to and including the most recent one, in how many of them was the energy index lower than in the year before?",
+      "stem": "Focusing on the last 10 years shown, up to and including the most recent one, in how many of them was the energy index lower than in the year before?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"].diff().tail(10)\n    return float((d < 0).sum())\n"
+    }
+  ]
+}

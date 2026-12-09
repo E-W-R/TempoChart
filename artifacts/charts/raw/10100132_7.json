@@ -1,0 +1,52 @@
+{
+  "table_id": "10100132",
+  "created": "2026-12-01T01:19:37+00:00",
+  "slots": [
+    {
+      "chart_id": "10100132_7",
+      "table_id": "10100132",
+      "slot": 7,
+      "library": "altair",
+      "style": {
+        "theme": "googlecharts"
+      },
+      "look_ideas": [
+        "label series directly at the end of their lines or next to their marks instead of a legend",
+        "a subtitle stating the unit and the period range shown"
+      ],
+      "chart_type": "bump",
+      "time_mode": "time_axis",
+      "map_kind": null
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "9a518bc92fc4c032bb5a1970c01359f990851390369d540e58f8268f83a21c62",
+    "user": "## Table\n\nTable 10100132: Fisher commodity price index, United States dollar terms, Bank of Canada, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Commodity, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Index, 1972=100\nEvery combination of the members below is available.\nHistory (current data): the table goes back about 54.8 years. Available series have 54.8-54.8 years of unbroken data up to the latest period (median 54.8, middle half 54.8-54.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\n\nDimension 'GEO' (1 members):\n  - Canada\n\nDimension 'Commodity' (7 members):\n  - Total, all commodities\n    - Total excluding energy\n    - Energy\n    - Metals and Minerals\n    - Agriculture\n    - Fish\n    - Forestry\n\n## Chart slot\n\nSlot 7: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='googlecharts'. Look ideas: label series directly at the end of their lines or next to their marks instead of a legend; a subtitle stating the unit and the period range shown.\n\nChart type: **`bump`**. Write `CHART_TYPE = \"bump\"` and `TIME_MODE = \"time_axis\"`.\n\n### Guide to `bump`\n\nThe rank of 4–10 series over 6–24 periods: one line per series through its rank at each period.\n\n- Compute ranks in `draw`: rank 1 is the highest value, at the top (inverted rank axis, integer ticks, title \"rank (1 = highest)\"). Ties share the better rank (`method=\"min\"`).\n- Choose series whose ranks really change: similar magnitudes and some movement. Ten provinces ranked by a total never cross, but ranked by a rate or price they do.\n- One period per year, or the last 8–24 months. Every period needs all series.\n- Thick smooth or straight lines with large markers at every period, and distinct colours. Label each series at the right end, next to its latest rank (and at the left end if there is room), instead of a legend where possible. If two series tie at the latest period, their labels must not overlap: stack them.\n- All periods have x ticks, or a readable subset that always includes the latest.\n- The reader sees only ranks, never values: the title says what is being ranked.\n\n### Limits for this type\n\n- At most 12 members of a varying dimension and 24 series (combinations) in all.\n- 4 to 10 series (combinations of the varying dimensions).\n- 6 to 24 periods in the window.\n\n## Charts this table already has\n\nShow something different: other members, another dimension or comparison, or another time span.\n\n- heatmap: A heatmap of all seven commodity indexes over the last 24 months. The latest column shows which groups are hot or cold now, and how far each has moved from earlier months.\n- grouped_bar: A grouped bar chart of the metals, agriculture and forestry indexes over the last six months. Readers can compare the newest month's bars across groups and against the earlier months.\n- multi_line: Total, energy and non-energy commodity price indexes on a log scale, taking the same month in each of the last 50 years. The latest point shows how far energy has moved from the rest of the basket compared with past decades.\n- radar: A radar of six Fisher commodity price indexes (total, total excluding energy, and four groups), comparing the latest month with the same month five years earlier, so readers can rank the groups now and see which moved most.\n- candlestick: Half-year candles of the Energy commodity price index over the last 12 years, so readers can judge whether the latest block rose or fell, how wide its range was and how its close compares with earlier candles.\n"
+  },
+  "response": {
+    "id": "e0c9963e-eac9-4b2e-a064-7dd102f55a7e",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.332 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4105,
+      "cache_creation_input_tokens": 1850,
+      "cache_read_input_tokens": 3994
+    },
+    "cost_usd": 0.09770680000000001,
+    "duration_ms": 37043,
+    "text": "<chart slot=\"7\">\n<idea>The rank of five commodity groups and the all-commodities total by Fisher price index, in the same month of each of the last 14 years, so readers can see which groups sit above the total now and which have moved up or down.</idea>\n```python\nimport altair as alt\nimport pandas as pd\n\nCHART_TYPE = \"bump\"\nTIME_MODE = \"time_axis\"\n\nCOLORS = {\n    \"Total, all commodities\": \"#3c4043\",\n    \"Energy\": \"#d1495b\",\n    \"Metals and Minerals\": \"#7b4fa3\",\n    \"Agriculture\": \"#d9950b\",\n    \"Fish\": \"#1f77b4\",\n    \"Forestry\": \"#2a8c4a\",\n}\nLABELS = {\n    \"Total, all commodities\": \"Total (all)\",\n    \"Metals and Minerals\": \"Metals & minerals\",\n}\nN_YEARS = 14\n\n\ndef select(df: pd.DataFrame) -> pd.DataFrame:\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[\"Commodity\"].isin(list(COLORS))]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    yearly = periods[periods.month == periods[-1].month][-N_YEARS:]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values([\"Commodity\", \"period_start\"])\n\n\ndef draw(data: pd.DataFrame):\n    d = data[[\"Commodity\", \"period_start\", \"VALUE\"]].copy()\n    d[\"year\"] = d[\"period_start\"].dt.year.astype(int)\n    d[\"rank\"] = d.groupby(\"period_start\")[\"VALUE\"].rank(ascending=False, method=\"min\").astype(int)\n    d[\"label\"] = d[\"Commodity\"].map(lambda c: LABELS.get(c, c))\n    latest = d[\"period_start\"].max()\n    month = latest.strftime(\"%B\")\n    years = sorted(int(y) for y in d[\"year\"].unique())\n    n = int(d[\"Commodity\"].nunique())\n\n    # labels of tied series are stacked around their shared rank\n    end = d[d[\"period_start\"].eq(latest)].sort_values([\"rank\", \"Commodity\"]).copy()\n    size = end.groupby(\"rank\")[\"rank\"].transform(\"size\")\n    order = end.groupby(\"rank\").cumcount()\n    end[\"label_y\"] = end[\"rank\"] + (order - (size - 1) / 2) * 0.36\n\n    x = alt.X(\n        \"year:Q\",\n        scale=alt.Scale(domain=[years[0] - 0.4, years[-1] + 5.2], nice=False, zero=False),\n        axis=alt.Axis(\n            values=years, tickCount=len(years), format=\"d\", title=f\"{month} of each year\",\n            labelFontSize=10, titleFontSize=12, labelOverlap=False, labelAngle=0,\n            grid=True, gridColor=\"#eeeeee\", domain=False, ticks=False, labelPadding=6,\n        ),\n    )\n    yscale = alt.Scale(domain=[0.5, n + 0.5], reverse=True, nice=False, zero=False)\n    ticks = list(range(1, n + 1))\n    y = alt.Y(\n        \"rank:Q\",\n        scale=yscale,\n        axis=alt.Axis(\n            values=ticks, tickCount=len(ticks), format=\"d\", title=\"rank (1 = highest)\",\n            labelFontSize=12, titleFontSize=12, grid=False, domain=False, ticks=False,\n            labelPadding=6,\n        ),\n    )\n    color = alt.Color(\n        \"Commodity:N\",\n        scale=alt.Scale(domain=list(COLORS), range=list(COLORS.values())),\n        legend=None,\n    )\n\n    guide = alt.Chart(end.head(1)).mark_rule(color=\"#e3e6ea\", strokeWidth=24).encode(x=x)\n    lines = alt.Chart(d).mark_line(interpolate=\"monotone\", strokeWidth=4, opacity=0.85).encode(\n        x=x, y=y, color=color\n    )\n    dots = alt.Chart(d).mark_point(\n        filled=True, shape=\"circle\", size=110, stroke=\"white\", strokeWidth=1.5, opacity=1\n    ).encode(x=x, y=y, fill=color)\n    last = alt.Chart(end).mark_point(\n        filled=True, shape=\"circle\", size=260, stroke=\"white\", strokeWidth=2, opacity=1\n    ).encode(x=x, y=y, fill=color)\n    names = alt.Chart(end).mark_text(\n        align=\"left\", baseline=\"middle\", dx=17, fontSize=12, fontWeight=\"bold\"\n    ).encode(\n        x=x,\n        y=alt.Y(\"label_y:Q\", scale=yscale, title=\"rank (1 = highest)\"),\n        text=\"label:N\",\n        color=color,\n    )\n\n    title = \"Commodity groups ranked by Fisher price index, Canada\"\n    subtitle = (\n        f\"Index in US dollar terms, 1972=100; {month} of each year, \"\n        f\"{years[0]} to {years[-1]} (latest: {latest.strftime('%b %Y')})\"\n    )\n    chart = alt.layer(guide, lines, dots, last, names).properties(\n        title=alt.TitleParams(\n            text=title, subtitle=subtitle, anchor=\"start\", fontSize=16, fontWeight=\"bold\",\n            subtitleFontSize=11, subtitleColor=\"#5f6368\", subtitlePadding=5, offset=12,\n        ),\n        padding={\"left\": 12, \"top\": 14, \"right\": 12, \"bottom\": 10},\n    )\n\n    spec = {\n        \"title\": title,\n        \"x\": \"year (same month of each year)\",\n        \"y\": \"rank of the Fisher commodity price index\",\n        \"unit\": \"rank (1 = highest)\",\n        \"encoding\": {\"color\": \"Commodity\", \"x\": \"period_start\"},\n        \"labels\": dict(LABELS),\n    }\n    return chart, spec\n```\n</chart>"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "chart_id": "23100079_2",
+  "table_id": "23100079",
+  "chart_type": "heatmap",
+  "time_mode": "time_axis",
+  "chart_sha256": "3506c3a019d0f4b63f28db045632df94df8e05621771c8398eb575b6c8e57e9d",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "negated",
+    "extreme_of_calculation",
+    "comparison",
+    "rank",
+    "not_applicable",
+    "range",
+    "conditional",
+    "ratio",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100079_2_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Over the last 12 months shown, is the most recent month's load factor closer to the highest value or the lowest value?",
+      "stem": "Over the last 12 months shown, is the most recent month's load factor closer to the highest value or the lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    v = s.iloc[-1]\n    up, down = round(s.max() - v, 6), round(v - s.min(), 6)\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "23100079_2_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: none of the last 12 months shown, ending with the most recent one, had a load factor below {t:.0f}%.",
+      "stem": "True or false: none of the last 12 months shown, ending with the most recent one, had a load factor below {t:.0f}%.",
+      "options": null,
+      "code": "def fill(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    return {\"t\": round(s.min() + choose(data, [-4, -2, 2, 4], salt=\"q2\"))}\n\n\ndef answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    return \"False\" if (s < fill(data)[\"t\"]).any() else \"True\"\n"
+    },
+    {
+      "id": "23100079_2_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the last 12 months shown, in which month (and year) did the load factor drop the most compared with the month before?",
+      "stem": "Looking at the last 12 months shown, in which month (and year) did the load factor drop the most compared with the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    ch = s.diff().tail(12).round(6).sort_values()\n    if ch.iloc[0] >= 0 or ch.iloc[0] == ch.iloc[1]:\n        return None\n    return pd.Timestamp(ch.index[0])\n"
+    },
+    {
+      "id": "23100079_2_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the load factor in the most recent month shown higher than in the same month a year earlier?",
+      "stem": "Is the load factor in the most recent month shown higher than in the same month a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"period_start\")[\"VALUE\"].sort_index()\n    last = s.index[-1]\n    prev = last - pd.DateOffset(years=1)\n    if prev not in s.index:\n        return None\n    return \"Yes\" if s.loc[last] > s.loc[prev] else \"No\"\n"
+    },
+    {
+      "id": "23100079_2_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest load factor, what rank does the most recent month hold among the last 6 months shown?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth",
+      "stem": "Counting from the highest load factor, what rank does the most recent month hold among the last 6 months shown?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth"
+      },
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"].tail(6)\n    rank = int((s > s.iloc[-1]).sum()) + 1\n    return \"ABC\"[(rank - 1) // 2]\n"
+    },
+    {
+      "id": "23100079_2_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the load factor on domestic flights alone in the most recent month shown?",
+      "stem": "What was the load factor on domestic flights alone in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100079_2_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the calendar month of the most recent period, how many percentage points separate the highest and lowest load factors in that column across all the years shown, up to the most recent one?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Focusing on the calendar month of the most recent period, how many percentage points separate the highest and lowest load factors in that column across all the years shown, up to the most recent one?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _rng(data):\n    m = data[\"period_start\"].max().month\n    s = data.loc[data[\"period_start\"].dt.month.eq(m), \"VALUE\"]\n    return float(s.max() - s.min())\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _rng(data), step=8, salt=\"q7\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _rng(data), step=8, salt=\"q7\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100079_2_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the load factor changed next month by the same number of percentage points as it did from the previous month shown to the most recent one, what would it be?",
+      "stem": "If the load factor changed next month by the same number of percentage points as it did from the previous month shown to the most recent one, what would it be?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(2 * s.iloc[-1] - s.iloc[-2])\n"
+    },
+    {
+      "id": "23100079_2_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "The load factor in the most recent month shown is how many times the lowest load factor anywhere in the heatmap?",
+      "stem": "The load factor in the most recent month shown is how many times the lowest load factor anywhere in the heatmap?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    if s.min() <= 0:\n        return None\n    return float(s.iloc[-1] / s.min())\n"
+    },
+    {
+      "id": "23100079_2_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "In how many of the last 12 months shown, including the most recent one, did the load factor rise compared with the month immediately before?",
+      "stem": "In how many of the last 12 months shown, including the most recent one, did the load factor rise compared with the month immediately before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.diff().tail(12).round(6) > 0).sum())\n"
+    }
+  ]
+}

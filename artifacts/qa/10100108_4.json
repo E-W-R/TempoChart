@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100108_4",
+  "table_id": "10100108",
+  "chart_type": "stacked_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "e92d1ff11d7c2ec2abad6980a433e66d6da2c387900102b02346dbb0fb4be123",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "negated",
+    "not_applicable",
+    "trend",
+    "ratio",
+    "range",
+    "comparison",
+    "conditional",
+    "extreme_of_calculation",
+    "rank",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100108_4_q01",
+      "n": 1,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "Leaving out the most recent year itself, how many of the years shown have a full stacked bar that is not taller than the most recent year's bar?",
+      "stem": "Leaving out the most recent year itself, how many of the years shown have a full stacked bar that is not taller than the most recent year's bar?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    return float((t.iloc[:-1] <= t.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "10100108_4_q02",
+      "n": 2,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of Canada mortgage bonds held by the Bank of Canada in the most recent year shown?",
+      "stem": "What was the value of Canada mortgage bonds held by the Bank of Canada in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100108_4_q03",
+      "n": 3,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many billions of dollars did the combined height of the four stacked segments change from the previous year shown to the most recent year?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many billions of dollars did the combined height of the four stacked segments change from the previous year shown to the most recent year?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index() / 1000\n    return float(t.iloc[-1] - t.iloc[-2])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=15, salt=\"q3\")\n    return {f\"o{i}\": int(o) for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=15, salt=\"q3\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100108_4_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "The full height of the most recent year's bar is what percentage of the height of the tallest bar in the chart?",
+      "stem": "The full height of the most recent year's bar is what percentage of the height of the tallest bar in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    return float(t.iloc[-1] / t.max() * 100)\n"
+    },
+    {
+      "id": "10100108_4_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "billions of dollars",
+      "scoring": "span",
+      "text": "Focusing on the last 5 years shown, what is the difference between the highest and lowest values of Government of Canada bonds, in billions of dollars?",
+      "stem": "Focusing on the last 5 years shown, what is the difference between the highest and lowest values of Government of Canada bonds, in billions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Assets and liabilities\"].eq(\"Total, Government of Canada, bonds\")]\n    v = s.sort_values(\"period_start\")[\"VALUE\"].iloc[-5:] / 1000\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1000)\n"
+    },
+    {
+      "id": "10100108_4_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Government of Canada bonds were more than {d:,.0f} billion dollars higher in the most recent year shown than in the first year shown.",
+      "stem": "True or false: Government of Canada bonds were more than {d:,.0f} billion dollars higher in the most recent year shown than in the first year shown.",
+      "options": null,
+      "code": "def _diff(data):\n    s = data[data[\"Assets and liabilities\"].eq(\"Total, Government of Canada, bonds\")]\n    v = s.sort_values(\"period_start\")[\"VALUE\"] / 1000\n    return float(v.iloc[-1] - v.iloc[0])\n\n\ndef fill(data):\n    return {\"d\": round(_diff(data) * choose(data, [0.8, 0.9, 1.1, 1.2], salt=\"q6\"))}\n\n\ndef answer(data):\n    return \"True\" if _diff(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "10100108_4_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Government of Canada bonds fell by {p:.0f}% from their most recent value, would they be below their average across all the years shown, including the most recent one?",
+      "stem": "If Government of Canada bonds fell by {p:.0f}% from their most recent value, would they be below their average across all the years shown, including the most recent one?",
+      "options": null,
+      "code": "def fill(data):\n    return {\"p\": choose(data, [10, 15, 25, 35], salt=\"q7\")}\n\n\ndef answer(data):\n    s = data[data[\"Assets and liabilities\"].eq(\"Total, Government of Canada, bonds\")]\n    v = s.sort_values(\"period_start\")[\"VALUE\"]\n    return \"Yes\" if v.iloc[-1] * (1 - fill(data)[\"p\"] / 100) < v.mean() else \"No\"\n"
+    },
+    {
+      "id": "10100108_4_q08",
+      "n": 8,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the three segments stacked above Government of Canada bonds, which one changed the most in dollar terms, up or down, between the previous year shown and the most recent year?",
+      "stem": "Of the three segments stacked above Government of Canada bonds, which one changed the most in dollar terms, up or down, between the previous year shown and the most recent year?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Assets and liabilities\", values=\"VALUE\").sort_index()\n    p = p.drop(columns=\"Total, Government of Canada, bonds\")\n    c = (p.iloc[-1] - p.iloc[-2]).abs().sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "10100108_4_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Within the most recent year's bar, which segment is the second largest?\nA) Government of Canada bonds\nB) Treasury bills\nC) Securities purchased under resale agreements\nD) All other assets",
+      "stem": "Within the most recent year's bar, which segment is the second largest?",
+      "options": {
+        "A": "Government of Canada bonds",
+        "B": "Treasury bills",
+        "C": "Securities purchased under resale agreements",
+        "D": "All other assets"
+      },
+      "code": "def answer(data):\n    order = [\n        \"Total, Government of Canada, bonds\",\n        \"Government of Canada, Treasury Bills\",\n        \"Loans and receivables, securities purchased under resale agreements\",\n        \"All other assets\",\n    ]\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Assets and liabilities\")[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[0] == v.iloc[1] or v.iloc[1] == v.iloc[2]:\n        return None\n    return \"ABCD\"[order.index(v.index[1])]\n"
+    },
+    {
+      "id": "10100108_4_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Did everything other than Government of Canada bonds make up a larger share of the whole bar in the most recent year or the previous year?",
+      "stem": "Did everything other than Government of Canada bonds make up a larger share of the whole bar in the most recent year or the previous year?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Assets and liabilities\", values=\"VALUE\").sort_index()\n    share = 1 - p[\"Total, Government of Canada, bonds\"] / p.sum(axis=1)\n    if share.iloc[-1] == share.iloc[-2]:\n        return None\n    return \"the most recent year\" if share.iloc[-1] > share.iloc[-2] else \"the previous year\"\n"
+    }
+  ]
+}

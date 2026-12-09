@@ -1,0 +1,162 @@
+{
+  "chart_id": "23100312_2",
+  "table_id": "23100312",
+  "chart_type": "area",
+  "time_mode": "time_axis",
+  "chart_sha256": "c5f9af3b2f7d6eb8280a25c0303758868b3d735e03ffd2a2d5e87438457289d6",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "extreme_of_calculation",
+    "range",
+    "negated",
+    "either_or",
+    "not_applicable",
+    "trend",
+    "comparison",
+    "conditional",
+    "trend"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100312_2_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which sector ranks second by number of screened passengers in the most recent month shown?",
+      "stem": "Which sector ranks second by number of screened passengers in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())]\n    v = latest.set_index(\"Screened traffic\")[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[1] == v.iloc[2] or v.iloc[0] == v.iloc[1]:\n        return None\n    return v.index[1]\n"
+    },
+    {
+      "id": "23100312_2_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the most recent month shown with the same month a year earlier, which sector's passenger count changed by the largest absolute amount, whether up or down?\nA) Domestic\nB) Transborder (U.S.)\nC) Other international",
+      "stem": "Comparing the most recent month shown with the same month a year earlier, which sector's passenger count changed by the largest absolute amount, whether up or down?",
+      "options": {
+        "A": "Domestic",
+        "B": "Transborder (U.S.)",
+        "C": "Other international"
+      },
+      "code": "def answer(data):\n    names = [\"Domestic sector passengers\", \"Transborder sector passengers\", \"Other International sector passengers\"]\n    p = data.pivot(index=\"period_start\", columns=\"Screened traffic\", values=\"VALUE\")\n    last = p.index.max()\n    prev = last - pd.DateOffset(years=1)\n    if prev not in p.index:\n        return None\n    c = (p.loc[last] - p.loc[prev]).abs()[names]\n    if c.eq(c.max()).sum() > 1:\n        return None\n    return \"ABC\"[names.index(c.idxmax())]\n"
+    },
+    {
+      "id": "23100312_2_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of passengers",
+      "scoring": "span",
+      "text": "Looking at the total height of the stack over the last 12 months shown, ending at the most recent month, how many million passengers separate the busiest month from the quietest?",
+      "stem": "Looking at the total height of the stack over the last 12 months shown, ending at the most recent month, how many million passengers separate the busiest month from the quietest?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index().tail(12) / 1e6\n    return float(t.max() - t.min())\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1e6)\n"
+    },
+    {
+      "id": "23100312_2_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the number of Transborder (U.S.) passengers did not exceed {t:.1f} million in the most recent month shown.",
+      "stem": "True or false: the number of Transborder (U.S.) passengers did not exceed {t:.1f} million in the most recent month shown.",
+      "options": null,
+      "code": "def _value(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Screened traffic\")[\"VALUE\"]\n    return latest[\"Transborder sector passengers\"] / 1e6\n\n\ndef fill(data):\n    return {\"t\": round(_value(data) * choose(data, [0.8, 0.88, 1.12, 1.2], salt=\"q4\"), 1)}\n\n\ndef answer(data):\n    return \"True\" if _value(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "23100312_2_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Was the number of Domestic passengers higher in the first month shown or in the most recent month shown?",
+      "stem": "Was the number of Domestic passengers higher in the first month shown or in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Screened traffic\"].eq(\"Domestic sector passengers\")].sort_values(\"period_start\")[\"VALUE\"]\n    if s.iloc[0] == s.iloc[-1]:\n        return None\n    return \"the first month shown\" if s.iloc[0] > s.iloc[-1] else \"the most recent month shown\"\n"
+    },
+    {
+      "id": "23100312_2_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of non-passengers screened at the eight largest airports in the most recent month shown?",
+      "stem": "What was the number of non-passengers screened at the eight largest airports in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100312_2_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By roughly how many million passengers did the combined total of the three sectors change from the first month shown to the most recent month?\nA) {o0:+.1f} million\nB) {o1:+.1f} million\nC) {o2:+.1f} million\nD) {o3:+.1f} million",
+      "stem": "By roughly how many million passengers did the combined total of the three sectors change from the first month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+.1f} million",
+        "B": "{o1:+.1f} million",
+        "C": "{o2:+.1f} million",
+        "D": "{o3:+.1f} million"
+      },
+      "code": "def _change(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index() / 1e6\n    return float(t.iloc[-1] - t.iloc[0])\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=0.4, salt=\"q7\", ndigits=1)\n    return {f\"o{i}\": round(o, 1) + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=0.4, salt=\"q7\", ndigits=1)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100312_2_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "millions of passengers",
+      "scoring": "span",
+      "text": "What is the absolute difference, in millions of passengers, between the Domestic and Other international sectors in the most recent month shown?",
+      "stem": "What is the absolute difference, in millions of passengers, between the Domestic and Other international sectors in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Screened traffic\")[\"VALUE\"]\n    return float(abs(latest[\"Domestic sector passengers\"] - latest[\"Other International sector passengers\"]) / 1e6)\n\n\ndef span(data):\n    return float(data.groupby(\"period_start\")[\"VALUE\"].sum().max() / 1e6)\n"
+    },
+    {
+      "id": "23100312_2_q09",
+      "n": 9,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Leaving Domestic passengers aside, what percentage of the remaining passengers in the most recent month shown were Transborder (U.S.)?",
+      "stem": "Leaving Domestic passengers aside, what percentage of the remaining passengers in the most recent month shown were Transborder (U.S.)?",
+      "options": null,
+      "code": "def answer(data):\n    latest = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Screened traffic\")[\"VALUE\"]\n    t = latest[\"Transborder sector passengers\"]\n    return float(100 * t / (t + latest[\"Other International sector passengers\"]))\n"
+    },
+    {
+      "id": "23100312_2_q10",
+      "n": 10,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Did the combined passenger total of the three sectors rise from the previous month to the most recent month shown?",
+      "stem": "Did the combined passenger total of the three sectors rise from the previous month to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    t = data.groupby(\"period_start\")[\"VALUE\"].sum().sort_index()\n    if t.iloc[-1] == t.iloc[-2]:\n        return None\n    return \"Yes\" if t.iloc[-1] > t.iloc[-2] else \"No\"\n"
+    }
+  ]
+}

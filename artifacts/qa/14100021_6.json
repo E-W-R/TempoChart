@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100021_6",
+  "table_id": "14100021",
+  "chart_type": "map",
+  "time_mode": "two_period",
+  "chart_sha256": "bc896b0d3ef4e7f12846cd989c326ead252bf8b57691f69cd3c53e458270f1ee",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "range",
+    "negated",
+    "rank",
+    "comparison",
+    "not_applicable",
+    "trend",
+    "either_or",
+    "ratio",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100021_6_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Split the map into three groups: BC, AB, SK and MB in the west; ON and QC in the centre; NB, NS and NL in the east. Taking each group's percentage of provinces whose rate rose (either rising class) from a year earlier to the most recent month shown, what is the largest of the three percentages?",
+      "stem": "Split the map into three groups: BC, AB, SK and MB in the west; ON and QC in the centre; NB, NS and NL in the east. Taking each group's percentage of provinces whose rate rose (either rising class) from a year earlier to the most recent month shown, what is the largest of the three percentages?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    groups = [\n        [\"British Columbia\", \"Alberta\", \"Saskatchewan\", \"Manitoba\"],\n        [\"Ontario\", \"Quebec\"],\n        [\"New Brunswick\", \"Nova Scotia\", \"Newfoundland and Labrador\"],\n    ]\n    return float(max(100 * (c[g] > 0).mean() for g in groups))\n"
+    },
+    {
+      "id": "14100021_6_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Leaving PE out and ignoring any class with no provinces, what is the difference between the number of provinces in the fullest class and the number in the least-filled class for the change from a year earlier to the most recent month shown?",
+      "stem": "Leaving PE out and ignoring any class with no provinces, what is the difference between the number of provinces in the fullest class and the number in the least-filled class for the change from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    c = c.drop(\"Prince Edward Island\")\n    k = c.map(lambda x: 0 if x >= 2 else 1 if x > 0 else 2 if x > -2 else 3)\n    n = k.value_counts()\n    return float(n.max() - n.min())\n"
+    },
+    {
+      "id": "14100021_6_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: apart from PE, at least {n} of the provinces shown did not move by 2 points or more in either direction between the earlier month and the most recent month shown.",
+      "stem": "True or false: apart from PE, at least {n} of the provinces shown did not move by 2 points or more in either direction between the earlier month and the most recent month shown.",
+      "options": null,
+      "code": "def _count(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    c = c.drop(\"Prince Edward Island\")\n    return int(((c < 2) & (c > -2)).sum())\n\n\ndef fill(data):\n    v = _count(data)\n    n = choose(data, [v - 1, v, v + 1, v + 2], salt=\"q3\")\n    return {\"n\": int(min(9, max(1, n)))}\n\n\ndef answer(data):\n    return \"True\" if _count(data) >= fill(data)[\"n\"] else \"False\"\n"
+    },
+    {
+      "id": "14100021_6_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "rank",
+      "scoring": "relative",
+      "text": "Order the four legend classes by how many provinces other than PE each one holds for the most recent month shown, starting from the class with the most. What rank does the class containing QC hold, if classes with equal counts share the better rank (1 means no class holds more provinces)?",
+      "stem": "Order the four legend classes by how many provinces other than PE each one holds for the most recent month shown, starting from the class with the most. What rank does the class containing QC hold, if classes with equal counts share the better rank (1 means no class holds more provinces)?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    c = c.drop(\"Prince Edward Island\")\n    k = c.map(lambda x: 0 if x >= 2 else 1 if x > 0 else 2 if x > -2 else 3)\n    n = k.value_counts()\n    return float(1 + (n > n[k[\"Quebec\"]]).sum())\n"
+    },
+    {
+      "id": "14100021_6_q05",
+      "n": 5,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Are SK and MB in the same class for the change from a year earlier to the most recent month shown?",
+      "stem": "Are SK and MB in the same class for the change from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    k = c.map(lambda x: 0 if x >= 2 else 1 if x > 0 else 2 if x > -2 else 3)\n    return \"Yes\" if k[\"Saskatchewan\"] == k[\"Manitoba\"] else \"No\"\n"
+    },
+    {
+      "id": "14100021_6_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the employment rate of full-time students aged 15 to 24 in NS in the most recent month shown?",
+      "stem": "What was the employment rate of full-time students aged 15 to 24 in NS in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100021_6_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these describes how the rate in NB moved from the earlier month to the most recent month shown?\nA) Rose by 2 points or more\nB) Rose by less than 2 points\nC) Unchanged or fell by less than 2 points\nD) Fell by 2 points or more",
+      "stem": "Which of these describes how the rate in NB moved from the earlier month to the most recent month shown?",
+      "options": {
+        "A": "Rose by 2 points or more",
+        "B": "Rose by less than 2 points",
+        "C": "Unchanged or fell by less than 2 points",
+        "D": "Fell by 2 points or more"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    x = c[\"New Brunswick\"]\n    return \"A\" if x >= 2 else \"B\" if x > 0 else \"C\" if x > -2 else \"D\"\n"
+    },
+    {
+      "id": "14100021_6_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the nine provinces shown other than PE, which outcome was more common from a year earlier to the most recent month shown: \"rose\" or \"did not rise\"?",
+      "stem": "Among the nine provinces shown other than PE, which outcome was more common from a year earlier to the most recent month shown: \"rose\" or \"did not rise\"?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    c = c.drop(\"Prince Edward Island\")\n    up = int((c > 0).sum())\n    down = len(c) - up\n    if up == down:\n        return None\n    return \"rose\" if up > down else \"did not rise\"\n"
+    },
+    {
+      "id": "14100021_6_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the nine provinces other than PE, about what percentage of them are in the same class as ON (counting ON itself) for the most recent month shown?\nA) {o0}%\nB) {o1}%\nC) {o2}%\nD) {o3}%",
+      "stem": "Focusing on the nine provinces other than PE, about what percentage of them are in the same class as ON (counting ON itself) for the most recent month shown?",
+      "options": {
+        "A": "{o0}%",
+        "B": "{o1}%",
+        "C": "{o2}%",
+        "D": "{o3}%"
+      },
+      "code": "def _pick(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    c = c.drop(\"Prince Edward Island\")\n    k = c.map(lambda x: 0 if x >= 2 else 1 if x > 0 else 2 if x > -2 else 3)\n    v = int((k == k[\"Ontario\"]).sum())\n    start = choose(data, list(range(max(1, v - 3), min(v, 6) + 1)), salt=\"q9\")\n    return v, int(start)\n\n\ndef fill(data):\n    _, start = _pick(data)\n    return {f\"o{i}\": round(100 * (start + i) / 9) for i in range(4)}\n\n\ndef answer(data):\n    v, start = _pick(data)\n    return \"ABCD\"[v - start]\n"
+    },
+    {
+      "id": "14100021_6_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Setting aside PE, BC and every other province in the same class as BC, how many of the remaining provinces shown had a rate that rose (either rising class) from a year earlier to the most recent month shown?",
+      "stem": "Setting aside PE, BC and every other province in the same class as BC, how many of the remaining provinces shown had a rate that rose (either rising class) from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (w[w.columns.max()] - w[w.columns.min()]).round(2)\n    c = c.drop(\"Prince Edward Island\")\n    k = c.map(lambda x: 0 if x >= 2 else 1 if x > 0 else 2 if x > -2 else 3)\n    rest = k[k != k[\"British Columbia\"]]\n    return float((rest <= 1).sum())\n"
+    }
+  ]
+}

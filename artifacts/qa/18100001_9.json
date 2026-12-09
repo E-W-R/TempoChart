@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100001_9",
+  "table_id": "18100001",
+  "chart_type": "histogram",
+  "time_mode": "window",
+  "chart_sha256": "c6d1ea24b7840c5deaf06b9ac2e355a273f36bd532e2a7dcb50eb2868c479426",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "extreme_of_calculation",
+    "rank",
+    "range",
+    "conditional",
+    "conditional",
+    "not_applicable",
+    "ratio",
+    "either_or",
+    "negated",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_9_q01",
+      "n": 1,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "span",
+      "text": "For the whole window ending at the most recent month shown, compare each bin with the bin immediately next to it (an empty bin counts as zero). What is the largest difference in number of months between two neighbouring bins?",
+      "stem": "For the whole window ending at the most recent month shown, compare each bin with the bin immediately next to it (an empty bin counts as zero). What is the largest difference in number of months between two neighbouring bins?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef answer(data):\n    counts = _h(data)[1]\n    return float(np.abs(np.diff(counts)).max())\n\n\ndef span(data):\n    return float(_h(data)[1].max())\n"
+    },
+    {
+      "id": "18100001_9_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "If the bars covering the window up to the most recent month are put in order from tallest to shortest, how many months does the third bar in that order contain?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "If the bars covering the window up to the most recent month are put in order from tallest to shortest, how many months does the third bar in that order contain?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef _opts(data):\n    third = int(sorted(_h(data)[1], reverse=True)[2])\n    return numeric_options(data, third, step=2, salt=\"q2\")\n\n\ndef fill(data):\n    return {f\"o{i}\": o for i, o in enumerate(_opts(data)[0])}\n\n\ndef answer(data):\n    return \"ABCDE\"[_opts(data)[1]]\n"
+    },
+    {
+      "id": "18100001_9_q03",
+      "n": 3,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "Focusing on the bars, over the window ending at the most recent month, that are at least half as tall as the tallest bar: how many cents per litre separate the lower edge of the leftmost such bar from the upper edge of the rightmost such bar?",
+      "stem": "Focusing on the bars, over the window ending at the most recent month, that are at least half as tall as the tallest bar: how many cents per litre separate the lower edge of the leftmost such bar from the upper edge of the rightmost such bar?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef answer(data):\n    edges, counts, _, _ = _h(data)\n    idx = np.flatnonzero(counts * 2 >= counts.max())\n    return float(edges[idx[-1] + 1] - edges[idx[0]])\n\n\ndef span(data):\n    edges = _h(data)[0]\n    return float(edges[-1] - edges[0])\n"
+    },
+    {
+      "id": "18100001_9_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose the latest month's price had been {d:g} cents per litre lower. With the bars left as drawn, would it lie in a bin holding more months than the bin that contains it now?",
+      "stem": "Suppose the latest month's price had been {d:g} cents per litre lower. With the bars left as drawn, would it lie in a bin holding more months than the bin that contains it now?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef _shift(data):\n    hit = _h(data)[2]\n    return choose(data, [j for j in (1, 2, 3) if hit - j >= 0] or [1], salt=\"q4\")\n\n\ndef fill(data):\n    edges = _h(data)[0]\n    return {\"d\": round(float(edges[1] - edges[0]) * _shift(data), 6)}\n\n\ndef answer(data):\n    _, counts, hit, _ = _h(data)\n    j = hit - _shift(data)\n    moved = counts[j] if j >= 0 else 0\n    return \"Yes\" if moved > counts[hit] else \"No\"\n"
+    },
+    {
+      "id": "18100001_9_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "Considering only the bins that lie entirely to the left of the bin containing the most recent month's price, what is the average number of months per bin (counting any empty bin as zero)?",
+      "stem": "Considering only the bins that lie entirely to the left of the bin containing the most recent month's price, what is the average number of months per bin (counting any empty bin as zero)?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef answer(data):\n    _, counts, hit, _ = _h(data)\n    if hit == 0:\n        return None\n    return float(counts[:hit].mean())\n"
+    },
+    {
+      "id": "18100001_9_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the price of premium unleaded gasoline at Vancouver's self-service stations in the most recent month shown?",
+      "stem": "What was the price of premium unleaded gasoline at Vancouver's self-service stations in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_9_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Out of all the months shown, up to and including the most recent one, what percentage fall in the bin containing the latest month's price or in any bin to the right of it?",
+      "stem": "Out of all the months shown, up to and including the most recent one, what percentage fall in the bin containing the latest month's price or in any bin to the right of it?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef answer(data):\n    _, counts, hit, _ = _h(data)\n    return float(counts[hit:].sum() / counts.sum() * 100)\n"
+    },
+    {
+      "id": "18100001_9_q08",
+      "n": 8,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Within the bin that contains it, is the most recent month's price closer to the lower edge or the upper edge?",
+      "stem": "Within the bin that contains it, is the most recent month's price closer to the lower edge or the upper edge?",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef answer(data):\n    edges, _, hit, latest = _h(data)\n    down, up = round(latest - edges[hit], 6), round(edges[hit + 1] - latest, 6)\n    if down == up:\n        return None\n    return \"the lower edge\" if down < up else \"the upper edge\"\n"
+    },
+    {
+      "id": "18100001_9_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: of the months shown, up to and including the most recent one, at least {t:.0f} are not in either of the two tallest bars.",
+      "stem": "True or false: of the months shown, up to and including the most recent one, at least {t:.0f} are not in either of the two tallest bars.",
+      "options": null,
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef _rest(data):\n    return int(sum(sorted(_h(data)[1])[:-2]))\n\n\ndef fill(data):\n    return {\"t\": round(_rest(data) * choose(data, [0.85, 0.93, 1.07, 1.15], salt=\"q9\"))}\n\n\ndef answer(data):\n    return \"True\" if _rest(data) >= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100001_9_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "About how many cents per litre higher is the most recent month's price than the lower edge of the leftmost bar?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "About how many cents per litre higher is the most recent month's price than the lower edge of the leftmost bar?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "import math\nimport numpy as np\n\n\ndef _h(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].to_numpy()\n    lo, hi = float(v.min()), float(v.max())\n    k = math.floor(math.log10(max(hi - lo, 1.0))) - 2\n    for step in [m * 10.0 ** e for e in range(k, k + 5) for m in (1, 2, 5)]:\n        a, b = math.floor(lo / step), math.ceil(hi / step)\n        if b - a <= 14:\n            break\n    edges = np.round(np.arange(a, max(b, a + 6) + 1) * step, 6)\n    counts = np.histogram(v, bins=edges)[0]\n    hit = min(int(np.searchsorted(edges, v[-1], side=\"right\")) - 1, len(counts) - 1)\n    return edges, counts, hit, float(v[-1])\n\n\ndef _opts(data):\n    edges, _, _, latest = _h(data)\n    step = max(1, round(float(edges[1] - edges[0]) / 2))\n    return numeric_options(data, latest - float(edges[0]), step=step, salt=\"q10\")\n\n\ndef fill(data):\n    return {f\"o{i}\": o for i, o in enumerate(_opts(data)[0])}\n\n\ndef answer(data):\n    return \"ABCDE\"[_opts(data)[1]]\n"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "table_id": "10100108",
+  "created": "2026-11-23T23:13:46+00:00",
+  "slots": [
+    {
+      "chart_id": "10100108_1",
+      "table_id": "10100108",
+      "slot": 1,
+      "library": "seaborn",
+      "style": {
+        "style": "darkgrid",
+        "palette": "husl",
+        "context": "notebook"
+      },
+      "look_ideas": [
+        "visible markers on data points",
+        "shortened, wrapped category labels (record the mapping in spec['labels'])"
+      ]
+    },
+    {
+      "chart_id": "10100108_2",
+      "table_id": "10100108",
+      "slot": 2,
+      "library": "altair",
+      "style": {
+        "theme": "googlecharts"
+      },
+      "look_ideas": [
+        "light gridlines on the value axis only, no top/right frame",
+        "a reference line at zero or at the first period shown, if it helps reading change"
+      ]
+    },
+    {
+      "chart_id": "10100108_3",
+      "table_id": "10100108",
+      "slot": 3,
+      "library": "plotly",
+      "style": {
+        "template": "none"
+      },
+      "look_ideas": [
+        "horizontal orientation, with categories on the y axis",
+        "larger, bolder title with a smaller, lighter axis font"
+      ]
+    },
+    {
+      "chart_id": "10100108_4",
+      "table_id": "10100108",
+      "slot": 4,
+      "library": "matplotlib",
+      "style": {
+        "style": "fast"
+      },
+      "look_ideas": [
+        "a subtitle stating the unit and the period range shown",
+        "a palette chosen for the chart type (sequential for magnitudes, qualitative for categories)"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "## Table\n\nTable 10100108: Bank of Canada, assets and liabilities, at month-end\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Assets and liabilities, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Dollars (millions)\nEvery combination of the members below is available.\nHistory (current data): the table goes back about 91.8 years. Available series have 6.2-91.8 years of unbroken data up to the latest period (median 68.8, middle half 6.7-91.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\nMembers marked {~N y} typically have only about N years of unbroken history.\n\nDimension 'GEO' (1 members):\n  - Canada\n\nDimension 'Assets and liabilities' (32 members):\n  - Total assets\n    - Total, Government of Canada, direct and guaranteed securities\n      - Government of Canada, Treasury Bills\n      - Total, Government of Canada, bonds\n        - Government of Canada, bonds, 3 years and under {~69 y}\n        - Government of Canada, bonds, over 3 years to 5 years {~69 y}\n        - Government of Canada, bonds, 5 years to 10 years\n        - Government of Canada, bonds, over 10 years\n      - Real return bonds {~7 y}\n      - Canada mortgage bonds {~8 y}\n    - Provincial money markets securities {~7 y}\n    - Provincial bonds {~7 y}\n    - Bankers' acceptances {~7 y}\n    - Commercial paper {~7 y}\n    - Corporate bonds {~6 y}\n    - Loans and receivables, advances to members of Payments Canada\n    - Loans and receivables, securities purchased under resale agreements\n    - Loans and receivables, other\n    - Other investments\n    - Foreign currency deposits\n    - Derivatives - Indemnity agreements with the Government of Canada, assets {~6 y}\n    - All other assets {~65 y}\n  - Total liabilities\n    - Total, notes in circulation\n    - Canadian dollar deposits, Government of Canada\n    - Canadian dollar deposits, members of Payments Canada\n    - Canadian dollar deposits, other {~65 y}\n    - Securities sold under repurchase agreements {~19 y}\n    - Derivatives - Indemnity agreements with the Government of Canada, liabilities {~6 y}\n    - Foreign currency liabilities\n    - All other liabilities {~65 y}\n    - Equity {~19 y}\n\n## Chart slots\n\n- Slot 1: library **seaborn** (draw returns a matplotlib Figure); style preset style='darkgrid', palette='husl', context='notebook'. Look ideas: visible markers on data points; shortened, wrapped category labels (record the mapping in spec['labels']).\n- Slot 2: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='googlecharts'. Look ideas: light gridlines on the value axis only, no top/right frame; a reference line at zero or at the first period shown, if it helps reading change.\n- Slot 3: library **plotly** (draw returns a plotly go.Figure); style preset template='none'. Look ideas: horizontal orientation, with categories on the y axis; larger, bolder title with a smaller, lighter axis font.\n- Slot 4: library **matplotlib** (draw returns a matplotlib Figure); style preset style='fast'. Look ideas: a subtitle stating the unit and the period range shown; a palette chosen for the chart type (sequential for magnitudes, qualitative for categories).\n\n## Constraints for this table\n\n- 4 different `CHART_TYPE`s, with at least one `time_axis` and at least one `latest_period` chart.\n- At least one `time_axis` chart reaches back several years or more, as far as its series allow, unless the History line rules that out.\n- Chart types written so far across the benchmark (4 charts over 1 tables): line 0, multi_line 1, bar 1, grouped_bar 1, stacked_bar 0, area 0, pie 0, heatmap 1, scatter 0. When several types suit this table equally well, prefer the under-used ones. Don't force a type the table can't support well.\n"
+  },
+  "response": {
+    "id": "65701d96-8907-45c8-9626-bf97eb6e2606",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 8341,
+      "cache_creation_input_tokens": 2054,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.1840462,
+    "duration_ms": 71377,
+    "text": "<chart slot=\"1\">\n<idea>A donut of the Bank of Canada's four main Canadian-dollar liabilities at the latest month-end. It shows how much of the balance sheet is bank notes and how much is settlement deposits, which raises ranking and share questions.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport textwrap\n\nCHART_TYPE = \"pie\"\nTIME_MODE = \"latest_period\"\n\nDIM = \"Assets and liabilities\"\nMEMBERS = [\n    \"Total, notes in circulation\",\n    \"Canadian dollar deposits, members of Payments Canada\",\n    \"Canadian dollar deposits, Government of Canada\",\n    \"Canadian dollar deposits, other\",\n]\nLABELS = {\n    \"Total, notes in circulation\": \"Bank notes in circulation\",\n    \"Canadian dollar deposits, members of Payments Canada\": \"Deposits of Payments Canada members\",\n    \"Canadian dollar deposits, Government of Canada\": \"Government of Canada deposits\",\n    \"Canadian dollar deposits, other\": \"Other Canadian-dollar deposits\",\n}\n\n\ndef select(df):\n    last = df[\"period_start\"].max()\n    m = df[\"GEO\"].eq(\"Canada\") & df[DIM].isin(MEMBERS) & df[\"period_start\"].eq(last)\n    return df[m]\n\n\ndef draw(data):\n    d = data.set_index(DIM).reindex(MEMBERS)\n    period = data[\"period_start\"].max().strftime(\"%B %Y\")\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    colors = sns.color_palette(\"husl\", len(MEMBERS))\n    wedges, _ = ax.pie(\n        d[\"VALUE\"].clip(lower=0), colors=colors, startangle=90, counterclock=False,\n        wedgeprops=dict(width=0.42, edgecolor=\"white\", linewidth=2),\n    )\n    ax.set_aspect(\"equal\")\n    labels = [textwrap.fill(LABELS[m], 20) for m in MEMBERS]\n    ax.legend(wedges, labels, loc=\"center left\", bbox_to_anchor=(1.0, 0.5),\n              frameon=False, fontsize=10, labelspacing=1.1)\n    title = f\"Bank of Canada: shares of selected Canadian-dollar\\nliabilities, month-end {period}\"\n    ax.set_title(title, fontsize=12, fontweight=\"bold\")\n    ax.text(0, 0, \"Share of\\n4 categories\\nshown\", ha=\"center\", va=\"center\", fontsize=9, color=\"#555\")\n    spec = {\n        \"title\": title,\n        \"x\": \"liability category\",\n        \"y\": \"share of the four categories shown\",\n        \"unit\": \"percent of total shown (from millions of dollars)\",\n        \"encoding\": {\"color\": DIM},\n        \"labels\": LABELS,\n    }\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"2\">\n<idea>Bank notes in circulation over their whole unbroken history up to the latest month-end. The latest point is marked so its level, and how it compares with earlier years, can be read.</idea>\n```python\nimport pandas as pd\nimport numpy as np\nimport altair as alt\n\nCHART_TYPE = \"line\"\nTIME_MODE = \"time_axis\"\n\nDIM = \"Assets and liabilities\"\nMEMBER = \"Total, notes in circulation\"\n\n\ndef select(df):\n    s = df[df[\"GEO\"].eq(\"Canada\") & df[DIM].eq(MEMBER)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = pd.Series(periods.isin(s[\"period_start\"].unique()))\n    gaps = np.nonzero(~full.to_numpy())[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    return s[s[\"period_start\"].isin(since)].sort_values(\"period_start\")\n\n\ndef draw(data):\n    d = data[[\"period_start\", \"VALUE\"]].copy()\n    d[\"bn\"] = d[\"VALUE\"] / 1000\n    start = d[\"period_start\"].min().strftime(\"%Y\")\n    end = d[\"period_start\"].max().strftime(\"%B %Y\")\n    title = f\"Bank of Canada notes in circulation, month-end, {start}–{end}\"\n    base = alt.Chart(d)\n    line = base.mark_line(color=\"#1a7f64\", strokeWidth=1.6).encode(\n        x=alt.X(\"period_start:T\", title=None,\n                axis=alt.Axis(format=\"%Y\", tickCount=10, grid=False, labelFontSize=11)),\n        y=alt.Y(\"bn:Q\", title=\"Billions of dollars\",\n                axis=alt.Axis(format=\",.0f\", gridColor=\"#e6e6e6\", labelFontSize=11)),\n    )\n    last = d[d[\"period_start\"].eq(d[\"period_start\"].max())]\n    pt = alt.Chart(last).mark_point(color=\"#c0392b\", filled=True, size=70).encode(\n        x=\"period_start:T\", y=\"bn:Q\")\n    lab = alt.Chart(last.assign(t=last[\"period_start\"].dt.strftime(\"%b %Y\"))).mark_text(\n        align=\"right\", dx=-8, dy=-10, fontSize=11, color=\"#c0392b\", fontWeight=\"bold\"\n    ).encode(x=\"period_start:T\", y=\"bn:Q\", text=\"t:N\")\n    chart = (line + pt + lab).properties(\n        title=alt.TitleParams(title, fontSize=14, anchor=\"start\")\n    ).configure_view(stroke=None).configure_axis(domainColor=\"#888\")\n    spec = {\n        \"title\": title,\n        \"x\": \"month\",\n        \"y\": \"notes in circulation\",\n        \"unit\": \"billions of dollars\",\n        \"encoding\": {},\n    }\n    return chart, spec\n```\n</chart>\n\n<chart slot=\"3\">\n<idea>A stacked area of the Bank of Canada's Government of Canada bond holdings by maturity bucket over the last decade. Holdings expanded and then ran off, so each bucket's latest size and how its share is shifting give good questions.</idea>\n```python\nimport pandas as pd\nimport numpy as np\nimport plotly.graph_objects as go\n\nCHART_TYPE = \"area\"\nTIME_MODE = \"time_axis\"\n\nDIM = \"Assets and liabilities\"\nMEMBERS = [\n    \"Government of Canada, bonds, 3 years and under\",\n    \"Government of Canada, bonds, over 3 years to 5 years\",\n    \"Government of Canada, bonds, 5 years to 10 years\",\n    \"Government of Canada, bonds, over 10 years\",\n]\nLABELS = {\n    MEMBERS[0]: \"3 years and under\",\n    MEMBERS[1]: \"Over 3 to 5 years\",\n    MEMBERS[2]: \"5 to 10 years\",\n    MEMBERS[3]: \"Over 10 years\",\n}\nCOLORS = [\"#d4e6f1\", \"#7fb3d5\", \"#2e86c1\", \"#1b4f72\"]\n\n\ndef select(df):\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[DIM].isin(MEMBERS)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).eq(len(MEMBERS))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    window = since[-120:]\n    return sel[sel[\"period_start\"].isin(window)].sort_values(\"period_start\")\n\n\ndef draw(data):\n    p = data.pivot(index=\"period_start\", columns=DIM, values=\"VALUE\")[MEMBERS] / 1000\n    start = p.index.min().strftime(\"%b %Y\")\n    end = p.index.max().strftime(\"%b %Y\")\n    title = f\"<b>Bank of Canada holdings of Government of Canada bonds by maturity</b><br><sup>Month-end, {start} – {end}</sup>\"\n    fig = go.Figure()\n    for m, c in zip(MEMBERS, COLORS):\n        fig.add_trace(go.Scatter(x=p.index, y=p[m], name=LABELS[m], mode=\"lines\",\n                                 stackgroup=\"one\", line=dict(width=0.8, color=c), fillcolor=c))\n    fig.update_layout(\n        title=dict(text=title, font=dict(size=16), x=0.02, xanchor=\"left\"),\n        font=dict(size=11, color=\"#444\"),\n        legend=dict(orientation=\"h\", x=0, y=-0.12, xanchor=\"left\", yanchor=\"top\", font=dict(size=11)),\n        margin=dict(l=70, r=20, t=80, b=80),\n        plot_bgcolor=\"white\",\n    )\n    fig.update_xaxes(tickformat=\"%Y\", dtick=\"M12\", showgrid=False, tickfont=dict(size=10))\n    fig.update_yaxes(title_text=\"Billions of dollars\", tickformat=\",.0f\", gridcolor=\"#eeeeee\",\n                     tickfont=dict(size=10), title_font=dict(size=11))\n    spec = {\n        \"title\": title,\n        \"x\": \"month\",\n        \"y\": \"bond holdings, stacked by maturity\",\n        \"unit\": \"billions of dollars\",\n        \"encoding\": {\"color\": DIM},\n        \"labels\": LABELS,\n    }\n    return fig, spec\n```\n</chart>\n\n<chart slot=\"4\">\n<idea>Stacked bars of four major asset groups, taken in the same month each year over up to 15 years. They show how the mix of Treasury bills, bonds, repo lending and other assets has shifted up to the latest month.</idea>\n```python\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport textwrap\n\nCHART_TYPE = \"stacked_bar\"\nTIME_MODE = \"time_axis\"\n\nDIM = \"Assets and liabilities\"\nMEMBERS = [\n    \"Total, Government of Canada, bonds\",\n    \"Government of Canada, Treasury Bills\",\n    \"Loans and receivables, securities purchased under resale agreements\",\n    \"All other assets\",\n]\nLABELS = {\n    MEMBERS[0]: \"Government of Canada bonds\",\n    MEMBERS[1]: \"Treasury bills\",\n    MEMBERS[2]: \"Securities purchased under resale agreements\",\n    MEMBERS[3]: \"All other assets\",\n}\nCOLORS = [\"#4477aa\", \"#ee6677\", \"#228833\", \"#ccbb44\"]\n\n\ndef select(df):\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[DIM].isin(MEMBERS)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    full = sel.groupby(\"period_start\").size().reindex(periods, fill_value=0).eq(len(MEMBERS))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = periods[gaps[-1] + 1:] if len(gaps) else periods\n    yearly = since[since.month == since[-1].month][-15:]\n    return sel[sel[\"period_start\"].isin(yearly)].sort_values(\"period_start\")\n\n\ndef draw(data):\n    p = data.pivot(index=\"period_start\", columns=DIM, values=\"VALUE\")[MEMBERS] / 1000\n    fig, ax = plt.subplots(figsize=(6.4, 4.8), layout=\"constrained\")\n    x = range(len(p))\n    bottom = pd.Series(0.0, index=p.index)\n    for m, c in zip(MEMBERS, COLORS):\n        ax.bar(x, p[m], bottom=bottom, color=c, width=0.75, label=textwrap.fill(LABELS[m], 26),\n               edgecolor=\"white\", linewidth=0.5)\n        bottom = bottom + p[m]\n    ax.set_xticks(list(x))\n    ax.set_xticklabels([d.strftime(\"%Y\") for d in p.index], rotation=45, ha=\"right\", fontsize=9)\n    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f\"{v:,.0f}\"))\n    ax.set_ylabel(\"Billions of dollars\")\n    ax.grid(axis=\"y\", color=\"#dddddd\", linewidth=0.7)\n    ax.set_axisbelow(True)\n    for s in (\"top\", \"right\"):\n        ax.spines[s].set_visible(False)\n    month = p.index.max().strftime(\"%B\")\n    title = \"Bank of Canada: selected assets at month-end\"\n    sub = f\"Billions of dollars, {month} of each year, {p.index.min():%Y}–{p.index.max():%Y}\"\n    fig.suptitle(title, fontsize=13, fontweight=\"bold\", x=0.02, ha=\"left\")\n    ax.set_title(sub, fontsize=10, color=\"#555\", loc=\"left\")\n    ax.legend(loc=\"upper left\", fontsize=8.5, frameon=False)\n    spec = {\n        \"title\": title + \" — \" + sub,\n        \"x\": \"year (same month each year)\",\n        \"y\": \"assets, stacked by type\",\n        \"unit\": \"billions of dollars\",\n        \"encoding\": {\"color\": DIM},\n        \"labels\": LABELS,\n    }\n    return fig, spec\n```\n</chart>"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100058_3",
+  "table_id": "14100058",
+  "chart_type": "line",
+  "time_mode": "time_axis",
+  "chart_sha256": "943dcc25ba44f0e2277d8fc3ce65862f28d8a120962e3196565f5a09fa8d4ea0",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "rank",
+    "trend",
+    "comparison",
+    "extreme_of_calculation",
+    "conditional",
+    "either_or",
+    "range",
+    "not_applicable",
+    "negated",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100058_3_q01",
+      "n": 1,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent year's number of unemployed youth rank among the last 12 years shown (including the most recent one)?\nA) 1st to 3rd\nB) 4th to 6th\nC) 7th to 9th\nD) 10th to 12th",
+      "stem": "Counting from the highest, where does the most recent year's number of unemployed youth rank among the last 12 years shown (including the most recent one)?",
+      "options": {
+        "A": "1st to 3rd",
+        "B": "4th to 6th",
+        "C": "7th to 9th",
+        "D": "10th to 12th"
+      },
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(12)\n    if len(v) < 12 or (v == v.iloc[-1]).sum() > 1:\n        return None\n    rank = int((v > v.iloc[-1]).sum()) + 1\n    return \"ABCD\"[(rank - 1) // 3]\n"
+    },
+    {
+      "id": "14100058_3_q02",
+      "n": 2,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By how many thousand persons did the number of unemployed youth change from the previous year shown to the most recent year?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By how many thousand persons did the number of unemployed youth change from the previous year shown to the most recent year?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _change(data):\n    s = data.sort_values(\"period_start\")[\"VALUE\"]\n    return s.iloc[-1] - s.iloc[-2]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _change(data), step=22, salt=\"q2\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _change(data), step=22, salt=\"q2\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100058_3_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: there were more than {t:,.0f} thousand unemployed youth in the most recent year shown.",
+      "stem": "True or false: there were more than {t:,.0f} thousand unemployed youth in the most recent year shown.",
+      "options": null,
+      "code": "def fill(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1]\n    return {\"t\": round(v * choose(data, [0.92, 0.96, 1.04, 1.08], salt=\"q3\"))}\n\n\ndef answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].iloc[-1]\n    return \"True\" if v > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "14100058_3_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at the last 5 years shown, up to and including the most recent one, in which year did the number of unemployed youth rise the most compared with the year before?",
+      "stem": "Looking at the last 5 years shown, up to and including the most recent one, in which year did the number of unemployed youth rise the most compared with the year before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.sort_values(\"period_start\").set_index(\"period_start\")[\"VALUE\"]\n    d = s.diff().tail(5).sort_values(ascending=False)\n    if d.iloc[0] <= 0 or d.iloc[0] == d.iloc[1]:\n        return None\n    return pd.Timestamp(d.index[0])\n"
+    },
+    {
+      "id": "14100058_3_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the number of unemployed youth rose by 10% from its most recent value, would it exceed the highest value reached in the last 10 years shown (including the most recent one)?",
+      "stem": "If the number of unemployed youth rose by 10% from its most recent value, would it exceed the highest value reached in the last 10 years shown (including the most recent one)?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(10)\n    return \"Yes\" if v.iloc[-1] * 1.1 > v.max() else \"No\"\n"
+    },
+    {
+      "id": "14100058_3_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Across the whole line, from the first year shown to the most recent, is the most recent value closer to the highest point or the lowest point?",
+      "stem": "Across the whole line, from the first year shown to the most recent, is the most recent value closer to the highest point or the lowest point?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    up, down = v.max() - v.iloc[-1], v.iloc[-1] - v.min()\n    if up == down:\n        return None\n    return \"the highest point\" if up < down else \"the lowest point\"\n"
+    },
+    {
+      "id": "14100058_3_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "thousands of persons",
+      "scoring": "span",
+      "text": "Over the last 8 years shown, ending with the most recent one, how far apart were the highest and lowest numbers of unemployed youth, in thousands of persons?",
+      "stem": "Over the last 8 years shown, ending with the most recent one, how far apart were the highest and lowest numbers of unemployed youth, in thousands of persons?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"].tail(8)\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100058_3_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of unemployed youth who looked for part-time work in the most recent year shown?",
+      "stem": "What was the number of unemployed youth who looked for part-time work in the most recent year shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100058_3_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "years",
+      "scoring": "relative",
+      "text": "In how many of the last 10 years shown, counting the most recent one, was the number of unemployed youth not higher than in the year before?",
+      "stem": "In how many of the last 10 years shown, counting the most recent one, was the number of unemployed youth not higher than in the year before?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"period_start\")[\"VALUE\"].diff().tail(10)\n    return float((d <= 0).sum())\n"
+    },
+    {
+      "id": "14100058_3_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Compared with the first year shown, the most recent number of unemployed youth is what percentage of that starting value?",
+      "stem": "Compared with the first year shown, the most recent number of unemployed youth is what percentage of that starting value?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.sort_values(\"period_start\")[\"VALUE\"]\n    return float(v.iloc[-1] / v.iloc[0] * 100)\n"
+    }
+  ]
+}

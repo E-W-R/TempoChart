@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_6",
+  "table_id": "18100004",
+  "chart_type": "box",
+  "time_mode": "latest_period",
+  "chart_sha256": "5aec2aa4cd6648b5d766e71921689aad9c77e1e2484ef934a8f598da1c9dc6b9",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "comparison",
+    "range",
+    "rank",
+    "conditional",
+    "either_or",
+    "ratio",
+    "negated",
+    "not_applicable",
+    "extreme_of_calculation",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_6_q01",
+      "n": 1,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the median index for Private transportation across the provinces is higher than {t:,.0f}.",
+      "stem": "True or false: the median index for Private transportation across the provinces is higher than {t:,.0f}.",
+      "options": null,
+      "code": "P = \"Products and product groups\"\n\n\ndef _median(data):\n    return float(np.percentile(data[data[P].eq(\"Private transportation\")][\"VALUE\"], 50))\n\n\ndef fill(data):\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    f = choose(data, [-0.08, -0.05, 0.05, 0.08], salt=\"q1\")\n    return {\"t\": round(_median(data) + f * sp)}\n\n\ndef answer(data):\n    return \"True\" if _median(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100004_6_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Looking only at the median lines of the ten boxes, what is the difference in index points between the highest median and the lowest median in the chart?",
+      "stem": "Looking only at the median lines of the ten boxes, what is the difference in index points between the highest median and the lowest median in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    m = data.groupby(\"Products and product groups\")[\"VALUE\"].median()\n    return float(m.max() - m.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100004_6_q03",
+      "n": 3,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Ignoring the outlier dots, which product group's right-hand whisker ends at the third-highest index value?",
+      "stem": "Ignoring the outlier dots, which product group's right-hand whisker ends at the third-highest index value?",
+      "options": null,
+      "code": "def answer(data):\n    ends = {}\n    for prod, g in data.groupby(\"Products and product groups\"):\n        v = g[\"VALUE\"].to_numpy(dtype=float)\n        q1, q3 = np.percentile(v, [25, 75])\n        reach = 1.5 * (q3 - q1)\n        inside = v[(v >= q1 - reach) & (v <= q3 + reach)]\n        ends[prod] = max(float(inside.max()), float(q3))\n    s = pd.Series(ends).sort_values(ascending=False)\n    if s.iloc[1] == s.iloc[2] or s.iloc[2] == s.iloc[3]:\n        return None\n    return s.index[2]\n"
+    },
+    {
+      "id": "18100004_6_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Excluding the product group with the highest median, approximately what is the highest median index among the remaining groups?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Excluding the product group with the highest median, approximately what is the highest median index among the remaining groups?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    m = data.groupby(\"Products and product groups\")[\"VALUE\"].median().sort_values(ascending=False)\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    return numeric_options(data, float(m.iloc[1]), step=max(3, round(sp * 0.07)), salt=\"q4\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_6_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which has the longer box (the larger interquartile range) in the chart: Rented accommodation or Owned accommodation?",
+      "stem": "Which has the longer box (the larger interquartile range) in the chart: Rented accommodation or Owned accommodation?",
+      "options": null,
+      "code": "def answer(data):\n    def iqr(p):\n        v = data[data[\"Products and product groups\"].eq(p)][\"VALUE\"]\n        q1, q3 = np.percentile(v, [25, 75])\n        return q3 - q1\n    a, b = iqr(\"Rented accommodation\"), iqr(\"Owned accommodation\")\n    if a == b:\n        return None\n    return \"Rented accommodation\" if a > b else \"Owned accommodation\"\n"
+    },
+    {
+      "id": "18100004_6_q06",
+      "n": 6,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Based on the median lines, the Food from restaurants index is how many times the Health care index?",
+      "stem": "Based on the median lines, the Food from restaurants index is how many times the Health care index?",
+      "options": null,
+      "code": "def answer(data):\n    m = data.groupby(\"Products and product groups\")[\"VALUE\"].median()\n    return float(m[\"Food purchased from restaurants\"] / m[\"Health care\"])\n"
+    },
+    {
+      "id": "18100004_6_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "product groups",
+      "scoring": "relative",
+      "text": "How many of the ten product groups do not have any outlying province marked with a dot?",
+      "stem": "How many of the ten product groups do not have any outlying province marked with a dot?",
+      "options": null,
+      "code": "def answer(data):\n    n = 0\n    for _, g in data.groupby(\"Products and product groups\"):\n        v = g[\"VALUE\"].to_numpy(dtype=float)\n        q1, q3 = np.percentile(v, [25, 75])\n        reach = 1.5 * (q3 - q1)\n        if not ((v < q1 - reach) | (v > q3 + reach)).any():\n            n += 1\n    return float(n)\n"
+    },
+    {
+      "id": "18100004_6_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the median index across the ten provinces for Public transportation in the chart?",
+      "stem": "What is the median index across the ten provinces for Public transportation in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100004_6_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the four product groups listed here, which has the shortest box, meaning the smallest gap between its lower and upper quartiles?\nA) Food from stores\nB) Personal care\nC) Health care\nD) Alcoholic beverages",
+      "stem": "Of the four product groups listed here, which has the shortest box, meaning the smallest gap between its lower and upper quartiles?",
+      "options": {
+        "A": "Food from stores",
+        "B": "Personal care",
+        "C": "Health care",
+        "D": "Alcoholic beverages"
+      },
+      "code": "def answer(data):\n    names = [\"Food purchased from stores\", \"Personal care\", \"Health care\", \"Alcoholic beverages\"]\n    r = []\n    for p in names:\n        v = data[data[\"Products and product groups\"].eq(p)][\"VALUE\"]\n        q1, q3 = np.percentile(v, [25, 75])\n        r.append(float(q3 - q1))\n    o = sorted(r)\n    if o[0] == o[1]:\n        return None\n    return \"ABCD\"[r.index(o[0])]\n"
+    },
+    {
+      "id": "18100004_6_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the longest box in the chart cover more than {d:,.0f} index points from its lower quartile to its upper quartile?",
+      "stem": "Does the longest box in the chart cover more than {d:,.0f} index points from its lower quartile to its upper quartile?",
+      "options": null,
+      "code": "def _longest(data):\n    r = []\n    for _, g in data.groupby(\"Products and product groups\"):\n        q1, q3 = np.percentile(g[\"VALUE\"], [25, 75])\n        r.append(float(q3 - q1))\n    return max(r)\n\n\ndef fill(data):\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    f = choose(data, [-0.07, -0.04, 0.04, 0.07], salt=\"q10\")\n    return {\"d\": max(1, round(_longest(data) + f * sp))}\n\n\ndef answer(data):\n    return \"Yes\" if _longest(data) > fill(data)[\"d\"] else \"No\"\n"
+    }
+  ]
+}

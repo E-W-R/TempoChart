@@ -1,0 +1,738 @@
+{
+  "table_id": "18100266",
+  "built_at": "2026-11-21T02:54:41+00:00",
+  "data_latest_period": "2026-10",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-03-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 394,
+    "n_series_eligible": 380,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "18100266",
+    "title": "Industrial product price index, by product, monthly",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "North American Product Classification System (NAPCS)",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Index, 202001=100",
+        "scalar_factor": "units"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Index, 202001=100",
+    "n_series": 380,
+    "n_combinations": 380,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 70.8,
+      "series_years": {
+        "min": 5.5,
+        "p25": 16.8,
+        "median": 16.8,
+        "p75": 45.8,
+        "max": 70.8
+      },
+      "series_periods": {
+        "min": 66,
+        "p25": 202,
+        "median": 202,
+        "p75": 550,
+        "max": 850
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0,
+            "history_years": 17
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "North American Product Classification System (NAPCS)",
+        "n_members": 380,
+        "members": [
+          {
+            "name": "Total, Industrial product price index (IPPI)",
+            "depth": 0
+          },
+          {
+            "name": "Agricultural, lawn and garden machinery and equipment [33111]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Agricultural, lawn and garden machinery and equipment [331]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Aircraft [42111]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Aircraft [421]",
+            "depth": 0
+          },
+          {
+            "name": "Aircraft engines [43111]",
+            "depth": 0
+          },
+          {
+            "name": "Aircraft engines, aircraft parts and other aerospace equipment [431]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Aircraft parts and other aerospace equipment [43112]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Alcoholic beverages [211]",
+            "depth": 0
+          },
+          {
+            "name": "Ammonia and chemical fertilizers [27211]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Animal feed [181]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Appliances [382]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Artificial and synthetic fibres and filaments [28221]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Asphalt (except natural) and asphalt products [26211]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Asphalt (except natural) and asphalt products [262]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Automotive glass and automotive mirrors [41332]",
+            "depth": 0
+          },
+          {
+            "name": "Automotive lubricating oils and greases [264111]",
+            "depth": 0
+          },
+          {
+            "name": "Aviation fuel [26131]",
+            "depth": 0
+          },
+          {
+            "name": "Ball and roller bearings [34513]",
+            "depth": 0
+          },
+          {
+            "name": "Basic and semi-finished iron or steel products [312]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic and semi-finished products of aluminum and aluminum alloys [32711]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic and semi-finished products of aluminum and aluminum alloys [327]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic and semi-finished products of gold, silver, and platinum group metals, and their alloys [32612]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic and semi-finished products of non-ferrous metals and non-ferrous metal alloys (except aluminum) [326]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic and semi-finished products of non-ferrous metals and non-ferrous metal alloys (except gold, silver, platinum group metals and aluminum) [32611]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic chemicals [271]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Basic organic chemicals, n.e.c. [27113]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Batteries and battery chargers [47523]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Beer [21111]",
+            "depth": 0
+          },
+          {
+            "name": "Beverages (except juices) [P13]",
+            "depth": 0
+          },
+          {
+            "name": "Blinds, shades, and curtain fixtures [39121]",
+            "depth": 0
+          },
+          {
+            "name": "Boats and other transportation equipment [442]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Boilers, metal tanks, industrial valves and seals [34531]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Bread, rolls and flatbreads [18313]",
+            "depth": 0
+          },
+          {
+            "name": "Breakfast cereal and other cereal products [18311]",
+            "depth": 0
+          },
+          {
+            "name": "Broadcast, studio, alarm, and signalling equipment [36212]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Buses and special-purpose vehicles [41212]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Butter, and dry and canned dairy products [17312]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Canola or rapeseed oil (crude, once-refined, fuel-grade or industrial) [182133]",
+            "depth": 0
+          },
+          {
+            "name": "Carbonated and non-carbonated drinks (including low alcohol fermented drinks), bottled water and ice [19311]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Carbonated and non-carbonated drinks (including low alcohol fermented drinks), bottled water and ice [193]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Carpets, rugs and mats [23211]",
+            "depth": 0
+          },
+          {
+            "name": "Carpets, textile furnishings and other textile products [232]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Caskets and other related funeral goods [47513]",
+            "depth": 0
+          },
+          {
+            "name": "Cement [46511]",
+            "depth": 0
+          },
+          {
+            "name": "Cement, glass, and other non-metallic mineral products [P81]",
+            "depth": 0
+          },
+          {
+            "name": "Cement, lime and gypsum products [465]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Ceramic tile, and other structural and architectural ceramic products [291112]",
+            "depth": 0
+          },
+          {
+            "name": "Cheese and cheese products [17313]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Chemical products, n.e.c. [27213]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Chemicals and chemical products [P31]",
+            "depth": 0
+          },
+          {
+            "name": "Chicken and turkey feed [181123]",
+            "depth": 0
+          },
+          {
+            "name": "Children's clothing [23113]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Chocolate (except confectionery) [18321]",
+            "depth": 0
+          },
+          {
+            "name": "Cigarettes (including electronic cigarettes), cigars, chewing and smoking tobacco [21211]",
+            "depth": 0,
+            "history_years": 6
+          },
+          {
+            "name": "Clay and ceramic products and refractories [29111]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Cleaning products and toiletries [274]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Clothing, footwear and accessories [231]",
+            "depth": 0,
+            "history_years": 17
+          },
+          {
+            "name": "Clothing, footwear and accessories [P22]",
+            "depth": 0
+          },
+          {
+            "name": "Coffee and tea [19111]",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 320
+      }
+    ]
+  },
+  "eligible_vectors": [
+    1230996007,
+    1230996008,
+    1230996009,
+    1230996010,
+    1230996011,
+    1230996012,
+    1230996013,
+    1230996014,
+    1230996015,
+    1230996016,
+    1230996017,
+    1230996018,
+    1230996019,
+    1230996020,
+    1230996021,
+    1230996022,
+    1230996023,
+    1230996024,
+    1230996025,
+    1230996026,
+    1230996027,
+    1230996028,
+    1230996029,
+    1230996030,
+    1230996031,
+    1230996032,
+    1230996033,
+    1230996034,
+    1230996035,
+    1230996036,
+    1230996037,
+    1230996038,
+    1230996039,
+    1230996040,
+    1230996041,
+    1230996042,
+    1230996043,
+    1230996044,
+    1230996045,
+    1230996046,
+    1230996047,
+    1230996048,
+    1230996049,
+    1230996050,
+    1230996051,
+    1230996052,
+    1230996053,
+    1230996054,
+    1230996055,
+    1230996056,
+    1230996057,
+    1230996058,
+    1230996063,
+    1230996064,
+    1230996065,
+    1230996066,
+    1230996067,
+    1230996068,
+    1230996069,
+    1230996070,
+    1230996071,
+    1230996072,
+    1230996073,
+    1230996074,
+    1230996075,
+    1230996076,
+    1230996079,
+    1230996080,
+    1230996081,
+    1230996082,
+    1230996083,
+    1230996084,
+    1230996085,
+    1230996086,
+    1230996087,
+    1230996088,
+    1230996089,
+    1230996090,
+    1230996091,
+    1230996092,
+    1230996093,
+    1230996094,
+    1230996095,
+    1230996096,
+    1230996097,
+    1230996098,
+    1230996099,
+    1230996101,
+    1230996102,
+    1230996103,
+    1230996104,
+    1230996105,
+    1230996106,
+    1230996107,
+    1230996108,
+    1230996109,
+    1230996110,
+    1230996111,
+    1230996112,
+    1230996113,
+    1230996114,
+    1230996115,
+    1230996116,
+    1230996117,
+    1230996118,
+    1230996119,
+    1230996120,
+    1230996121,
+    1230996122,
+    1230996123,
+    1230996124,
+    1230996125,
+    1230996126,
+    1230996127,
+    1230996128,
+    1230996129,
+    1230996130,
+    1230996131,
+    1230996132,
+    1230996133,
+    1230996134,
+    1230996135,
+    1230996136,
+    1230996137,
+    1230996138,
+    1230996139,
+    1230996140,
+    1230996141,
+    1230996142,
+    1230996143,
+    1230996144,
+    1230996145,
+    1230996146,
+    1230996147,
+    1230996148,
+    1230996149,
+    1230996150,
+    1230996151,
+    1230996152,
+    1230996153,
+    1230996154,
+    1230996155,
+    1230996156,
+    1230996157,
+    1230996158,
+    1230996159,
+    1230996160,
+    1230996161,
+    1230996162,
+    1230996163,
+    1230996164,
+    1230996165,
+    1230996166,
+    1230996167,
+    1230996168,
+    1230996169,
+    1230996170,
+    1230996171,
+    1230996172,
+    1230996173,
+    1230996174,
+    1230996175,
+    1230996176,
+    1230996177,
+    1230996178,
+    1230996179,
+    1230996180,
+    1230996181,
+    1230996182,
+    1230996183,
+    1230996184,
+    1230996185,
+    1230996186,
+    1230996187,
+    1230996188,
+    1230996189,
+    1230996190,
+    1230996191,
+    1230996192,
+    1230996193,
+    1230996194,
+    1230996195,
+    1230996196,
+    1230996197,
+    1230996198,
+    1230996199,
+    1230996200,
+    1230996201,
+    1230996202,
+    1230996203,
+    1230996204,
+    1230996205,
+    1230996206,
+    1230996207,
+    1230996208,
+    1230996209,
+    1230996210,
+    1230996211,
+    1230996212,
+    1230996213,
+    1230996214,
+    1230996215,
+    1230996216,
+    1230996217,
+    1230996218,
+    1230996219,
+    1230996220,
+    1230996221,
+    1230996222,
+    1230996223,
+    1230996224,
+    1230996225,
+    1230996226,
+    1230996227,
+    1230996228,
+    1230996229,
+    1230996230,
+    1230996231,
+    1230996232,
+    1230996233,
+    1230996234,
+    1230996235,
+    1230996236,
+    1230996237,
+    1230996238,
+    1230996239,
+    1230996240,
+    1230996241,
+    1230996242,
+    1230996243,
+    1230996244,
+    1230996245,
+    1230996246,
+    1230996247,
+    1230996248,
+    1230996249,
+    1230996250,
+    1230996251,
+    1230996252,
+    1230996253,
+    1230996254,
+    1230996255,
+    1230996256,
+    1230996257,
+    1230996258,
+    1230996259,
+    1230996260,
+    1230996261,
+    1230996262,
+    1230996263,
+    1230996264,
+    1230996265,
+    1230996266,
+    1230996267,
+    1230996268,
+    1230996269,
+    1230996270,
+    1230996271,
+    1230996272,
+    1230996273,
+    1230996274,
+    1230996275,
+    1230996276,
+    1230996277,
+    1230996278,
+    1230996279,
+    1230996280,
+    1230996281,
+    1230996282,
+    1230996283,
+    1230996284,
+    1230996285,
+    1230996286,
+    1230996287,
+    1230996288,
+    1230996289,
+    1230996290,
+    1230996291,
+    1230996292,
+    1230996293,
+    1230996294,
+    1230996295,
+    1230996296,
+    1230996297,
+    1230996298,
+    1230996299,
+    1230996300,
+    1230996301,
+    1230996302,
+    1230996303,
+    1230996304,
+    1230996305,
+    1230996306,
+    1230996307,
+    1230996308,
+    1230996309,
+    1230996310,
+    1230996311,
+    1230996312,
+    1230996313,
+    1230996314,
+    1230996315,
+    1230996316,
+    1230996317,
+    1230996318,
+    1230996319,
+    1230996320,
+    1230996321,
+    1230996322,
+    1230996323,
+    1230996324,
+    1230996325,
+    1230996326,
+    1230996327,
+    1230996328,
+    1230996329,
+    1230996330,
+    1230996331,
+    1230996332,
+    1230996333,
+    1230996334,
+    1230996335,
+    1230996336,
+    1230996337,
+    1230996338,
+    1230996339,
+    1230996340,
+    1230996341,
+    1230996342,
+    1230996343,
+    1230996344,
+    1230996345,
+    1230996346,
+    1230996347,
+    1230996348,
+    1230996349,
+    1324952479,
+    1324952480,
+    1324952481,
+    1324952482,
+    1324952483,
+    1324952484,
+    1324952485,
+    1324952486,
+    1324952487,
+    1324952488,
+    1324952489,
+    1324952490,
+    1324952491,
+    1324952492,
+    1324952493,
+    1324952494,
+    1324952495,
+    1324952496,
+    1324952497,
+    1324952498,
+    1324952499,
+    1324952500,
+    1324952501,
+    1324952502,
+    1324952503,
+    1324952504,
+    1324952505,
+    1324952506,
+    1324952507,
+    1324952508,
+    1324952509,
+    1324952510,
+    1324952511,
+    1324952512,
+    1324952513,
+    1324952514,
+    1324952515,
+    1324952516,
+    1324952517,
+    1324952518,
+    1324952519,
+    1324952520,
+    1324952521,
+    1324952522
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100205_7",
+  "table_id": "18100205",
+  "chart_type": "dumbbell",
+  "time_mode": "two_period",
+  "chart_sha256": "d3639a9341937ed10e8d2430c5903bd7c0c14ccf75ee1c938cf64bbc6a1eb58b",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "range",
+    "not_applicable",
+    "trend",
+    "conditional",
+    "negated",
+    "either_or",
+    "rank",
+    "comparison",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_7_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about what percentage did Quebec's house-only index change from the earlier month shown to the most recent month shown?\nA) {o0:+.0f}%\nB) {o1:+.0f}%\nC) {o2:+.0f}%\nD) {o3:+.0f}%",
+      "stem": "By about what percentage did Quebec's house-only index change from the earlier month shown to the most recent month shown?",
+      "options": {
+        "A": "{o0:+.0f}%",
+        "B": "{o1:+.0f}%",
+        "C": "{o2:+.0f}%",
+        "D": "{o3:+.0f}%"
+      },
+      "code": "def _pct(data):\n    s = data[data[\"GEO\"].eq(\"Quebec\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.iloc[-1] / s.iloc[0] - 1) * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=5, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=5, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_7_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Looking only at the dots for the most recent month shown, how many index points separate the highest province from the lowest?",
+      "stem": "Looking only at the dots for the most recent month shown, how many index points separate the highest province from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100205_7_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the land-only price index for Ontario in the most recent month shown?",
+      "stem": "What was the land-only price index for Ontario in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_7_q04",
+      "n": 4,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Manitoba's house-only index rose by more than {d:.0f} points between the earlier month shown and the most recent month.",
+      "stem": "True or false: Manitoba's house-only index rose by more than {d:.0f} points between the earlier month shown and the most recent month.",
+      "options": null,
+      "code": "def _change(data):\n    s = data[data[\"GEO\"].eq(\"Manitoba\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] - s.iloc[0])\n\n\ndef fill(data):\n    c = _change(data)\n    opts = [round(c + k) for k in (-6, -4, 4, 6)]\n    opts = [o for o in opts if o > 0] or [4]\n    return {\"d\": choose(data, opts, salt=\"q4\")}\n\n\ndef answer(data):\n    return \"True\" if _change(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100205_7_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the five provinces with the highest index in the most recent month shown (the top five rows), which one has the smallest gap between its earlier and most recent values?",
+      "stem": "Considering only the five provinces with the highest index in the most recent month shown (the top five rows), which one has the smallest gap between its earlier and most recent values?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    earlier, latest = wide.columns.min(), wide.columns.max()\n    wide = wide.sort_index(ascending=False).sort_values(latest, kind=\"stable\")\n    top = wide.iloc[-5:]\n    gap = (top[latest] - top[earlier]).abs().round(6).sort_values()\n    if gap.iloc[0] == gap.iloc[1]:\n        return None\n    return gap.index[0]\n"
+    },
+    {
+      "id": "18100205_7_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the provinces shown did not have a house-only index above {t:.0f} in the most recent month shown?",
+      "stem": "How many of the provinces shown did not have a house-only index above {t:.0f} in the most recent month shown?",
+      "options": null,
+      "code": "def _latest(data):\n    return data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n\n\ndef fill(data):\n    v = sorted(_latest(data))\n    gaps = sorted(range(len(v) - 1), key=lambda i: v[i] - v[i + 1])[:3]\n    return {\"t\": choose(data, [round((v[i] + v[i + 1]) / 2) for i in gaps], salt=\"q6\")}\n\n\ndef answer(data):\n    return float((_latest(data) <= fill(data)[\"t\"]).sum())\n"
+    },
+    {
+      "id": "18100205_7_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "In the most recent month shown, is the difference between the two highest provinces' index values larger or smaller than the difference between the two lowest provinces' values?",
+      "stem": "In the most recent month shown, is the difference between the two highest provinces' index values larger or smaller than the difference between the two lowest provinces' values?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values().to_numpy()\n    top, bottom = round(v[-1] - v[-2], 6), round(v[1] - v[0], 6)\n    if top == bottom:\n        return None\n    return \"larger\" if top > bottom else \"smaller\"\n"
+    },
+    {
+      "id": "18100205_7_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "When these four provinces are ordered by how many points their index rose from the earlier month to the most recent month shown (most recent minus earlier, largest rise first), which one comes second?\nA) Prince Edward Island\nB) Nova Scotia\nC) Alberta\nD) Ontario",
+      "stem": "When these four provinces are ordered by how many points their index rose from the earlier month to the most recent month shown (most recent minus earlier, largest rise first), which one comes second?",
+      "options": {
+        "A": "Prince Edward Island",
+        "B": "Nova Scotia",
+        "C": "Alberta",
+        "D": "Ontario"
+      },
+      "code": "def answer(data):\n    names = [\"Prince Edward Island\", \"Nova Scotia\", \"Alberta\", \"Ontario\"]\n    wide = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    c = (wide[wide.columns.max()] - wide[wide.columns.min()]).loc[names].round(6)\n    s = c.sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1] or s.iloc[1] == s.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(s.index[1])]\n"
+    },
+    {
+      "id": "18100205_7_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the province with the highest index in the most recent month shown also have the highest index in the earlier month shown?",
+      "stem": "Does the province with the highest index in the most recent month shown also have the highest index in the earlier month shown?",
+      "options": null,
+      "code": "def answer(data):\n    wide = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    old, new = wide[wide.columns.min()], wide[wide.columns.max()]\n    if (new == new.max()).sum() > 1:\n        return None\n    return \"Yes\" if old[new.idxmax()] == old.max() else \"No\"\n"
+    },
+    {
+      "id": "18100205_7_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Take the simple average of all the provinces' index values in the most recent month shown. By how many points does the province furthest from that average, in either direction, differ from it in that month?",
+      "stem": "Take the simple average of all the provinces' index values in the most recent month shown. By how many points does the province furthest from that average, in either direction, differ from it in that month?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v - v.mean()).abs().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    }
+  ]
+}

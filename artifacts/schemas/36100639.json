@@ -1,0 +1,398 @@
+{
+  "table_id": "36100639",
+  "built_at": "2026-11-21T02:54:42+00:00",
+  "data_latest_period": "2026-09",
+  "eligibility": {
+    "window_months": 32,
+    "window_start": "2024-02-01",
+    "periods_in_window": 32,
+    "unpublished_periods_in_window": 0,
+    "clean_periods_guaranteed": 12,
+    "n_series_total": 100,
+    "n_series_eligible": 100,
+    "history_too_short": false
+  },
+  "schema": {
+    "table_id": "36100639",
+    "title": "Credit liabilities of households",
+    "frequency": "monthly",
+    "columns": [
+      "REF_DATE",
+      "period_start",
+      "period_end",
+      "GEO",
+      "Seasonality",
+      "Credit liabilities of households",
+      "UOM",
+      "SCALAR_FACTOR",
+      "VALUE"
+    ],
+    "units": [
+      {
+        "uom": "Dollars",
+        "scalar_factor": "millions"
+      }
+    ],
+    "unit_dimension": null,
+    "default_unit": "Dollars (millions)",
+    "n_series": 100,
+    "n_combinations": 100,
+    "clean_periods_guaranteed": 12,
+    "history": {
+      "table_years": 36.7,
+      "series_years": {
+        "min": 10.8,
+        "p25": 36.7,
+        "median": 36.7,
+        "p75": 36.7,
+        "max": 36.7
+      },
+      "series_periods": {
+        "min": 129,
+        "p25": 441,
+        "median": 441,
+        "p75": 441,
+        "max": 441
+      },
+      "unpublished_months": []
+    },
+    "dimensions": [
+      {
+        "column": "GEO",
+        "n_members": 1,
+        "members": [
+          {
+            "name": "Canada",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Seasonality",
+        "n_members": 2,
+        "members": [
+          {
+            "name": "Raw data",
+            "depth": 0
+          },
+          {
+            "name": "Seasonally adjusted data",
+            "depth": 0
+          }
+        ],
+        "n_omitted": 0
+      },
+      {
+        "column": "Credit liabilities of households",
+        "n_members": 50,
+        "members": [
+          {
+            "name": "Non-mortgage loans",
+            "depth": 0
+          },
+          {
+            "name": "Chartered banks",
+            "depth": 1
+          },
+          {
+            "name": "Personal loans",
+            "depth": 2
+          },
+          {
+            "name": "Of which: Auto loans",
+            "depth": 3,
+            "history_years": 11
+          },
+          {
+            "name": "Credit cards",
+            "depth": 2
+          },
+          {
+            "name": "Lines of credit",
+            "depth": 2
+          },
+          {
+            "name": "Lines of credit, of which: excluding home equity lines of credit",
+            "depth": 3
+          },
+          {
+            "name": "Other personal loans",
+            "depth": 2
+          },
+          {
+            "name": "Unincorporated business",
+            "depth": 2
+          },
+          {
+            "name": "Non-banks",
+            "depth": 1
+          },
+          {
+            "name": "Government",
+            "depth": 2
+          },
+          {
+            "name": "Non-bank financial corporations",
+            "depth": 2
+          },
+          {
+            "name": "Credit unions and caisse populaires",
+            "depth": 3
+          },
+          {
+            "name": "Trust companies and mortgage loan companies",
+            "depth": 3
+          },
+          {
+            "name": "Financial vehicle corporations engaged in securitization",
+            "depth": 3
+          },
+          {
+            "name": "Other financial corporations n.e.i.",
+            "depth": 3
+          },
+          {
+            "name": "Other lenders n.e.i.",
+            "depth": 2
+          },
+          {
+            "name": "Mortgage loans",
+            "depth": 0
+          },
+          {
+            "name": "Residential mortgages",
+            "depth": 1
+          },
+          {
+            "name": "Chartered banks",
+            "depth": 2
+          },
+          {
+            "name": "Non-banks",
+            "depth": 2
+          },
+          {
+            "name": "Government",
+            "depth": 3
+          },
+          {
+            "name": "Non-bank financial corporations",
+            "depth": 3
+          },
+          {
+            "name": "Credit unions and caisse populaires",
+            "depth": 4
+          },
+          {
+            "name": "Trust companies and mortgage loan companies",
+            "depth": 4
+          },
+          {
+            "name": "Financial vehicle corporations engaged in securitization",
+            "depth": 4
+          },
+          {
+            "name": "Of which: off balance-sheet NHA-MBS",
+            "depth": 5
+          },
+          {
+            "name": "Other financial corporations n.e.i.",
+            "depth": 4
+          },
+          {
+            "name": "Other lenders n.e.i.",
+            "depth": 3
+          },
+          {
+            "name": "Non-residential mortgages",
+            "depth": 1
+          },
+          {
+            "name": "Chartered banks",
+            "depth": 2
+          },
+          {
+            "name": "Non-banks",
+            "depth": 2
+          },
+          {
+            "name": "Government",
+            "depth": 3
+          },
+          {
+            "name": "Non-bank financial corporations",
+            "depth": 3
+          },
+          {
+            "name": "Credit unions and caisse populaires",
+            "depth": 4
+          },
+          {
+            "name": "Trust companies and mortgage loan companies",
+            "depth": 4
+          },
+          {
+            "name": "Financial vehicle corporations engaged in securitization",
+            "depth": 4
+          },
+          {
+            "name": "Other financial corporations n.e.i.",
+            "depth": 4
+          },
+          {
+            "name": "Other lenders n.e.i.",
+            "depth": 3
+          },
+          {
+            "name": "Total credit liabilities of households",
+            "depth": 0
+          },
+          {
+            "name": "Of which: real estate secured lending",
+            "depth": 1
+          },
+          {
+            "name": "Residential mortgages",
+            "depth": 2
+          },
+          {
+            "name": "Chartered banks",
+            "depth": 3
+          },
+          {
+            "name": "Non-banks",
+            "depth": 3
+          },
+          {
+            "name": "Non-residential mortgages",
+            "depth": 2
+          },
+          {
+            "name": "Chartered banks",
+            "depth": 3
+          },
+          {
+            "name": "Non-banks",
+            "depth": 3
+          },
+          {
+            "name": "Home equity lines of credit",
+            "depth": 2
+          },
+          {
+            "name": "Chartered banks",
+            "depth": 3
+          },
+          {
+            "name": "Non-banks",
+            "depth": 3
+          }
+        ],
+        "n_omitted": 0
+      }
+    ]
+  },
+  "eligible_vectors": [
+    1231415568,
+    1231415569,
+    1231415570,
+    1231415571,
+    1231415572,
+    1231415573,
+    1231415574,
+    1231415575,
+    1231415576,
+    1231415577,
+    1231415578,
+    1231415579,
+    1231415580,
+    1231415581,
+    1231415582,
+    1231415583,
+    1231415584,
+    1231415585,
+    1231415586,
+    1231415587,
+    1231415588,
+    1231415589,
+    1231415590,
+    1231415591,
+    1231415592,
+    1231415593,
+    1231415594,
+    1231415595,
+    1231415596,
+    1231415597,
+    1231415598,
+    1231415599,
+    1231415600,
+    1231415601,
+    1231415602,
+    1231415603,
+    1231415604,
+    1231415605,
+    1231415606,
+    1231415607,
+    1231415608,
+    1231415609,
+    1231415610,
+    1231415611,
+    1231415612,
+    1231415613,
+    1231415614,
+    1231415615,
+    1231415616,
+    1231415617,
+    1231415618,
+    1231415619,
+    1231415620,
+    1231415621,
+    1231415622,
+    1231415623,
+    1231415624,
+    1231415625,
+    1231415626,
+    1231415627,
+    1231415628,
+    1231415629,
+    1231415630,
+    1231415631,
+    1231415632,
+    1231415633,
+    1231415634,
+    1231415635,
+    1231415636,
+    1231415637,
+    1231415638,
+    1231415639,
+    1231415640,
+    1231415641,
+    1231415642,
+    1231415643,
+    1231415644,
+    1231415645,
+    1231415646,
+    1231415647,
+    1231415648,
+    1231415649,
+    1231415650,
+    1231415651,
+    1231415652,
+    1231415653,
+    1245521519,
+    1245521520,
+    1304233348,
+    1304233349,
+    1304233350,
+    1304233351,
+    1304233352,
+    1304233353,
+    1304233354,
+    1304233355,
+    1304233356,
+    1304233357,
+    1304233358,
+    1304233359
+  ]
+}

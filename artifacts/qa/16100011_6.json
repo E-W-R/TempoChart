@@ -1,0 +1,163 @@
+{
+  "chart_id": "16100011_6",
+  "table_id": "16100011",
+  "chart_type": "rose",
+  "time_mode": "latest_period",
+  "chart_sha256": "b245905c1ad8476a2c36004834a6f2b8fd5bbd14a8297632502496fcf966501c",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "ratio",
+    "not_applicable",
+    "comparison",
+    "rank",
+    "comparison",
+    "extreme_of_calculation",
+    "conditional",
+    "range",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "16100011_6_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which industry had the higher sales in the chart: Plastics and rubber or Primary metal?",
+      "stem": "Which industry had the higher sales in the chart: Plastics and rubber or Primary metal?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    a = v[\"Plastics and rubber products manufacturing [326]\"]\n    b = v[\"Primary metal manufacturing [331]\"]\n    if a == b:\n        return None\n    return \"Plastics and rubber\" if a > b else \"Primary metal\"\n"
+    },
+    {
+      "id": "16100011_6_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "What percentage of the combined sales of the eight industries shown comes from Transportation equipment?",
+      "stem": "What percentage of the combined sales of the eight industries shown comes from Transportation equipment?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    return float(v[\"Transportation equipment manufacturing [336]\"] / v.sum() * 100)\n"
+    },
+    {
+      "id": "16100011_6_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What were Toronto's sales of petroleum and coal products in the month shown in the chart?",
+      "stem": "What were Toronto's sales of petroleum and coal products in the month shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "16100011_6_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: sales in the Chemicals industry were above {t:,.0f} million dollars in the month shown.",
+      "stem": "True or false: sales in the Chemicals industry were above {t:,.0f} million dollars in the month shown.",
+      "options": null,
+      "code": "def _v(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"] / 1000\n    return float(v[\"Chemical manufacturing [325]\"])\n\n\ndef fill(data):\n    return {\"t\": round(_v(data) * choose(data, [0.85, 0.9, 1.1, 1.15], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "16100011_6_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest sales, where does Machinery rank among the eight industries in the chart?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth\nD) Seventh or eighth",
+      "stem": "Counting from the highest sales, where does Machinery rank among the eight industries in the chart?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth",
+        "D": "Seventh or eighth"
+      },
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    m = \"Machinery manufacturing [333]\"\n    if v.drop(m).eq(v[m]).any():\n        return None\n    above = int((v > v[m]).sum())\n    return \"ABCD\"[above // 2]\n"
+    },
+    {
+      "id": "16100011_6_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "millions of dollars",
+      "scoring": "span",
+      "text": "Based on the rings, how large is the difference in sales between the Food and Chemicals industries?",
+      "stem": "Based on the rings, how large is the difference in sales between the Food and Chemicals industries?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"] / 1000\n    return float(abs(v[\"Food manufacturing [311]\"] - v[\"Chemical manufacturing [325]\"]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() / 1000)\n"
+    },
+    {
+      "id": "16100011_6_q07",
+      "n": 7,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Of the eight industries in the chart, which one has sales closest to the average of all eight?",
+      "stem": "Of the eight industries in the chart, which one has sales closest to the average of all eight?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    d = (v - v.mean()).abs().sort_values()\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "16100011_6_q08",
+      "n": 8,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Machinery and Fabricated metal were merged into a single industry, would its sales exceed those of every other industry in the chart?",
+      "stem": "If Machinery and Fabricated metal were merged into a single industry, would its sales exceed those of every other industry in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.set_index(\"North American Industry Classification System (NAICS)\")[\"VALUE\"]\n    pair = [\"Machinery manufacturing [333]\", \"Fabricated metal product manufacturing [332]\"]\n    merged = v[pair].sum()\n    other = v.drop(pair).max()\n    if merged == other:\n        return None\n    return \"Yes\" if merged > other else \"No\"\n"
+    },
+    {
+      "id": "16100011_6_q09",
+      "n": 9,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the longest and shortest wedges, what is the range of sales across the industries shown?\nA) {o0:,.0f} million dollars\nB) {o1:,.0f} million dollars\nC) {o2:,.0f} million dollars\nD) {o3:,.0f} million dollars",
+      "stem": "Focusing on the longest and shortest wedges, what is the range of sales across the industries shown?",
+      "options": {
+        "A": "{o0:,.0f} million dollars",
+        "B": "{o1:,.0f} million dollars",
+        "C": "{o2:,.0f} million dollars",
+        "D": "{o3:,.0f} million dollars"
+      },
+      "code": "def _opts(data):\n    v = data[\"VALUE\"] / 1000\n    rng = float(v.max() - v.min())\n    step = max(10, round(rng * 0.12, -1))\n    return numeric_options(data, rng, step=step, n=4, salt=\"q9\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "16100011_6_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "industries",
+      "scoring": "relative",
+      "text": "How many of the industries in the chart did not reach half the sales of the largest industry?",
+      "stem": "How many of the industries in the chart did not reach half the sales of the largest industry?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    return float((v < 0.5 * v.max()).sum())\n"
+    }
+  ]
+}

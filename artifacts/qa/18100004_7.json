@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100004_7",
+  "table_id": "18100004",
+  "chart_type": "dumbbell",
+  "time_mode": "latest_period",
+  "chart_sha256": "a8e2da56fe850722c21be293604113c1bacf9ede3e3633b02528244bcfa6728c",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "ratio",
+    "comparison",
+    "negated",
+    "range",
+    "conditional",
+    "either_or",
+    "rank",
+    "extreme_of_calculation",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100004_7_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the durable goods price index for Ontario in the month shown in the chart?",
+      "stem": "What was the durable goods price index for Ontario in the month shown in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100004_7_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Take the gap between the goods and services indexes in each place. Alberta's gap is how many times Quebec's gap?",
+      "stem": "Take the gap between the goods and services indexes in each place. Alberta's gap is how many times Quebec's gap?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    gap = (w[\"Services\"] - w[\"Goods\"]).abs()\n    if gap[\"Quebec\"] == 0:\n        return None\n    return float(gap[\"Alberta\"] / gap[\"Quebec\"])\n"
+    },
+    {
+      "id": "18100004_7_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in Manitoba, the gap between the goods index and the services index is larger than {d:.0f} points.",
+      "stem": "True or false: in Manitoba, the gap between the goods index and the services index is larger than {d:.0f} points.",
+      "options": null,
+      "code": "def _gap(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    return abs(w.loc[\"Manitoba\", \"Services\"] - w.loc[\"Manitoba\", \"Goods\"])\n\n\ndef fill(data):\n    return {\"d\": round(_gap(data) + choose(data, [-5, -3, 3, 5], salt=\"q3\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "18100004_7_q04",
+      "n": 4,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the ten provinces have a goods index that is not above Canada's goods index?",
+      "stem": "How many of the ten provinces have a goods index that is not above Canada's goods index?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    g = w[\"Goods\"]\n    return float((g.drop(\"Canada\") <= g[\"Canada\"]).sum())\n"
+    },
+    {
+      "id": "18100004_7_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Based on the gap between goods and services in each of the ten provinces, what is the difference in index points between the widest and the narrowest gap?",
+      "stem": "Based on the gap between goods and services in each of the ten provinces, what is the difference in index points between the widest and the narrowest gap?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\").drop(\"Canada\")\n    gap = (w[\"Services\"] - w[\"Goods\"]).abs()\n    return float(gap.max() - gap.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100004_7_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the services index of the province with the lowest services index rose by {d:.0f} points while all other values stayed the same, would it be above Canada's services index?",
+      "stem": "If the services index of the province with the lowest services index rose by {d:.0f} points while all other values stayed the same, would it be above Canada's services index?",
+      "options": null,
+      "code": "def _gap(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    s = w[\"Services\"]\n    return s[\"Canada\"] - s.drop(\"Canada\").min()\n\n\ndef fill(data):\n    return {\"d\": max(1, round(_gap(data) + choose(data, [-4, -3, 3, 4], salt=\"q6\")))}\n\n\ndef answer(data):\n    gap, d = round(_gap(data), 6), fill(data)[\"d\"]\n    if gap == d:\n        return None\n    return \"Yes\" if d > gap else \"No\"\n"
+    },
+    {
+      "id": "18100004_7_q07",
+      "n": 7,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is Canada's services index closer to the highest provincial services index or the lowest provincial services index?",
+      "stem": "Is Canada's services index closer to the highest provincial services index or the lowest provincial services index?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    s = w[\"Services\"]\n    p = s.drop(\"Canada\")\n    up = round(abs(p.max() - s[\"Canada\"]), 6)\n    down = round(abs(s[\"Canada\"] - p.min()), 6)\n    if up == down:\n        return None\n    return \"the highest provincial services index\" if up < down else \"the lowest provincial services index\"\n"
+    },
+    {
+      "id": "18100004_7_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Leaving Canada aside, what is the approximate value of the third-highest goods index among the ten provinces?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Leaving Canada aside, what is the approximate value of the third-highest goods index among the ten provinces?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _v(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    return w[\"Goods\"].drop(\"Canada\").sort_values(ascending=False).iloc[2]\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _v(data), step=4, salt=\"q8\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _v(data), step=4, salt=\"q8\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100004_7_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Which of these provinces has the widest gap between its goods and services indexes in the chart?\nA) Newfoundland & Labrador\nB) Prince Edward Island\nC) Nova Scotia\nD) New Brunswick",
+      "stem": "Which of these provinces has the widest gap between its goods and services indexes in the chart?",
+      "options": {
+        "A": "Newfoundland & Labrador",
+        "B": "Prince Edward Island",
+        "C": "Nova Scotia",
+        "D": "New Brunswick"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    gap = (w[\"Services\"] - w[\"Goods\"]).abs().round(6)\n    names = [\"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\", \"New Brunswick\"]\n    g = gap[names]\n    if (g == g.max()).sum() > 1:\n        return None\n    return \"ABCD\"[names.index(g.idxmax())]\n"
+    },
+    {
+      "id": "18100004_7_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing Ontario with British Columbia, do the two provinces differ more in their goods index or their services index?",
+      "stem": "Comparing Ontario with British Columbia, do the two provinces differ more in their goods index or their services index?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"Products and product groups\", values=\"VALUE\")\n    d = (w.loc[\"Ontario\"] - w.loc[\"British Columbia\"]).abs().round(6)\n    if d[\"Goods\"] == d[\"Services\"]:\n        return None\n    return \"their goods index\" if d[\"Goods\"] > d[\"Services\"] else \"their services index\"\n"
+    }
+  ]
+}

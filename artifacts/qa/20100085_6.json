@@ -1,0 +1,163 @@
+{
+  "chart_id": "20100085_6",
+  "table_id": "20100085",
+  "chart_type": "waterfall",
+  "time_mode": "two_period",
+  "chart_sha256": "942f6471541840eb9a309c4d7be9178f71443b438571c22c29e38ac702319c01",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "range",
+    "negated",
+    "conditional",
+    "not_applicable",
+    "extreme_of_calculation",
+    "rank",
+    "comparison",
+    "ratio",
+    "either_or"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "20100085_6_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many units did Canada's total new motor vehicle sales change from a year earlier to the most recent month shown?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many units did Canada's total new motor vehicle sales change from a year earlier to the most recent month shown?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    wide = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    parts = [\"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\", \"New Brunswick\", \"Quebec\",\n             \"Ontario\", \"Manitoba\", \"Saskatchewan\", \"Alberta\", \"British Columbia and the Territories\"]\n    start, end = float(wide.loc[\"Canada\"].iloc[0]), float(wide.loc[\"Canada\"].iloc[-1])\n    d = wide.iloc[:, -1] - wide.iloc[:, 0]\n    run = [start, end] + [start + float(x) for x in d.loc[parts].cumsum()]\n    step = max(100, int(round(0.15 * (max(run) - min(run)), -2)))\n    return numeric_options(data, end - start, step=step, salt=\"q1\", ndigits=-2)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "20100085_6_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "units",
+      "scoring": "span",
+      "text": "Counting decreases as negative, how many units separate the highest and the lowest of the ten provincial changes from a year earlier to the most recent month shown?",
+      "stem": "Counting decreases as negative, how many units separate the highest and the lowest of the ten provincial changes from a year earlier to the most recent month shown?",
+      "options": null,
+      "code": "def _wide(data):\n    return data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n\n\ndef answer(data):\n    w = _wide(data).drop(index=\"Canada\")\n    d = w.iloc[:, -1] - w.iloc[:, 0]\n    return float(d.max() - d.min())\n\n\ndef span(data):\n    w = _wide(data)\n    parts = [\"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\", \"New Brunswick\", \"Quebec\",\n             \"Ontario\", \"Manitoba\", \"Saskatchewan\", \"Alberta\", \"British Columbia and the Territories\"]\n    start, end = float(w.loc[\"Canada\"].iloc[0]), float(w.loc[\"Canada\"].iloc[-1])\n    d = w.iloc[:, -1] - w.iloc[:, 0]\n    run = [start, end] + [start + float(x) for x in d.loc[parts].cumsum()]\n    return float(max(run) - min(run))\n"
+    },
+    {
+      "id": "20100085_6_q03",
+      "n": 3,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Counting B.C. & Territories as one province, how many of the ten provinces shown did not sell more new motor vehicles in the most recent month shown than a year earlier?",
+      "stem": "Counting B.C. & Territories as one province, how many of the ten provinces shown did not sell more new motor vehicles in the most recent month shown than a year earlier?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1).drop(index=\"Canada\")\n    d = w.iloc[:, -1] - w.iloc[:, 0]\n    if (d == 0).any():\n        return None\n    return float((d < 0).sum())\n"
+    },
+    {
+      "id": "20100085_6_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Ontario's sales had not changed from a year earlier and every other step stayed as drawn, would Canada's total in the most recent month shown be above {t:,.0f} units?",
+      "stem": "If Ontario's sales had not changed from a year earlier and every other step stayed as drawn, would Canada's total in the most recent month shown be above {t:,.0f} units?",
+      "options": null,
+      "code": "def _calc(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    parts = [\"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\", \"New Brunswick\", \"Quebec\",\n             \"Ontario\", \"Manitoba\", \"Saskatchewan\", \"Alberta\", \"British Columbia and the Territories\"]\n    start, end = float(w.loc[\"Canada\"].iloc[0]), float(w.loc[\"Canada\"].iloc[-1])\n    d = w.iloc[:, -1] - w.iloc[:, 0]\n    run = [start, end] + [start + float(x) for x in d.loc[parts].cumsum()]\n    return end - float(d[\"Ontario\"]), max(run) - min(run)\n\n\ndef fill(data):\n    v, s = _calc(data)\n    return {\"t\": round(v + s * choose(data, [-0.18, -0.1, 0.1, 0.18], salt=\"q4\"), -2)}\n\n\ndef answer(data):\n    v, _ = _calc(data)\n    return \"Yes\" if v > fill(data)[\"t\"] else \"No\"\n"
+    },
+    {
+      "id": "20100085_6_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of zero-emission vehicles sold in Quebec in the most recent month shown?",
+      "stem": "What was the number of zero-emission vehicles sold in Quebec in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "20100085_6_q06",
+      "n": 6,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which province's sales changed the most in size, whether up or down, between a year earlier and the most recent month shown?",
+      "stem": "Which province's sales changed the most in size, whether up or down, between a year earlier and the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1).drop(index=\"Canada\")\n    d = (w.iloc[:, -1] - w.iloc[:, 0]).abs().sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return d.index[0]\n"
+    },
+    {
+      "id": "20100085_6_q07",
+      "n": 7,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ordering the four places below by their change from a year earlier to the most recent month shown, from the largest increase down to the largest decrease, which one comes second?\nA) Quebec\nB) Ontario\nC) Alberta\nD) B.C. & Territories",
+      "stem": "Ordering the four places below by their change from a year earlier to the most recent month shown, from the largest increase down to the largest decrease, which one comes second?",
+      "options": {
+        "A": "Quebec",
+        "B": "Ontario",
+        "C": "Alberta",
+        "D": "B.C. & Territories"
+      },
+      "code": "def answer(data):\n    names = [\"Quebec\", \"Ontario\", \"Alberta\", \"British Columbia and the Territories\"]\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    d = (w.iloc[:, -1] - w.iloc[:, 0]).loc[names].sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1] or d.iloc[1] == d.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(d.index[1])]\n"
+    },
+    {
+      "id": "20100085_6_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the running total reached just after Quebec's step is higher than Canada's total in the most recent month shown.",
+      "stem": "True or false: the running total reached just after Quebec's step is higher than Canada's total in the most recent month shown.",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    first = [\"Newfoundland and Labrador\", \"Prince Edward Island\", \"Nova Scotia\", \"New Brunswick\", \"Quebec\"]\n    d = w.iloc[:, -1] - w.iloc[:, 0]\n    level = float(w.loc[\"Canada\"].iloc[0] + d.loc[first].sum())\n    end = float(w.loc[\"Canada\"].iloc[-1])\n    if level == end:\n        return None\n    return \"True\" if level > end else \"False\"\n"
+    },
+    {
+      "id": "20100085_6_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Adding up the sizes of all ten provincial changes from a year earlier to the most recent month shown, with increases and decreases both counted as positive, what percentage of that sum comes from Ontario?",
+      "stem": "Adding up the sizes of all ten provincial changes from a year earlier to the most recent month shown, with increases and decreases both counted as positive, what percentage of that sum comes from Ontario?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1).drop(index=\"Canada\")\n    d = (w.iloc[:, -1] - w.iloc[:, 0]).abs()\n    if d.sum() == 0:\n        return None\n    return float(d[\"Ontario\"] / d.sum() * 100)\n"
+    },
+    {
+      "id": "20100085_6_q10",
+      "n": 10,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Regardless of direction, which had the bigger change in vehicles sold from a year earlier to the most recent month shown: Alberta or B.C. & Territories?",
+      "stem": "Regardless of direction, which had the bigger change in vehicles sold from a year earlier to the most recent month shown: Alberta or B.C. & Territories?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    d = (w.iloc[:, -1] - w.iloc[:, 0]).abs()\n    a, b = d[\"Alberta\"], d[\"British Columbia and the Territories\"]\n    if a == b:\n        return None\n    return \"Alberta\" if a > b else \"B.C. & Territories\"\n"
+    }
+  ]
+}

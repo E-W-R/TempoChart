@@ -1,0 +1,49 @@
+{
+  "table_id": "10100132",
+  "created": "2026-11-23T23:41:36+00:00",
+  "slots": [
+    {
+      "chart_id": "10100132_3",
+      "table_id": "10100132",
+      "slot": 3,
+      "library": "altair",
+      "style": {
+        "theme": "vox"
+      },
+      "look_ideas": [
+        "put the legend outside the plotting area (top or right)",
+        "a subtitle stating the unit and the period range shown"
+      ]
+    }
+  ],
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 32000,
+    "output_config": {
+      "effort": "medium"
+    },
+    "betas": [
+      "server-side-fallback-2026-07-01"
+    ],
+    "fallbacks": "default",
+    "system_sha256": "0d4bd0f53ffab7114574463d1a228baec76e8bcbbec282850cb4915050ca1302",
+    "user": "The chart module for slot 3 failed TempoChart's checks.\n\n## Table\n\nTable 10100132: Fisher commodity price index, United States dollar terms, Bank of Canada, monthly\nFrequency: monthly\nDataFrame columns: REF_DATE, period_start, period_end, GEO, Commodity, UOM, SCALAR_FACTOR, VALUE\n  REF_DATE: StatCan period label (str); period_start/period_end: datetime64; VALUE: float\nUnits: Index, 1972=100\nEvery combination of the members below is available.\nHistory (current data): the table goes back about 54.8 years. Available series have 54.8-54.8 years of unbroken data up to the latest period (median 54.8, middle half 54.8-54.8). Older periods can have gaps or start later for some series; rows without a value are absent.\nEvery available series has a value in each of the last 12 published periods of every snapshot.\n\nDimension 'GEO' (1 members):\n  - Canada\n\nDimension 'Commodity' (7 members):\n  - Total, all commodities\n    - Total excluding energy\n    - Energy\n    - Metals and Minerals\n    - Agriculture\n    - Fish\n    - Forestry\n\n## Slot\n\nSlot 3: library **altair** (draw returns an alt.Chart or alt.LayerChart); style preset theme='vox'. Look ideas: put the legend outside the plotting area (top or right); a subtitle stating the unit and the period range shown.\n\n## Module\n\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"multi_line\"\nTIME_MODE = \"time_axis\"\n\nSER = [\"Total, all commodities\", \"Energy\", \"Total excluding energy\"]\n\n\ndef select(df):\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[\"Commodity\"].isin(SER)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    yearly = periods[periods.month == periods[-1].month]\n    full = (sel[sel[\"period_start\"].isin(yearly)].groupby(\"period_start\").size()\n            .reindex(yearly, fill_value=0).eq(len(SER)))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = yearly[gaps[-1] + 1:] if len(gaps) else yearly\n    return sel[sel[\"period_start\"].isin(since)].sort_values([\"Commodity\", \"period_start\"])\n\n\ndef draw(data):\n    d = data[[\"period_start\", \"Commodity\", \"VALUE\"]]\n    start, end = d[\"period_start\"].min(), d[\"period_start\"].max()\n    month = end.strftime(\"%B\")\n    title = f\"Commodity prices each {month}, US-dollar terms\"\n    subtitle = f\"Bank of Canada Fisher index, 1972=100 (log scale) · {start.year}–{end.year}\"\n    chart = alt.Chart(d).mark_line(point=alt.OverlayMarkDef(size=18), strokeWidth=2).encode(\n        x=alt.X(\"period_start:T\", title=None,\n                axis=alt.Axis(format=\"%Y\", tickCount=10, labelFontSize=11)),\n        y=alt.Y(\"VALUE:Q\", title=\"Index (1972=100)\",\n                scale=alt.Scale(type=\"log\"), axis=alt.Axis(format=\",.0f\", labelFontSize=11)),\n        color=alt.Color(\"Commodity:N\", sort=SER, title=None,\n                        scale=alt.Scale(domain=SER, range=[\"#222222\", \"#d95f02\", \"#1b9e77\"]),\n                        legend=alt.Legend(orient=\"top\", labelFontSize=12, symbolStrokeWidth=3)),\n    ).properties(title=alt.TitleParams(title, subtitle=subtitle, fontSize=16,\n                                       subtitleFontSize=11, anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"year (same month each year)\", \"y\": \"commodity price index\",\n            \"unit\": \"index, 1972=100\", \"encoding\": {\"color\": \"Commodity\"}}\n    return chart, spec\n```\n\n## What failed\n\n- time window differs between latest (1972-10..2026-10, 55 periods) and pre_cutoff (1972-02..2025-02, 54 periods): keep either the number of periods or the first period fixed\n\nFix the module so it passes for every snapshot of this table. Keep the chart idea and type unless the failure shows they can't work for this table. Reply with a single `<chart slot=\"3\">` block in the usual format.\n"
+  },
+  "response": {
+    "id": "4ee82f22-cabf-411b-a416-8022ebd5c4a7",
+    "request_id": null,
+    "backend": "cli",
+    "cli_version": "2.1.330 (Claude Code)",
+    "model": "claude-opus-5-5",
+    "stop_reason": "end_turn",
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1227,
+      "cache_creation_input_tokens": 2067,
+      "cache_read_input_tokens": 3931
+    },
+    "cost_usd": 0.041870199999999996,
+    "duration_ms": 10419,
+    "text": "<chart slot=\"3\">\n<idea>Total, energy and non-energy commodity price indexes on a log scale, taking the same month in each of the last 50 years. The latest point shows how far energy has moved from the rest of the basket compared with past decades.</idea>\n```python\nimport pandas as pd\nimport altair as alt\n\nCHART_TYPE = \"multi_line\"\nTIME_MODE = \"time_axis\"\n\nSER = [\"Total, all commodities\", \"Energy\", \"Total excluding energy\"]\nN_YEARS = 50\n\n\ndef select(df):\n    sel = df[df[\"GEO\"].eq(\"Canada\") & df[\"Commodity\"].isin(SER)]\n    periods = pd.Index(sorted(df[\"period_start\"].unique()))\n    yearly = periods[periods.month == periods[-1].month]\n    full = (sel[sel[\"period_start\"].isin(yearly)].groupby(\"period_start\").size()\n            .reindex(yearly, fill_value=0).eq(len(SER)))\n    gaps = (~full).to_numpy().nonzero()[0]\n    since = yearly[gaps[-1] + 1:] if len(gaps) else yearly\n    since = since[-N_YEARS:]\n    return sel[sel[\"period_start\"].isin(since)].sort_values([\"Commodity\", \"period_start\"])\n\n\ndef draw(data):\n    d = data[[\"period_start\", \"Commodity\", \"VALUE\"]]\n    start, end = d[\"period_start\"].min(), d[\"period_start\"].max()\n    month = end.strftime(\"%B\")\n    title = f\"Commodity prices each {month}, US-dollar terms\"\n    subtitle = (f\"Bank of Canada Fisher index, 1972=100 (log scale) · \"\n                f\"{start.strftime('%b %Y')}–{end.strftime('%b %Y')}\")\n    chart = alt.Chart(d).mark_line(point=alt.OverlayMarkDef(size=18), strokeWidth=2).encode(\n        x=alt.X(\"period_start:T\", title=None,\n                axis=alt.Axis(format=\"%Y\", tickCount=10, labelFontSize=11)),\n        y=alt.Y(\"VALUE:Q\", title=\"Index (1972=100)\",\n                scale=alt.Scale(type=\"log\"), axis=alt.Axis(format=\",.0f\", labelFontSize=11)),\n        color=alt.Color(\"Commodity:N\", sort=SER, title=None,\n                        scale=alt.Scale(domain=SER, range=[\"#222222\", \"#d95f02\", \"#1b9e77\"]),\n                        legend=alt.Legend(orient=\"top\", labelFontSize=12, symbolStrokeWidth=3)),\n    ).properties(title=alt.TitleParams(title, subtitle=subtitle, fontSize=16,\n                                       subtitleFontSize=11, anchor=\"start\"))\n    spec = {\"title\": title, \"x\": \"year (same month each year)\", \"y\": \"commodity price index\",\n            \"unit\": \"index, 1972=100\", \"encoding\": {\"color\": \"Commodity\"}}\n    return chart, spec\n```\n</chart>"
+  }
+}

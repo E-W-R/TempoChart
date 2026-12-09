@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100266_7",
+  "table_id": "18100266",
+  "chart_type": "dumbbell",
+  "time_mode": "two_period",
+  "chart_sha256": "7b7b757202a65df5e0b43ba04d7d077016d2349a8f68a2de29e8d2f939607160",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "conditional",
+    "not_applicable",
+    "rank",
+    "extreme_of_calculation",
+    "either_or",
+    "range",
+    "comparison",
+    "ratio",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100266_7_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many index points did the price index for \"Farm and garden machinery\" change from the earlier month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many index points did the price index for \"Farm and garden machinery\" change from the earlier month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "N = \"North American Product Classification System (NAPCS)\"\n\n\ndef _opts(data):\n    s = data[data[N].eq(\"Agricultural, lawn and garden machinery and equipment [331]\")].sort_values(\"period_start\")[\"VALUE\"]\n    step = max(2, int(round((data[\"VALUE\"].max() - data[\"VALUE\"].min()) * 0.07)))\n    return numeric_options(data, float(s.iloc[-1] - s.iloc[0]), step=step, salt=\"q1\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100266_7_q02",
+      "n": 2,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the product with the highest index in the most recent month shown fell by {d:,.0f} points from that level and all other products stayed the same, would it still be among the three highest?",
+      "stem": "If the product with the highest index in the most recent month shown fell by {d:,.0f} points from that level and all other products stayed the same, would it still be among the three highest?",
+      "options": null,
+      "code": "def _gap(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values(ascending=False)\n    return float(v.iloc[0] - v.iloc[3])\n\n\ndef fill(data):\n    g = _gap(data)\n    o = max(1.5, 0.07 * float(data[\"VALUE\"].max() - data[\"VALUE\"].min()))\n    options = [d for d in [round(g - o), round(g + o)] if d >= 1]\n    return {\"d\": choose(data, options, salt=\"q2\")}\n\n\ndef answer(data):\n    g, d = _gap(data), fill(data)[\"d\"]\n    if g == d:\n        return None\n    return \"Yes\" if d < g else \"No\"\n"
+    },
+    {
+      "id": "18100266_7_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the price index for aircraft parts and other aerospace equipment in the most recent month shown?",
+      "stem": "What was the price index for aircraft parts and other aerospace equipment in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100266_7_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the most recent month shown, which product has the sixth-highest price index?",
+      "stem": "Focusing on the most recent month shown, which product has the sixth-highest price index?",
+      "options": null,
+      "code": "N = \"North American Product Classification System (NAPCS)\"\n\n\ndef answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"].sort_values(ascending=False)\n    if v.iloc[5] == v.iloc[4] or v.iloc[5] == v.iloc[6]:\n        return None\n    return v.index[5]\n"
+    },
+    {
+      "id": "18100266_7_q05",
+      "n": 5,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Of these four products, which has the widest gap, in either direction, between its index in the earlier month and its index in the most recent month shown?\nA) Automotive glass, mirrors\nB) Boats, other transport equip.\nC) Boilers, tanks, valves, seals\nD) Buses, special vehicles",
+      "stem": "Of these four products, which has the widest gap, in either direction, between its index in the earlier month and its index in the most recent month shown?",
+      "options": {
+        "A": "Automotive glass, mirrors",
+        "B": "Boats, other transport equip.",
+        "C": "Boilers, tanks, valves, seals",
+        "D": "Buses, special vehicles"
+      },
+      "code": "N = \"North American Product Classification System (NAPCS)\"\n\n\ndef answer(data):\n    names = [\n        \"Automotive glass and automotive mirrors [41332]\",\n        \"Boats and other transportation equipment [442]\",\n        \"Boilers, metal tanks, industrial valves and seals [34531]\",\n        \"Buses and special-purpose vehicles [41212]\",\n    ]\n    w = data.pivot(index=N, columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    g = [abs(float(w.loc[n].iloc[-1] - w.loc[n].iloc[0])) for n in names]\n    top = sorted(g, reverse=True)\n    if top[0] == top[1]:\n        return None\n    return \"ABCD\"[g.index(top[0])]\n"
+    },
+    {
+      "id": "18100266_7_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Between the earlier month and the most recent month shown, which product's index moved further, regardless of direction: Aircraft or Ball and roller bearings?",
+      "stem": "Between the earlier month and the most recent month shown, which product's index moved further, regardless of direction: Aircraft or Ball and roller bearings?",
+      "options": null,
+      "code": "N = \"North American Product Classification System (NAPCS)\"\n\n\ndef answer(data):\n    w = data.pivot(index=N, columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    g = (w.iloc[:, -1] - w.iloc[:, 0]).abs()\n    a, b = g[\"Aircraft [421]\"], g[\"Ball and roller bearings [34513]\"]\n    if a == b:\n        return None\n    return \"Aircraft\" if a > b else \"Ball and roller bearings\"\n"
+    },
+    {
+      "id": "18100266_7_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "Looking only at the markers for the most recent month shown, how many index points lie between the highest and the lowest product?",
+      "stem": "Looking only at the markers for the most recent month shown, how many index points lie between the highest and the lowest product?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100266_7_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "How many index points separate Aircraft engines and Appliances in the most recent month shown?",
+      "stem": "How many index points separate Aircraft engines and Appliances in the most recent month shown?",
+      "options": null,
+      "code": "N = \"North American Product Classification System (NAPCS)\"\n\n\ndef answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(N)[\"VALUE\"]\n    return float(abs(v[\"Aircraft engines [43111]\"] - v[\"Appliances [382]\"]))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100266_7_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "In the most recent month shown, by what percentage does the second-highest product's index exceed the second-lowest product's index?",
+      "stem": "In the most recent month shown, by what percentage does the second-highest product's index exceed the second-lowest product's index?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values()\n    return float((v.iloc[-2] / v.iloc[1] - 1) * 100)\n"
+    },
+    {
+      "id": "18100266_7_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: neither Batteries and chargers nor Appliances had a higher price index in the most recent month shown than in the earlier month.",
+      "stem": "True or false: neither Batteries and chargers nor Appliances had a higher price index in the most recent month shown than in the earlier month.",
+      "options": null,
+      "code": "N = \"North American Product Classification System (NAPCS)\"\n\n\ndef answer(data):\n    w = data.pivot(index=N, columns=\"period_start\", values=\"VALUE\").sort_index(axis=1)\n    g = w.iloc[:, -1] - w.iloc[:, 0]\n    rose = [g[\"Batteries and battery chargers [47523]\"] > 0, g[\"Appliances [382]\"] > 0]\n    return \"False\" if any(rose) else \"True\"\n"
+    }
+  ]
+}

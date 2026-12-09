@@ -1,0 +1,162 @@
+{
+  "chart_id": "18100205_5",
+  "table_id": "18100205",
+  "chart_type": "box",
+  "time_mode": "latest_period",
+  "chart_sha256": "1a5209c993de5b02910406f844eecea48228eb8d708213194ca74a42a8617db9",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "ratio",
+    "extreme_of_calculation",
+    "range",
+    "negated",
+    "either_or",
+    "conditional",
+    "not_applicable",
+    "rank",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100205_5_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "For the \"Land only\" box plot, how many index points separate its upper whisker end from its lower whisker end?",
+      "stem": "For the \"Land only\" box plot, how many index points separate its upper whisker end from its lower whisker end?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.loc[data[\"New housing price indexes\"].eq(\"Land only\"), \"VALUE\"].to_numpy(dtype=float)\n    q1, q3 = np.percentile(v, [25, 75])\n    i = q3 - q1\n    inside = v[(v >= q1 - 1.5 * i) & (v <= q3 + 1.5 * i)]\n    return float(max(inside.max(), q3) - min(inside.min(), q1))\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "18100205_5_q02",
+      "n": 2,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Focusing on the \"House only\" box plot, the index at its upper whisker end is how many times the index at its lower whisker end?",
+      "stem": "Focusing on the \"House only\" box plot, the index at its upper whisker end is how many times the index at its lower whisker end?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.loc[data[\"New housing price indexes\"].eq(\"House only\"), \"VALUE\"].to_numpy(dtype=float)\n    q1, q3 = np.percentile(v, [25, 75])\n    i = q3 - q1\n    inside = v[(v >= q1 - 1.5 * i) & (v <= q3 + 1.5 * i)]\n    return float(max(inside.max(), q3) / min(inside.min(), q1))\n"
+    },
+    {
+      "id": "18100205_5_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Measuring each upper whisker from the upper quartile to the whisker's end, which of the three indexes in the chart has the longest upper whisker?",
+      "stem": "Measuring each upper whisker from the upper quartile to the whisker's end, which of the three indexes in the chart has the longest upper whisker?",
+      "options": null,
+      "code": "def answer(data):\n    r = {}\n    for k, g in data.groupby(\"New housing price indexes\"):\n        v = g[\"VALUE\"].to_numpy(dtype=float)\n        q1, q3 = np.percentile(v, [25, 75])\n        i = q3 - q1\n        inside = v[(v >= q1 - 1.5 * i) & (v <= q3 + 1.5 * i)]\n        r[k] = round(max(float(inside.max()), q3) - q3, 6)\n    s = pd.Series(r).sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1]:\n        return None\n    return s.index[0]\n"
+    },
+    {
+      "id": "18100205_5_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Approximately how many index points is the interquartile range (the box length) of the \"Total (house and land)\" index?\nA) {o0:.0f}\nB) {o1:.0f}\nC) {o2:.0f}\nD) {o3:.0f}",
+      "stem": "Approximately how many index points is the interquartile range (the box length) of the \"Total (house and land)\" index?",
+      "options": {
+        "A": "{o0:.0f}",
+        "B": "{o1:.0f}",
+        "C": "{o2:.0f}",
+        "D": "{o3:.0f}"
+      },
+      "code": "def _opts(data):\n    v = data.loc[data[\"New housing price indexes\"].eq(\"Total (house and land)\"), \"VALUE\"].to_numpy(dtype=float)\n    q1, q3 = np.percentile(v, [25, 75])\n    iqr = float(q3 - q1)\n    return numeric_options(data, iqr, step=max(1, round(iqr * 0.25)), salt=\"q4\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100205_5_q05",
+      "n": 5,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the upper quartile of the \"House only\" box is not above {t:,.0f} in the chart.",
+      "stem": "True or false: the upper quartile of the \"House only\" box is not above {t:,.0f} in the chart.",
+      "options": null,
+      "code": "def _q3(data):\n    v = data.loc[data[\"New housing price indexes\"].eq(\"House only\"), \"VALUE\"].to_numpy(dtype=float)\n    return float(np.percentile(v, 75))\n\n\ndef fill(data):\n    sp = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    f = choose(data, [-0.12, -0.07, 0.07, 0.12], salt=\"q5\")\n    return {\"t\": round(_q3(data) + f * sp)}\n\n\ndef answer(data):\n    return \"True\" if _q3(data) <= fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "18100205_5_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Within the \"Land only\" box, is the median line closer to the lower quartile or the upper quartile?",
+      "stem": "Within the \"Land only\" box, is the median line closer to the lower quartile or the upper quartile?",
+      "options": null,
+      "code": "def answer(data):\n    v = data.loc[data[\"New housing price indexes\"].eq(\"Land only\"), \"VALUE\"].to_numpy(dtype=float)\n    q1, m, q3 = np.percentile(v, [25, 50, 75])\n    a, b = round(m - q1, 6), round(q3 - m, 6)\n    if a == b:\n        return None\n    return \"the lower quartile\" if a < b else \"the upper quartile\"\n"
+    },
+    {
+      "id": "18100205_5_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "relative",
+      "text": "Considering only the index with the longest box (widest interquartile range) in the chart, what is its median value?",
+      "stem": "Considering only the index with the longest box (widest interquartile range) in the chart, what is its median value?",
+      "options": null,
+      "code": "def answer(data):\n    r = {}\n    for k, g in data.groupby(\"New housing price indexes\"):\n        q1, m, q3 = np.percentile(g[\"VALUE\"].to_numpy(dtype=float), [25, 50, 75])\n        r[k] = (round(q3 - q1, 6), float(m))\n    top = sorted(r.values(), reverse=True)\n    if top[0][0] == top[1][0]:\n        return None\n    return top[0][1]\n"
+    },
+    {
+      "id": "18100205_5_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the median index for condominium apartments across the urban areas in the chart?",
+      "stem": "What is the median index for condominium apartments across the urban areas in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100205_5_q09",
+      "n": 9,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranked by the distance from the lower whisker end to the upper whisker end, leaving outliers aside, which index comes second-widest in the chart?\nA) Total (house and land)\nB) House only\nC) Land only",
+      "stem": "Ranked by the distance from the lower whisker end to the upper whisker end, leaving outliers aside, which index comes second-widest in the chart?",
+      "options": {
+        "A": "Total (house and land)",
+        "B": "House only",
+        "C": "Land only"
+      },
+      "code": "def answer(data):\n    kinds = [\"Total (house and land)\", \"House only\", \"Land only\"]\n    r = {}\n    for k in kinds:\n        v = data.loc[data[\"New housing price indexes\"].eq(k), \"VALUE\"].to_numpy(dtype=float)\n        q1, q3 = np.percentile(v, [25, 75])\n        i = q3 - q1\n        inside = v[(v >= q1 - 1.5 * i) & (v <= q3 + 1.5 * i)]\n        r[k] = round(max(float(inside.max()), q3) - min(float(inside.min()), q1), 6)\n    s = pd.Series(r).sort_values(ascending=False)\n    if s.iloc[0] == s.iloc[1] or s.iloc[1] == s.iloc[2]:\n        return None\n    return \"ABC\"[kinds.index(s.index[1])]\n"
+    },
+    {
+      "id": "18100205_5_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Does the highest value plotted for \"Land only\", counting any outliers, exceed the upper whisker end of \"Total (house and land)\"?",
+      "stem": "Does the highest value plotted for \"Land only\", counting any outliers, exceed the upper whisker end of \"Total (house and land)\"?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[\"New housing price indexes\"]\n    land = float(data.loc[d.eq(\"Land only\"), \"VALUE\"].max())\n    v = data.loc[d.eq(\"Total (house and land)\"), \"VALUE\"].to_numpy(dtype=float)\n    q1, q3 = np.percentile(v, [25, 75])\n    i = q3 - q1\n    inside = v[(v >= q1 - 1.5 * i) & (v <= q3 + 1.5 * i)]\n    high = max(float(inside.max()), float(q3))\n    if round(land, 6) == round(high, 6):\n        return None\n    return \"Yes\" if land > high else \"No\"\n"
+    }
+  ]
+}

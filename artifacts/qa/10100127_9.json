@@ -1,0 +1,163 @@
+{
+  "chart_id": "10100127_9",
+  "table_id": "10100127",
+  "chart_type": "combo",
+  "time_mode": "time_axis",
+  "chart_sha256": "0490dd90de0de9bdad44911efd93758216616bee2ce06b135067f54df517ba92",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "trend",
+    "comparison",
+    "ratio",
+    "extreme_of_calculation",
+    "not_applicable",
+    "either_or",
+    "range",
+    "trend",
+    "negated",
+    "conditional"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100127_9_q01",
+      "n": 1,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many US$ millions did the IMF reserve position change from the first month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many US$ millions did the IMF reserve position change from the first month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"Type of reserve\"].eq(\"Reserve position in the International Monetary Fund (IMF)\")].sort_values(\"period_start\")[\"VALUE\"]\n    step = max(10, int(round(0.2 * float(s.max() - s.min()), -1)))\n    return numeric_options(data, float(s.iloc[-1] - s.iloc[0]), step=step, salt=\"q1\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o + 0.0 for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100127_9_q02",
+      "n": 2,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: US-dollar currency holdings were above {t:,.0f} US$ millions in the most recent month shown.",
+      "stem": "True or false: US-dollar currency holdings were above {t:,.0f} US$ millions in the most recent month shown.",
+      "options": null,
+      "code": "def _latest(data):\n    s = data[data[\"Type of reserve\"].eq(\"Convertible foreign currencies, United States dollars\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1])\n\n\ndef fill(data):\n    f = choose(data, [0.9, 0.94, 1.06, 1.1], salt=\"q2\")\n    return {\"t\": round(_latest(data) * f, -2)}\n\n\ndef answer(data):\n    return \"True\" if _latest(data) > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "10100127_9_q03",
+      "n": 3,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Expressed as a percentage of their level in the first month shown, how large were US-dollar currency holdings in the most recent month?",
+      "stem": "Expressed as a percentage of their level in the first month shown, how large were US-dollar currency holdings in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Type of reserve\"].eq(\"Convertible foreign currencies, United States dollars\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float(s.iloc[-1] / s.iloc[0] * 100)\n"
+    },
+    {
+      "id": "10100127_9_q04",
+      "n": 4,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on the window from the first month shown to the most recent one, in which month did the IMF reserve position differ most, in either direction, from its value in the month before?",
+      "stem": "Focusing on the window from the first month shown to the most recent one, in which month did the IMF reserve position differ most, in either direction, from its value in the month before?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Type of reserve\"].eq(\"Reserve position in the International Monetary Fund (IMF)\")].set_index(\"period_start\")[\"VALUE\"].sort_index()\n    d = s.diff().abs().dropna().sort_values(ascending=False)\n    if d.iloc[0] == d.iloc[1]:\n        return None\n    return pd.Timestamp(d.index[0])\n"
+    },
+    {
+      "id": "10100127_9_q05",
+      "n": 5,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of Canada's gold reserves in the most recent month shown?",
+      "stem": "What was the value of Canada's gold reserves in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100127_9_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering all the months shown up to and including the most recent one, is the most recent level of US-dollar currency holdings closer to the highest bar or the lowest bar?",
+      "stem": "Considering all the months shown up to and including the most recent one, is the most recent level of US-dollar currency holdings closer to the highest bar or the lowest bar?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Type of reserve\"].eq(\"Convertible foreign currencies, United States dollars\")].sort_values(\"period_start\")[\"VALUE\"]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"the highest bar\" if up < down else \"the lowest bar\"\n"
+    },
+    {
+      "id": "10100127_9_q07",
+      "n": 7,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "US$ millions",
+      "scoring": "span",
+      "text": "Over the last 12 months shown, including the most recent, how far apart were the highest and lowest values of the IMF reserve position, in US$ millions?",
+      "stem": "Over the last 12 months shown, including the most recent, how far apart were the highest and lowest values of the IMF reserve position, in US$ millions?",
+      "options": null,
+      "code": "def _line(data):\n    return data[data[\"Type of reserve\"].eq(\"Reserve position in the International Monetary Fund (IMF)\")].sort_values(\"period_start\")[\"VALUE\"]\n\n\ndef answer(data):\n    s = _line(data).iloc[-12:]\n    return float(s.max() - s.min())\n\n\ndef span(data):\n    s = _line(data)\n    return float(s.max() - s.min())\n"
+    },
+    {
+      "id": "10100127_9_q08",
+      "n": 8,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with three months earlier, which of the two series stood at a higher level of its own in the most recent month shown?\nA) Both US-dollar currency holdings and the IMF reserve position\nB) Only US-dollar currency holdings\nC) Only the IMF reserve position\nD) Neither of them",
+      "stem": "Compared with three months earlier, which of the two series stood at a higher level of its own in the most recent month shown?",
+      "options": {
+        "A": "Both US-dollar currency holdings and the IMF reserve position",
+        "B": "Only US-dollar currency holdings",
+        "C": "Only the IMF reserve position",
+        "D": "Neither of them"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"Type of reserve\", values=\"VALUE\").sort_index()\n    d = w.iloc[-1] - w.iloc[-4]\n    b = d[\"Convertible foreign currencies, United States dollars\"]\n    l = d[\"Reserve position in the International Monetary Fund (IMF)\"]\n    if b == 0 or l == 0:\n        return None\n    if b > 0 and l > 0:\n        return \"A\"\n    if b > 0:\n        return \"B\"\n    return \"C\" if l > 0 else \"D\"\n"
+    },
+    {
+      "id": "10100127_9_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "months",
+      "scoring": "relative",
+      "text": "How many of the earlier months shown had US-dollar currency holdings that did not exceed their level in the most recent month?",
+      "stem": "How many of the earlier months shown had US-dollar currency holdings that did not exceed their level in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Type of reserve\"].eq(\"Convertible foreign currencies, United States dollars\")].sort_values(\"period_start\")[\"VALUE\"]\n    return float((s.iloc[:-1] <= s.iloc[-1]).sum())\n"
+    },
+    {
+      "id": "10100127_9_q10",
+      "n": 10,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the IMF reserve position rose by {d:,.0f} US$ millions from its most recent level, would it be above its highest value in all the earlier months shown?",
+      "stem": "If the IMF reserve position rose by {d:,.0f} US$ millions from its most recent level, would it be above its highest value in all the earlier months shown?",
+      "options": null,
+      "code": "def _line(data):\n    return data[data[\"Type of reserve\"].eq(\"Reserve position in the International Monetary Fund (IMF)\")].sort_values(\"period_start\")[\"VALUE\"]\n\n\ndef fill(data):\n    s = _line(data)\n    r = float(s.max() - s.min())\n    g = float(s.iloc[:-1].max() - s.iloc[-1])\n    opts = [x for x in (g - 0.2 * r, g + 0.2 * r) if x >= 0.05 * r]\n    if not opts:\n        opts = [0.2 * r]\n    return {\"d\": max(10, int(round(choose(data, opts, salt=\"q10\"), -1)))}\n\n\ndef answer(data):\n    s = _line(data)\n    v = s.iloc[-1] + fill(data)[\"d\"]\n    m = s.iloc[:-1].max()\n    if v == m:\n        return None\n    return \"Yes\" if v > m else \"No\"\n"
+    }
+  ]
+}

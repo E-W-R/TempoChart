@@ -1,0 +1,163 @@
+{
+  "chart_id": "23100312_8",
+  "table_id": "23100312",
+  "chart_type": "dumbbell",
+  "time_mode": "two_period",
+  "chart_sha256": "e779bfc538293dad5580df1e54fd9112ea992ae4f51b5a455c9417daf327df06",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "not_applicable",
+    "extreme_of_calculation",
+    "conditional",
+    "range",
+    "ratio",
+    "either_or",
+    "trend",
+    "negated",
+    "comparison",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "23100312_8_q01",
+      "n": 1,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the number of transborder sector passengers screened at Vancouver in the most recent month shown?",
+      "stem": "What was the number of transborder sector passengers screened at Vancouver in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "23100312_8_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which airport has the highest ratio of its most recent passenger count to its count in the earlier month shown?",
+      "stem": "Which airport has the highest ratio of its most recent passenger count to its count in the earlier month shown?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    r = (w[w.columns.max()] / w[w.columns.min()]).sort_values(ascending=False)\n    if r.iloc[0] == r.iloc[1]:\n        return None\n    return r.index[0]\n"
+    },
+    {
+      "id": "23100312_8_q03",
+      "n": 3,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Edmonton's passenger count rose by {p:.0f}% from its level in the most recent month shown while Calgary's stayed the same, would Edmonton's exceed Calgary's?",
+      "stem": "If Edmonton's passenger count rose by {p:.0f}% from its level in the most recent month shown while Calgary's stayed the same, would Edmonton's exceed Calgary's?",
+      "options": null,
+      "code": "def _pair(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return v[\"Edmonton International, Alberta\"], v[\"Calgary International, Alberta\"]\n\n\ndef fill(data):\n    e, c = _pair(data)\n    f = choose(data, [0.75, 0.83, 1.2, 1.35], salt=\"q3\")\n    return {\"p\": round((f * c / e - 1) * 100)}\n\n\ndef answer(data):\n    e, c = _pair(data)\n    p = fill(data)[\"p\"]\n    if p <= 0:\n        return None\n    return \"Yes\" if e * (1 + p / 100) > c else \"No\"\n"
+    },
+    {
+      "id": "23100312_8_q04",
+      "n": 4,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Across the eight airports, about how many thousand passengers separate the highest and lowest counts in the most recent month shown?\nA) {o0:,.0f} thousand\nB) {o1:,.0f} thousand\nC) {o2:,.0f} thousand\nD) {o3:,.0f} thousand",
+      "stem": "Across the eight airports, about how many thousand passengers separate the highest and lowest counts in the most recent month shown?",
+      "options": {
+        "A": "{o0:,.0f} thousand",
+        "B": "{o1:,.0f} thousand",
+        "C": "{o2:,.0f} thousand",
+        "D": "{o3:,.0f} thousand"
+      },
+      "code": "def _opts(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1000\n    d = float(v.max() - v.min())\n    step = max(10, int(round(d * 0.2 / 10)) * 10)\n    return numeric_options(data, d, step=step, salt=\"q4\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "23100312_8_q05",
+      "n": 5,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month shown, Toronto Pearson's passenger count was how many times Vancouver's?",
+      "stem": "In the most recent month shown, Toronto Pearson's passenger count was how many times Vancouver's?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"Toronto/Lester B Pearson International, Ontario\"] / v[\"Vancouver International, British Columbia\"])\n"
+    },
+    {
+      "id": "23100312_8_q06",
+      "n": 6,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing each airport's most recent dot with its earlier one, which has the higher ratio of most recent to earlier passengers: Ottawa or Halifax Stanfield?",
+      "stem": "Comparing each airport's most recent dot with its earlier one, which has the higher ratio of most recent to earlier passengers: Ottawa or Halifax Stanfield?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    r = w[w.columns.max()] / w[w.columns.min()]\n    o = r[\"Ottawa/Macdonald-Cartier International, Ontario\"]\n    h = r[\"Halifax/Robert L Stanfield International, Nova Scotia\"]\n    if o == h:\n        return None\n    return \"Ottawa\" if o > h else \"Halifax Stanfield\"\n"
+    },
+    {
+      "id": "23100312_8_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: between the earlier month and the most recent month shown, Calgary's passenger count moved to a level that is more than {p:,.0f}% of its earlier level.",
+      "stem": "True or false: between the earlier month and the most recent month shown, Calgary's passenger count moved to a level that is more than {p:,.0f}% of its earlier level.",
+      "options": null,
+      "code": "def _ratio(data):\n    s = data[data[\"GEO\"].eq(\"Calgary International, Alberta\")].sort_values(\"period_start\")[\"VALUE\"]\n    return s.iloc[-1] / s.iloc[0]\n\n\ndef fill(data):\n    f = choose(data, [0.8, 0.85, 1.18, 1.25], salt=\"q7\")\n    return {\"p\": round(_ratio(data) * f * 100)}\n\n\ndef answer(data):\n    return \"True\" if _ratio(data) * 100 > fill(data)[\"p\"] else \"False\"\n"
+    },
+    {
+      "id": "23100312_8_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "airports",
+      "scoring": "relative",
+      "text": "How many of the eight airports did not reach half of the busiest airport's passenger count in the most recent month shown?",
+      "stem": "How many of the eight airports did not reach half of the busiest airport's passenger count in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v < v.max() / 2).sum())\n"
+    },
+    {
+      "id": "23100312_8_q09",
+      "n": 9,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "numeric",
+      "unit": "thousands of passengers",
+      "scoring": "span",
+      "text": "Focusing on the most recent month shown, what is the absolute difference, in thousands of passengers, between Montréal Trudeau and Edmonton?",
+      "stem": "Focusing on the most recent month shown, what is the absolute difference, in thousands of passengers, between Montréal Trudeau and Edmonton?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"] / 1000\n    return float(abs(v[\"Montréal/Pierre Elliott Trudeau International, Quebec\"] - v[\"Edmonton International, Alberta\"]))\n\n\ndef span(data):\n    return float((data[\"VALUE\"].max() - data[\"VALUE\"].min()) / 1000)\n"
+    },
+    {
+      "id": "23100312_8_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Suppose the eight airports are ordered by percentage change in passengers from the earlier month to the most recent month shown, starting with the greatest increase. Where does Winnipeg rank?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth\nD) Seventh or eighth",
+      "stem": "Suppose the eight airports are ordered by percentage change in passengers from the earlier month to the most recent month shown, starting with the greatest increase. Where does Winnipeg rank?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth",
+        "D": "Seventh or eighth"
+      },
+      "code": "def answer(data):\n    w = data.pivot(index=\"GEO\", columns=\"period_start\", values=\"VALUE\")\n    r = w[w.columns.max()] / w[w.columns.min()]\n    x = r[\"Winnipeg/James Armstrong Richardson International, Manitoba\"]\n    if (r == x).sum() > 1:\n        return None\n    return \"ABCD\"[int((r > x).sum()) // 2]\n"
+    }
+  ]
+}

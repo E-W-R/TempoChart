@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100065_1",
+  "table_id": "14100065",
+  "chart_type": "bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "0d072cb9dc30a6866257eb5a498be4b5785b73a3bc9cdc8e09e004da13cf9301",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "negated",
+    "comparison",
+    "conditional",
+    "rank",
+    "negated",
+    "ratio",
+    "range",
+    "not_applicable",
+    "extreme_of_calculation"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100065_1_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the gap between the highest and third-highest bars in the chart larger or smaller than the gap between the third-lowest and lowest bars?",
+      "stem": "Is the gap between the highest and third-highest bars in the chart larger or smaller than the gap between the third-lowest and lowest bars?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False).to_numpy()\n    top = round(v[0] - v[2], 4)\n    bottom = round(v[-3] - v[-1], 4)\n    if top == bottom:\n        return None\n    return \"larger\" if top > bottom else \"smaller\"\n"
+    },
+    {
+      "id": "14100065_1_q02",
+      "n": 2,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: no province in the chart has a median hourly wage below ${t:,.0f}.",
+      "stem": "True or false: no province in the chart has a median hourly wage below ${t:,.0f}.",
+      "options": null,
+      "code": "def fill(data):\n    m = round(data[\"VALUE\"].min())\n    return {\"t\": choose(data, [m - 1, m + 1], salt=\"q2\")}\n\n\ndef answer(data):\n    return \"False\" if (data[\"VALUE\"] < fill(data)[\"t\"]).any() else \"True\"\n"
+    },
+    {
+      "id": "14100065_1_q03",
+      "n": 3,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "To the nearest dollar, how much higher is the median hourly wage in Alberta than in New Brunswick in the month shown?\nA) ${o0:,.0f}\nB) ${o1:,.0f}\nC) ${o2:,.0f}\nD) ${o3:,.0f}",
+      "stem": "To the nearest dollar, how much higher is the median hourly wage in Alberta than in New Brunswick in the month shown?",
+      "options": {
+        "A": "${o0:,.0f}",
+        "B": "${o1:,.0f}",
+        "C": "${o2:,.0f}",
+        "D": "${o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return numeric_options(data, s[\"Alberta\"] - s[\"New Brunswick\"], step=1, salt=\"q3\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_1_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If Quebec's median hourly wage fell by ${d:,.0f} from the level in the chart, would it still be above Nova Scotia's?",
+      "stem": "If Quebec's median hourly wage fell by ${d:,.0f} from the level in the chart, would it still be above Nova Scotia's?",
+      "options": null,
+      "code": "def fill(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    g = round(s[\"Quebec\"] - s[\"Nova Scotia\"])\n    return {\"d\": max(1, choose(data, [g - 1, g + 1], salt=\"q4\"))}\n\n\ndef answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return \"Yes\" if s[\"Quebec\"] - fill(data)[\"d\"] > s[\"Nova Scotia\"] else \"No\"\n"
+    },
+    {
+      "id": "14100065_1_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the provinces shown have a higher median hourly wage than Saskatchewan?",
+      "stem": "How many of the provinces shown have a higher median hourly wage than Saskatchewan?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return float((s > s[\"Saskatchewan\"]).sum())\n"
+    },
+    {
+      "id": "14100065_1_q06",
+      "n": 6,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "Taking the longest bar as the benchmark, how many provinces in the chart did not reach 90% of its median hourly wage?",
+      "stem": "Taking the longest bar as the benchmark, how many provinces in the chart did not reach 90% of its median hourly wage?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    return float((v < 0.9 * v.max()).sum())\n"
+    },
+    {
+      "id": "14100065_1_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Compared with Prince Edward Island, by about what percentage is British Columbia's median hourly wage higher in the chart?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "Compared with Prince Edward Island, by about what percentage is British Columbia's median hourly wage higher in the chart?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _opts(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    pct = (s[\"British Columbia\"] / s[\"Prince Edward Island\"] - 1) * 100\n    return numeric_options(data, pct, step=4, salt=\"q7\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_1_q08",
+      "n": 8,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars per hour",
+      "scoring": "span",
+      "text": "Across the ten provinces shown, how many dollars per hour separate the highest median wage from the lowest?",
+      "stem": "Across the ten provinces shown, how many dollars per hour separate the highest median wage from the lowest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "14100065_1_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the median hourly wage of union-covered employees in Ontario in the month shown?",
+      "stem": "What is the median hourly wage of union-covered employees in Ontario in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100065_1_q10",
+      "n": 10,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Moving down the chart from the top bar, which province's median hourly wage shows the largest drop from the bar directly above it?",
+      "stem": "Moving down the chart from the top bar, which province's median hourly wage shows the largest drop from the bar directly above it?",
+      "options": null,
+      "code": "def answer(data):\n    d = data.sort_values(\"VALUE\", ascending=False)\n    drops = (-d.set_index(\"GEO\")[\"VALUE\"].diff()).dropna().round(4)\n    if (drops == drops.max()).sum() != 1:\n        return None\n    return drops.idxmax()\n"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+- The chart shows **shares only**: no value axis and no numbers. Every answer must follow from areas: shares of the whole or of a group (percent), ratios between rectangles (times), ranks, counts, sums of shares, and hypothetical changes as shares. Never ask for an amount in dollars, persons or other units; an amount is what a `not_applicable` question can ask for. Answers and filled numbers must not change if every value were multiplied by the same factor.
+- Estimating areas is imprecise: ask for shares and ratios of clearly visible rectangles, and keep options well apart.
+- Use only the rectangles drawn (`data` after `draw`'s own filtering, if any), and for two levels both the groups and the members within a group.
+- A difference of shares is in percentage points, with `scoring="span"` and `span(data)` equal to the largest share in percent.
+- Ideas: what percentage of the total do the two largest take up together; which group's largest member holds the biggest share of its group; how many rectangles are each less than half the size of the largest; leaving out the largest, what share of the rest is the second largest.

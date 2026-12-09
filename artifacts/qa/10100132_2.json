@@ -1,0 +1,162 @@
+{
+  "chart_id": "10100132_2",
+  "table_id": "10100132",
+  "chart_type": "grouped_bar",
+  "time_mode": "time_axis",
+  "chart_sha256": "88d3df30df53cca5b7425d6497aa218411191bdeee5f136994e76cfe4fc15c1c",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "rank",
+    "extreme_of_calculation",
+    "conditional",
+    "either_or",
+    "comparison",
+    "trend",
+    "negated",
+    "not_applicable",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "10100132_2_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "index points",
+      "scoring": "span",
+      "text": "What is the difference between the tallest and the shortest bar in the most recent month shown?",
+      "stem": "What is the difference between the tallest and the shortest bar in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "10100132_2_q02",
+      "n": 2,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the highest, where does the most recent month's Forestry bar rank among the six Forestry bars shown?\nA) First or second\nB) Third or fourth\nC) Fifth or sixth",
+      "stem": "Counting from the highest, where does the most recent month's Forestry bar rank among the six Forestry bars shown?",
+      "options": {
+        "A": "First or second",
+        "B": "Third or fourth",
+        "C": "Fifth or sixth"
+      },
+      "code": "def answer(data):\n    s = data[data[\"Commodity\"].eq(\"Forestry\")].sort_values(\"period_start\")[\"VALUE\"]\n    if len(s) != 6 or (s.iloc[:-1] == s.iloc[-1]).any():\n        return None\n    r = int((s > s.iloc[-1]).sum())\n    return \"ABC\"[r // 2]\n"
+    },
+    {
+      "id": "10100132_2_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which index had the largest percentage change, whether up or down, from the first month shown to the most recent one?",
+      "stem": "Which index had the largest percentage change, whether up or down, from the first month shown to the most recent one?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    c = (p.iloc[-1] / p.iloc[0] - 1).abs().sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1]:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "10100132_2_q04",
+      "n": 4,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Take the Agriculture and Forestry bars in the most recent month shown. If the shorter of the two rose by {p:.0f}%, would it be taller than the other one is now?",
+      "stem": "Take the Agriculture and Forestry bars in the most recent month shown. If the shorter of the two rose by {p:.0f}%, would it be taller than the other one is now?",
+      "options": null,
+      "code": "def _pair(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    return sorted([d[\"Agriculture\"], d[\"Forestry\"]])\n\n\ndef fill(data):\n    lo, hi = _pair(data)\n    g = (hi / lo - 1) * 100\n    return {\"p\": max(1, round(g * choose(data, [0.6, 0.75, 1.25, 1.4], salt=\"q4\")))}\n\n\ndef answer(data):\n    lo, hi = _pair(data)\n    if lo == hi:\n        return None\n    return \"Yes\" if lo * (1 + fill(data)[\"p\"] / 100) > hi else \"No\"\n"
+    },
+    {
+      "id": "10100132_2_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering the six months shown up to the most recent one, is the most recent Agriculture index closer to its highest value or its lowest value?",
+      "stem": "Considering the six months shown up to the most recent one, is the most recent Agriculture index closer to its highest value or its lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    s = data[data[\"Commodity\"].eq(\"Agriculture\")].sort_values(\"period_start\")[\"VALUE\"]\n    up = s.max() - s.iloc[-1]\n    down = s.iloc[-1] - s.min()\n    if up == down:\n        return None\n    return \"its highest value\" if up < down else \"its lowest value\"\n"
+    },
+    {
+      "id": "10100132_2_q06",
+      "n": 6,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "About how many index points separated the Metals and Minerals bar from the Forestry bar in the most recent month shown?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "About how many index points separated the Metals and Minerals bar from the Forestry bar in the most recent month shown?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    gap = abs(d[\"Metals and Minerals\"] - d[\"Forestry\"])\n    step = max(20, int(round(data[\"VALUE\"].max() * 0.06, -1)))\n    return numeric_options(data, gap, step=step, salt=\"q6\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "10100132_2_q07",
+      "n": 7,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "numeric",
+      "unit": "increases",
+      "scoring": "relative",
+      "text": "Following the Metals and Minerals bars and the Forestry bars from the first month shown to the most recent one, how many month-to-month increases were there in total across the two indexes?",
+      "stem": "Following the Metals and Minerals bars and the Forestry bars from the first month shown to the most recent one, how many month-to-month increases were there in total across the two indexes?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    d = p[[\"Metals and Minerals\", \"Forestry\"]].diff().iloc[1:]\n    return float((d > 0).sum().sum())\n"
+    },
+    {
+      "id": "10100132_2_q08",
+      "n": 8,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "Is it true that none of the three indexes was lower in the most recent month shown than in the previous month?",
+      "stem": "Is it true that none of the three indexes was lower in the most recent month shown than in the previous month?",
+      "options": null,
+      "code": "def answer(data):\n    p = data.pivot(index=\"period_start\", columns=\"Commodity\", values=\"VALUE\").sort_index()\n    return \"Yes\" if (p.iloc[-1] >= p.iloc[-2]).all() else \"No\"\n"
+    },
+    {
+      "id": "10100132_2_q09",
+      "n": 9,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the value of the Fish index in the most recent month shown?",
+      "stem": "What was the value of the Fish index in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "10100132_2_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "If the three bars for the most recent month shown were added together, what percentage of their sum would the Forestry bar make up?",
+      "stem": "If the three bars for the most recent month shown were added together, what percentage of their sum would the Forestry bar make up?",
+      "options": null,
+      "code": "def answer(data):\n    d = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"Commodity\")[\"VALUE\"]\n    return float(d[\"Forestry\"] / d.sum() * 100)\n"
+    }
+  ]
+}

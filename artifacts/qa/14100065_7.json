@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100065_7",
+  "table_id": "14100065",
+  "chart_type": "radar",
+  "time_mode": "two_period",
+  "chart_sha256": "89c43866207a7922c517dc5c4d6bdf2f111788425c5157d3a4374de82ede25b2",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "conditional",
+    "range",
+    "extreme_of_calculation",
+    "either_or",
+    "rank",
+    "trend",
+    "negated",
+    "not_applicable",
+    "ratio",
+    "comparison"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100065_7_q01",
+      "n": 1,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the wage in the lowest-paying province in the most recent month shown were ${d:,.0f} higher, would it be above the third-highest provincial wage of that month?",
+      "stem": "If the wage in the lowest-paying province in the most recent month shown were ${d:,.0f} higher, would it be above the third-highest provincial wage of that month?",
+      "options": null,
+      "code": "def _vals(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"].sort_values(ascending=False)\n    return float(v.iloc[2]), float(v.iloc[-1])\n\n\ndef fill(data):\n    third, low = _vals(data)\n    r = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    d = third - low + choose(data, [-0.18, -0.1, 0.1, 0.18], salt=\"q1\") * r\n    return {\"d\": max(round(d), 1)}\n\n\ndef answer(data):\n    third, low = _vals(data)\n    return \"Yes\" if low + fill(data)[\"d\"] > third else \"No\"\n"
+    },
+    {
+      "id": "14100065_7_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "dollars per week",
+      "scoring": "span",
+      "text": "What is the spread, in dollars per week, between the highest and lowest provincial wages on the polygon for the most recent month shown?",
+      "stem": "What is the spread, in dollars per week, between the highest and lowest provincial wages on the polygon for the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100065_7_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Comparing the two polygons spoke by spoke, which province had the largest dollar increase in its wage from the earlier month shown to the most recent month?",
+      "stem": "Comparing the two polygons spoke by spoke, which province had the largest dollar increase in its wage from the earlier month shown to the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    w = data.pivot(index=\"period_start\", columns=\"GEO\", values=\"VALUE\").sort_index()\n    c = (w.iloc[-1] - w.iloc[0]).sort_values(ascending=False)\n    if c.iloc[0] == c.iloc[1] or c.iloc[0] <= 0:\n        return None\n    return c.index[0]\n"
+    },
+    {
+      "id": "14100065_7_q04",
+      "n": 4,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Among the ten provinces in the most recent month shown, is Manitoba's wage closer to the highest value or the lowest value?",
+      "stem": "Among the ten provinces in the most recent month shown, is Manitoba's wage closer to the highest value or the lowest value?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    up = v.max() - v[\"Manitoba\"]\n    down = v[\"Manitoba\"] - v.min()\n    if up == down:\n        return None\n    return \"the highest value\" if up < down else \"the lowest value\"\n"
+    },
+    {
+      "id": "14100065_7_q05",
+      "n": 5,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Considering only the four provinces listed below, which one ranks second from the top by wage in the most recent month shown?\nA) Newfoundland & Labrador\nB) Nova Scotia\nC) New Brunswick\nD) Quebec",
+      "stem": "Considering only the four provinces listed below, which one ranks second from the top by wage in the most recent month shown?",
+      "options": {
+        "A": "Newfoundland & Labrador",
+        "B": "Nova Scotia",
+        "C": "New Brunswick",
+        "D": "Quebec"
+      },
+      "code": "def answer(data):\n    names = [\"Newfoundland and Labrador\", \"Nova Scotia\", \"New Brunswick\", \"Quebec\"]\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    s = v[names].sort_values(ascending=False)\n    if s.iloc[1] == s.iloc[0] or s.iloc[1] == s.iloc[2]:\n        return None\n    return \"ABCD\"[names.index(s.index[1])]\n"
+    },
+    {
+      "id": "14100065_7_q06",
+      "n": 6,
+      "planned_type": "trend",
+      "question_type": "trend",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "By about how many dollars per week did Ontario's wage change from the earlier month shown to the most recent month?\nA) {o0:+,.0f}\nB) {o1:+,.0f}\nC) {o2:+,.0f}\nD) {o3:+,.0f}",
+      "stem": "By about how many dollars per week did Ontario's wage change from the earlier month shown to the most recent month?",
+      "options": {
+        "A": "{o0:+,.0f}",
+        "B": "{o1:+,.0f}",
+        "C": "{o2:+,.0f}",
+        "D": "{o3:+,.0f}"
+      },
+      "code": "def _opts(data):\n    s = data[data[\"GEO\"].eq(\"Ontario\")].sort_values(\"period_start\")[\"VALUE\"]\n    r = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    step = max(20, int(round(r * 0.1, -1)))\n    return numeric_options(data, float(s.iloc[-1] - s.iloc[0]), step=step, salt=\"q6\")\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "14100065_7_q07",
+      "n": 7,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "provinces",
+      "scoring": "relative",
+      "text": "How many of the ten provinces did not have a wage above the simple average of all ten provinces' wages in the most recent month shown?",
+      "stem": "How many of the ten provinces did not have a wage above the simple average of all ten provinces' wages in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"]\n    return float((v <= v.mean()).sum())\n"
+    },
+    {
+      "id": "14100065_7_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the median weekly wage of permanent employees in Alberta in the most recent month shown?",
+      "stem": "What was the median weekly wage of permanent employees in Alberta in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100065_7_q09",
+      "n": 9,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "Focusing on the most recent month shown, British Columbia's wage is how many times Prince Edward Island's?",
+      "stem": "Focusing on the most recent month shown, British Columbia's wage is how many times Prince Edward Island's?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"British Columbia\"] / v[\"Prince Edward Island\"])\n"
+    },
+    {
+      "id": "14100065_7_q10",
+      "n": 10,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Saskatchewan's median weekly wage for temporary employees was higher than ${t:,.0f} in the most recent month shown.",
+      "stem": "True or false: Saskatchewan's median weekly wage for temporary employees was higher than ${t:,.0f} in the most recent month shown.",
+      "options": null,
+      "code": "def _v(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(v[\"Saskatchewan\"])\n\n\ndef fill(data):\n    r = float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n    return {\"t\": round(_v(data) + choose(data, [-0.16, -0.09, 0.09, 0.16], salt=\"q10\") * r)}\n\n\ndef answer(data):\n    return \"True\" if _v(data) > fill(data)[\"t\"] else \"False\"\n"
+    }
+  ]
+}

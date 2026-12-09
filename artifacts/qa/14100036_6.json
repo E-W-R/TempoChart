@@ -1,0 +1,163 @@
+{
+  "chart_id": "14100036_6",
+  "table_id": "14100036",
+  "chart_type": "dumbbell",
+  "time_mode": "latest_period",
+  "chart_sha256": "793109750ac693520ac79555ead7e1b4de439e3101694aad4f2bacf80ea03827",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "either_or",
+    "either_or",
+    "extreme_of_calculation",
+    "comparison",
+    "range",
+    "conditional",
+    "ratio",
+    "not_applicable",
+    "negated",
+    "rank"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "14100036_6_q01",
+      "n": 1,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which has the wider gap between its Men+ and Women+ dots in the chart: Manufacturing or Transportation & warehousing?",
+      "stem": "Which has the wider gap between its Men+ and Women+ dots in the chart: Manufacturing or Transportation & warehousing?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    w = data.pivot(index=n, columns=\"Gender\", values=\"VALUE\")\n    g = (w[\"Men+\"] - w[\"Women+\"]).abs().round(4)\n    a, b = g[\"Manufacturing [31-33]\"], g[\"Transportation and warehousing [48-49]\"]\n    if a == b:\n        return None\n    return \"Manufacturing\" if a > b else \"Transportation & warehousing\"\n"
+    },
+    {
+      "id": "14100036_6_q02",
+      "n": 2,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking only at the Women+ dots, were average weekly hours higher in Education or in Professional & technical?",
+      "stem": "Looking only at the Women+ dots, were average weekly hours higher in Education or in Professional & technical?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    w = data[data[\"Gender\"].eq(\"Women+\")].set_index(n)[\"VALUE\"]\n    a = w[\"Educational services [61]\"]\n    b = w[\"Professional, scientific and technical services [54]\"]\n    if a == b:\n        return None\n    return \"Education\" if a > b else \"Professional & technical\"\n"
+    },
+    {
+      "id": "14100036_6_q03",
+      "n": 3,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "numeric",
+      "unit": "hours per week",
+      "scoring": "span",
+      "text": "Across the industries in the chart, how large is the widest gap between the Men+ and Women+ dots?",
+      "stem": "Across the industries in the chart, how large is the widest gap between the Men+ and Women+ dots?",
+      "options": null,
+      "code": "def answer(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    w = data.pivot(index=n, columns=\"Gender\", values=\"VALUE\")\n    return float((w[\"Men+\"] - w[\"Women+\"]).abs().max())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100036_6_q04",
+      "n": 4,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: in Construction, the Men+ average exceeds the Women+ average by more than {d:.0f} h per week.",
+      "stem": "True or false: in Construction, the Men+ average exceeds the Women+ average by more than {d:.0f} h per week.",
+      "options": null,
+      "code": "def _gap(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    s = data[data[n].eq(\"Construction [23]\")].set_index(\"Gender\")[\"VALUE\"]\n    return round(float(s[\"Men+\"] - s[\"Women+\"]), 4)\n\n\ndef fill(data):\n    g = _gap(data)\n    return {\"d\": max(1, choose(data, [math.floor(g), math.ceil(g)], salt=\"q4\"))}\n\n\ndef answer(data):\n    return \"True\" if _gap(data) > fill(data)[\"d\"] else \"False\"\n"
+    },
+    {
+      "id": "14100036_6_q05",
+      "n": 5,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "hours per week",
+      "scoring": "span",
+      "text": "What is the difference in average weekly hours between the industries with the highest and the lowest Women+ values in the chart?",
+      "stem": "What is the difference in average weekly hours between the industries with the highest and the lowest Women+ values in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n"
+    },
+    {
+      "id": "14100036_6_q06",
+      "n": 6,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the Women+ average in Wholesale & retail trade rose by {d:.0f} h per week and nothing else changed, would it exceed the Women+ average in Health & social assistance?",
+      "stem": "If the Women+ average in Wholesale & retail trade rose by {d:.0f} h per week and nothing else changed, would it exceed the Women+ average in Health & social assistance?",
+      "options": null,
+      "code": "def _gap(data):\n    n = \"North American Industry Classification System (NAICS)\"\n    w = data[data[\"Gender\"].eq(\"Women+\")].set_index(n)[\"VALUE\"]\n    g = w[\"Health care and social assistance [62]\"] - w[\"Wholesale and retail trade [41, 44-45]\"]\n    return round(float(g), 4)\n\n\ndef fill(data):\n    g = _gap(data)\n    return {\"d\": max(1, choose(data, [math.floor(g), math.ceil(g)], salt=\"q6\"))}\n\n\ndef answer(data):\n    return \"Yes\" if fill(data)[\"d\"] > _gap(data) else \"No\"\n"
+    },
+    {
+      "id": "14100036_6_q07",
+      "n": 7,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "percent",
+      "scoring": "relative",
+      "text": "Focusing on the Men+ dots, the lowest average weekly hours of any industry are what percentage of the highest?",
+      "stem": "Focusing on the Men+ dots, the lowest average weekly hours of any industry are what percentage of the highest?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"Gender\"].eq(\"Men+\")][\"VALUE\"]\n    return float(v.min() / v.max() * 100)\n"
+    },
+    {
+      "id": "14100036_6_q08",
+      "n": 8,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the average number of weekly hours for Women+ in Utilities in the chart?",
+      "stem": "What is the average number of weekly hours for Women+ in Utilities in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "14100036_6_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "In how many of the industries shown did the Women+ average not reach {t:.0f} hours per week?\nA) Fewer than 3\nB) 3 to 5\nC) 6 to 8\nD) 9 or more",
+      "stem": "In how many of the industries shown did the Women+ average not reach {t:.0f} hours per week?",
+      "options": {
+        "A": "Fewer than 3",
+        "B": "3 to 5",
+        "C": "6 to 8",
+        "D": "9 or more"
+      },
+      "code": "def fill(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    return {\"t\": round(float(v.median())) + choose(data, [-2, -1, 0, 1, 2], salt=\"q9\")}\n\n\ndef answer(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"]\n    c = int((v < fill(data)[\"t\"]).sum())\n    return \"A\" if c < 3 else \"B\" if c <= 5 else \"C\" if c <= 8 else \"D\"\n"
+    },
+    {
+      "id": "14100036_6_q10",
+      "n": 10,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Counting from the lowest, approximately what is the third-lowest Women+ value among the industries in the chart?\nA) {o0:.0f} hours per week\nB) {o1:.0f} hours per week\nC) {o2:.0f} hours per week\nD) {o3:.0f} hours per week",
+      "stem": "Counting from the lowest, approximately what is the third-lowest Women+ value among the industries in the chart?",
+      "options": {
+        "A": "{o0:.0f} hours per week",
+        "B": "{o1:.0f} hours per week",
+        "C": "{o2:.0f} hours per week",
+        "D": "{o3:.0f} hours per week"
+      },
+      "code": "def _pick(data):\n    v = data[data[\"Gender\"].eq(\"Women+\")][\"VALUE\"].sort_values()\n    return numeric_options(data, float(v.iloc[2]), step=2, n=4, salt=\"q10\")\n\n\ndef fill(data):\n    opts, _ = _pick(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _pick(data)\n    return \"ABCDE\"[k]\n"
+    }
+  ]
+}

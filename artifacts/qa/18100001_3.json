@@ -1,0 +1,163 @@
+{
+  "chart_id": "18100001_3",
+  "table_id": "18100001",
+  "chart_type": "bar",
+  "time_mode": "latest_period",
+  "chart_sha256": "48afb78f01b9f2a58be1c2b2e987c54e129104d796ebb8e11fcf1c52a2c506eb",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "ratio",
+    "range",
+    "not_applicable",
+    "rank",
+    "either_or",
+    "not_applicable",
+    "conditional",
+    "comparison",
+    "extreme_of_calculation",
+    "negated"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "18100001_3_q01",
+      "n": 1,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "In the chart, the price in Vancouver (BC) is about what percentage of the price in Winnipeg (MB)?\nA) {o0:.0f}%\nB) {o1:.0f}%\nC) {o2:.0f}%\nD) {o3:.0f}%",
+      "stem": "In the chart, the price in Vancouver (BC) is about what percentage of the price in Winnipeg (MB)?",
+      "options": {
+        "A": "{o0:.0f}%",
+        "B": "{o1:.0f}%",
+        "C": "{o2:.0f}%",
+        "D": "{o3:.0f}%"
+      },
+      "code": "def _pct(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    return float(s[\"Vancouver, British Columbia\"] / s[\"Winnipeg, Manitoba\"] * 100)\n\n\ndef fill(data):\n    opts, _ = numeric_options(data, _pct(data), step=6, salt=\"q1\")\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = numeric_options(data, _pct(data), step=6, salt=\"q1\")\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "18100001_3_q02",
+      "n": 2,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "cents per litre",
+      "scoring": "span",
+      "text": "How many cents per litre separate the most expensive city from the cheapest city in the chart?",
+      "stem": "How many cents per litre separate the most expensive city from the cheapest city in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    return float(data[\"VALUE\"].max() - data[\"VALUE\"].min())\n\n\ndef span(data):\n    return float(data[\"VALUE\"].max())\n"
+    },
+    {
+      "id": "18100001_3_q03",
+      "n": 3,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What is the average retail price of premium gasoline in Victoria (BC) in the month shown?",
+      "stem": "What is the average retail price of premium gasoline in Victoria (BC) in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_3_q04",
+      "n": 4,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "numeric",
+      "unit": "cities",
+      "scoring": "relative",
+      "text": "Counting from the most expensive city (position 1) down to the cheapest, what position does Regina (SK) hold among the cities in the chart?",
+      "stem": "Counting from the most expensive city (position 1) down to the cheapest, what position does Regina (SK) hold among the cities in the chart?",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    v = s[\"Regina, Saskatchewan\"]\n    if (s == v).sum() > 1:\n        return None\n    return float((s > v).sum() + 1)\n"
+    },
+    {
+      "id": "18100001_3_q05",
+      "n": 5,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Looking at both ends of the chart, is the price gap between the two most expensive cities larger or smaller than the gap between the two cheapest cities?",
+      "stem": "Looking at both ends of the chart, is the price gap between the two most expensive cities larger or smaller than the gap between the two cheapest cities?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False).tolist()\n    top = round(v[0] - v[1], 6)\n    bottom = round(v[-2] - v[-1], 6)\n    if top == bottom:\n        return None\n    return \"larger\" if top > bottom else \"smaller\"\n"
+    },
+    {
+      "id": "18100001_3_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What was the average retail price of diesel fuel at self-service stations in Toronto (ON) in the month shown?",
+      "stem": "What was the average retail price of diesel fuel at self-service stations in Toronto (ON) in the month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "18100001_3_q07",
+      "n": 7,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the price in the cheapest city rose by {d:.0f} cents per litre while all other prices stayed the same, would it be higher than the price in the city that ranks fifth from the top of the chart?",
+      "stem": "If the price in the cheapest city rose by {d:.0f} cents per litre while all other prices stayed the same, would it be higher than the price in the city that ranks fifth from the top of the chart?",
+      "options": null,
+      "code": "def fill(data):\n    v = data[\"VALUE\"].sort_values(ascending=False).tolist()\n    gap = v[4] - v[-1]\n    return {\"d\": max(1, round(gap + choose(data, [-6, -3, 3, 6], salt=\"q7\")))}\n\n\ndef answer(data):\n    v = data[\"VALUE\"].sort_values(ascending=False).tolist()\n    return \"Yes\" if v[-1] + fill(data)[\"d\"] > v[4] else \"No\"\n"
+    },
+    {
+      "id": "18100001_3_q08",
+      "n": 8,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: the price in Halifax (NS) is higher than the average of the prices in Calgary (AB) and Saint John (NB).",
+      "stem": "True or false: the price in Halifax (NS) is higher than the average of the prices in Calgary (AB) and Saint John (NB).",
+      "options": null,
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    avg = (s[\"Calgary, Alberta\"] + s[\"Saint John, New Brunswick\"]) / 2\n    diff = round(s[\"Halifax, Nova Scotia\"] - avg, 6)\n    if diff == 0:\n        return None\n    return \"True\" if diff > 0 else \"False\"\n"
+    },
+    {
+      "id": "18100001_3_q09",
+      "n": 9,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Based on the average price of all the cities in the chart, which of these cities has a price closest to that average?\nA) Winnipeg (MB)\nB) Halifax (NS)\nC) Ottawa (ON part)\nD) Calgary (AB)",
+      "stem": "Based on the average price of all the cities in the chart, which of these cities has a price closest to that average?",
+      "options": {
+        "A": "Winnipeg (MB)",
+        "B": "Halifax (NS)",
+        "C": "Ottawa (ON part)",
+        "D": "Calgary (AB)"
+      },
+      "code": "def answer(data):\n    s = data.set_index(\"GEO\")[\"VALUE\"]\n    cities = [\"Winnipeg, Manitoba\", \"Halifax, Nova Scotia\",\n              \"Ottawa-Gatineau, Ontario part, Ontario/Quebec\", \"Calgary, Alberta\"]\n    d = (s[cities] - s.mean()).abs().round(6).tolist()\n    if d.count(min(d)) > 1:\n        return None\n    return \"ABCD\"[d.index(min(d))]\n"
+    },
+    {
+      "id": "18100001_3_q10",
+      "n": 10,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "cities",
+      "scoring": "relative",
+      "text": "How many of the cities in the chart do not have a price above the midpoint between the highest and lowest prices shown?",
+      "stem": "How many of the cities in the chart do not have a price above the midpoint between the highest and lowest prices shown?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[\"VALUE\"]\n    mid = (v.max() + v.min()) / 2\n    return float((v <= mid + 1e-9).sum())\n"
+    }
+  ]
+}

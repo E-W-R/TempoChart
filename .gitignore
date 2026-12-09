@@ -1,0 +1,37 @@
+# Local-only folders: downloads (re-downloadable from StatCan), build outputs, logs
+/data/
+/build/
+/logs/
+
+# secrets
+.env
+
+# python / tooling caches
+__pycache__/
+*.py[cod]
+.venv
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+
+# eval response cache (large); the scores behind the report are committed
+results/*
+!results/scores/
+results_extra/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# LaTeX build products (keep main.tex, references.bib, main.pdf)
+docs/report/*.aux
+docs/report/*.bbl
+docs/report/*.blg
+docs/report/*.fdb_latexmk
+docs/report/*.fls
+docs/report/*.log
+docs/report/*.out
+docs/report/*.synctex.gz

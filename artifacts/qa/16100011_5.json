@@ -1,0 +1,163 @@
+{
+  "chart_id": "16100011_5",
+  "table_id": "16100011",
+  "chart_type": "ridgeline",
+  "time_mode": "window",
+  "chart_sha256": "b598711503a6af4e9e929007ac444c5babf3375ac44bc6809ecc319a064a5cc1",
+  "generated_by": "claude-opus-5-5",
+  "plan": [
+    "range",
+    "extreme_of_calculation",
+    "either_or",
+    "ratio",
+    "conditional",
+    "not_applicable",
+    "comparison",
+    "rank",
+    "negated",
+    "ratio"
+  ],
+  "parse_problems": [],
+  "questions": [
+    {
+      "id": "16100011_5_q01",
+      "n": 1,
+      "planned_type": "range",
+      "question_type": "range",
+      "answer_type": "numeric",
+      "unit": "millions of dollars",
+      "scoring": "span",
+      "text": "Looking only at the markers for the most recent month, how far apart are the highest and lowest sales values among the metropolitan areas shown, in millions of dollars?",
+      "stem": "Looking only at the markers for the most recent month, how far apart are the highest and lowest sales values among the metropolitan areas shown, in millions of dollars?",
+      "options": null,
+      "code": "def answer(data):\n    v = data[data[\"period_start\"].eq(data[\"period_start\"].max())][\"VALUE\"] / 1000\n    return float(v.max() - v.min())\n\n\ndef span(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"] / 1000\n    med = data.groupby(\"GEO\")[\"VALUE\"].median() / 1000\n    m = pd.concat([now, med])\n    return float(m.max() - m.min())\n"
+    },
+    {
+      "id": "16100011_5_q02",
+      "n": 2,
+      "planned_type": "extreme_of_calculation",
+      "question_type": "extreme_of_calculation",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Which metropolitan area has the widest gap, in millions of dollars and in either direction, between its most recent month's marker and its median marker?",
+      "stem": "Which metropolitan area has the widest gap, in millions of dollars and in either direction, between its most recent month's marker and its median marker?",
+      "options": null,
+      "code": "def answer(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    g = (now - med).abs().sort_values(ascending=False)\n    if g.iloc[0] == g.iloc[1]:\n        return None\n    return g.index[0]\n"
+    },
+    {
+      "id": "16100011_5_q03",
+      "n": 3,
+      "planned_type": "either_or",
+      "question_type": "either_or",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "Is the gap between Vancouver's and Edmonton's sales in the most recent month larger or smaller than the gap between the two areas' medians over the window ending in that month?",
+      "stem": "Is the gap between Vancouver's and Edmonton's sales in the most recent month larger or smaller than the gap between the two areas' medians over the window ending in that month?",
+      "options": null,
+      "code": "def answer(data):\n    a, b = \"Vancouver, British Columbia\", \"Edmonton, Alberta\"\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    med = data.groupby(\"GEO\")[\"VALUE\"].median()\n    g_now, g_med = abs(now[a] - now[b]), abs(med[a] - med[b])\n    if g_now == g_med:\n        return None\n    return \"larger\" if g_now > g_med else \"smaller\"\n"
+    },
+    {
+      "id": "16100011_5_q04",
+      "n": 4,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "numeric",
+      "unit": "times",
+      "scoring": "relative",
+      "text": "In the most recent month shown, Vancouver's manufacturing sales were how many times Calgary's?",
+      "stem": "In the most recent month shown, Vancouver's manufacturing sales were how many times Calgary's?",
+      "options": null,
+      "code": "def answer(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float(now[\"Vancouver, British Columbia\"] / now[\"Calgary, Alberta\"])\n"
+    },
+    {
+      "id": "16100011_5_q05",
+      "n": 5,
+      "planned_type": "conditional",
+      "question_type": "conditional",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "If the metropolitan area with the lowest sales in the most recent month had sold {d:,.0f} million dollars more that month, would it have exceeded the area with the fourth-highest sales in that month?",
+      "stem": "If the metropolitan area with the lowest sales in the most recent month had sold {d:,.0f} million dollars more that month, would it have exceeded the area with the fourth-highest sales in that month?",
+      "options": null,
+      "code": "def _parts(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"] / 1000\n    med = data.groupby(\"GEO\")[\"VALUE\"].median() / 1000\n    m = pd.concat([now, med])\n    s = now.sort_values(ascending=False)\n    return float(s.iloc[3] - s.iloc[-1]), float(m.max() - m.min())\n\n\ndef fill(data):\n    gap, sp = _parts(data)\n    f = choose(data, [-0.1, -0.06, 0.06, 0.1], salt=\"q5\")\n    d = gap + f * sp\n    if d < 10:\n        d = gap + abs(f) * sp\n    return {\"d\": int(round(d, -1))}\n\n\ndef answer(data):\n    gap, _ = _parts(data)\n    return \"Yes\" if fill(data)[\"d\"] > gap else \"No\"\n"
+    },
+    {
+      "id": "16100011_5_q06",
+      "n": 6,
+      "planned_type": "not_applicable",
+      "question_type": "not_applicable",
+      "answer_type": "categorical",
+      "unit": null,
+      "scoring": null,
+      "text": "What were the manufacturing sales of Ottawa-Gatineau in the most recent month shown?",
+      "stem": "What were the manufacturing sales of Ottawa-Gatineau in the most recent month shown?",
+      "options": null,
+      "code": "def answer(data):\n    return \"Not Applicable\"\n"
+    },
+    {
+      "id": "16100011_5_q07",
+      "n": 7,
+      "planned_type": "comparison",
+      "question_type": "comparison",
+      "answer_type": "binary",
+      "unit": null,
+      "scoring": null,
+      "text": "True or false: Hamilton's manufacturing sales in the most recent month shown were above {t:,.0f} million dollars.",
+      "stem": "True or false: Hamilton's manufacturing sales in the most recent month shown were above {t:,.0f} million dollars.",
+      "options": null,
+      "code": "def _now(data):\n    return data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"] / 1000\n\n\ndef fill(data):\n    now = _now(data)\n    m = pd.concat([now, data.groupby(\"GEO\")[\"VALUE\"].median() / 1000])\n    sp = float(m.max() - m.min())\n    f = choose(data, [-0.09, -0.05, 0.05, 0.09], salt=\"q7\")\n    return {\"t\": int(round(float(now[\"Hamilton, Ontario\"]) + f * sp, -1))}\n\n\ndef answer(data):\n    return \"True\" if _now(data)[\"Hamilton, Ontario\"] > fill(data)[\"t\"] else \"False\"\n"
+    },
+    {
+      "id": "16100011_5_q08",
+      "n": 8,
+      "planned_type": "rank",
+      "question_type": "rank",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Ranking the metropolitan areas by their sales in the most recent month, about how much did the third-highest area sell, in millions of dollars?\nA) {o0:,.0f}\nB) {o1:,.0f}\nC) {o2:,.0f}\nD) {o3:,.0f}",
+      "stem": "Ranking the metropolitan areas by their sales in the most recent month, about how much did the third-highest area sell, in millions of dollars?",
+      "options": {
+        "A": "{o0:,.0f}",
+        "B": "{o1:,.0f}",
+        "C": "{o2:,.0f}",
+        "D": "{o3:,.0f}"
+      },
+      "code": "def _opts(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"] / 1000\n    m = pd.concat([now, data.groupby(\"GEO\")[\"VALUE\"].median() / 1000])\n    step = max(10, int(round(float(m.max() - m.min()) * 0.06, -1)))\n    v = float(now.sort_values(ascending=False).iloc[2])\n    return numeric_options(data, v, step=step, salt=\"q8\", ndigits=-1)\n\n\ndef fill(data):\n    opts, _ = _opts(data)\n    return {f\"o{i}\": o for i, o in enumerate(opts)}\n\n\ndef answer(data):\n    _, k = _opts(data)\n    return \"ABCDE\"[k]\n"
+    },
+    {
+      "id": "16100011_5_q09",
+      "n": 9,
+      "planned_type": "negated",
+      "question_type": "negated",
+      "answer_type": "numeric",
+      "unit": "metropolitan areas",
+      "scoring": "relative",
+      "text": "How many of the metropolitan areas shown did not have sales above the average of all the areas' most recent values in the most recent month?",
+      "stem": "How many of the metropolitan areas shown did not have sales above the average of all the areas' most recent values in the most recent month?",
+      "options": null,
+      "code": "def answer(data):\n    now = data[data[\"period_start\"].eq(data[\"period_start\"].max())].set_index(\"GEO\")[\"VALUE\"]\n    return float((now <= now.mean()).sum())\n"
+    },
+    {
+      "id": "16100011_5_q10",
+      "n": 10,
+      "planned_type": "ratio",
+      "question_type": "ratio",
+      "answer_type": "multiple_choice",
+      "unit": null,
+      "scoring": null,
+      "text": "Focusing on Winnipeg, its sales in the most recent month were what multiple of its own median over the window ending in that month?\nA) Less than 1 time\nB) At least 1 but less than 1.15 times\nC) At least 1.15 but less than 1.3 times\nD) 1.3 times or more",
+      "stem": "Focusing on Winnipeg, its sales in the most recent month were what multiple of its own median over the window ending in that month?",
+      "options": {
+        "A": "Less than 1 time",
+        "B": "At least 1 but less than 1.15 times",
+        "C": "At least 1.15 but less than 1.3 times",
+        "D": "1.3 times or more"
+      },
+      "code": "def answer(data):\n    s = data[data[\"GEO\"].eq(\"Winnipeg, Manitoba\")].sort_values(\"period_start\")[\"VALUE\"]\n    r = s.iloc[-1] / s.median()\n    if r < 1:\n        return \"A\"\n    if r < 1.15:\n        return \"B\"\n    return \"C\" if r < 1.3 else \"D\"\n"
+    }
+  ]
+}
