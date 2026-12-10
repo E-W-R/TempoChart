@@ -22,11 +22,15 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 
+% Typeset the reference list in \small to fit the 8-page limit.
+\makeatletter\let\oldbib\thebibliography
+\renewcommand\thebibliography[1]{\small\oldbib{#1}\addtolength{\itemsep}{-3pt}}\makeatother
+
 
 \title{TempoChart: A Dynamic Benchmark for Chart Question Answering}
 
 \author{Evan Rossiter \\
-  University of British Columbia}
+  The University of British Columbia}
 
 \begin{document}
 \raggedbottom
@@ -57,12 +61,12 @@ In order to properly measure which models are the most capable, and to identify 
 There are four common defences against contamination: canary strings, encrypted test sets, private test sets, and dynamic benchmarks~\citep{jacovi2023stop, chen2025survey}.
 
 \paragraph{No Defence.}
-Most chart-QA benchmarks include none of these four defences.
+Of the chart-QA benchmarks we reviewed, most include none of these four defences.
 Notably, there is evidence of contamination for ChartQA~\citep{masry2022chartqa}, ChartBench~\citep{xu2023chartbench}, and ChartX~\citep{xia2025chartx}.
 \citet{zhang2025lmmseval} found that 69\% of images and 27\% of questions in ChartQA were present in the training data for LLaVA-NeXT~\citep{liu2024llavanext}.
 Less directly, \citet{kaur2026chartagent} found that OpenAI's o3 and o4-mini models~\citep{openai2025o3} would often produce the correct final answer for tasks from ChartBench~\citep{xu2023chartbench} and ChartX~\citep{xia2025chartx} despite incorrect reasoning steps, even to decimal-level accuracy when labels were not present.
 The performance of these models diminished significantly when presented with new tasks where the answers did not exist online.
-While further evidence is limited due to barriers in detecting contamination, the above examples suggest that contamination is indeed a widespread problem.
+While further evidence is limited due to barriers in detecting contamination~\citep{balloccu2024leak}, the above examples suggest that contamination is indeed a widespread problem.
 
 \paragraph{Canary Strings.}
 Two chart-QA benchmarks make use of canary strings, or globally unique identifiers (GUIDs): ChartMuseum~\citep{tang2025chartmuseum} and Chartography~\citep{garre2026chartography}.
@@ -76,7 +80,7 @@ This makes canary strings no more effective than any other copyright style prote
 Some benchmarks opt to encrypt their data prior to uploading, and make the encryption key public~\citep{li2026mmbrowsecomp, tao2026mmsearchplus}.
 This prevents the data from being autonomously scraped by a web crawler while still keeping the benchmarks publicly available.
 This approach does not, however, prevent model developers from training on such a benchmark when it is targeted explicitly.
-Nor does encryption protect the test items once evaluation begins: running the benchmark on an API-served model sends the decrypted charts and questions to the provider, who may log them and use them in later training~\citep{jacovi2023stop, balloccu2024leak}.
+Nor does encryption protect the test items once evaluation begins: running the benchmark on an API-served model sends the decrypted charts and questions to the provider, who may log them and use them in later training~\citep{jacovi2023stop}.
 To our knowledge, no chart comprehension benchmark encrypts its test set.
 
 \paragraph{Private Test Sets.}
@@ -90,9 +94,9 @@ Additionally, private test sets introduce issues of trust and reproducibility~\c
 
 \paragraph{Dynamic Benchmarks.}
 Given the above, contamination appears inevitable.
-Dynamic (or live) benchmarks therefore refresh their images and QA pairs continuously, so that when old data leaks, models can be evaluated on new data from after their knowledge cutoffs.
+Dynamic (or live) benchmarks therefore refresh their images and QA pairs continuously, so that when old data leaks, models can be evaluated on new data from after their knowledge cutoffs~\citep{chen2025survey}.
 To our knowledge, two such benchmarks include charts alongside natural images: LiveXiv~\citep{shabtay2025livexiv} and MMBench-Live~\citep{liu2026mmbenchlive}.
-These benchmarks source new images by crawling arXiv, Reddit, and other websites.
+These benchmarks source new images by crawling arXiv, Google Images, and other websites.
 Then, new questions and answers are generated for these images using LLMs.
 This makes updates expensive, since each requires scraping and many LLM calls, and makes scores incomparable over time, since two models evaluated at different times see very different images and questions.
 
@@ -113,6 +117,13 @@ Moreover, benchmark updates are cheap, since there is no crawling or LLM-in-the-
 
 There are four components to the implementation of TempoChart: data table curation, chart code generation, QA generation, and scoring.
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{chart_types}
+  \caption{Number of charts of each of the 24 chart types (200 charts in total). The dashed line marks an equal share across types ($200/24 \approx 8.3$).}
+  \label{fig:chart-types}
+\end{figure}
+
 \subsection{Data Table Curation}
 
 In total, 25 data tables (Appendix~\ref{app:tables}) were handpicked from Statistics Canada's list of data publications~\citep{statcan_data}.
@@ -128,7 +139,7 @@ The tables were chosen with the following criteria in mind.
 \subsection{Chart Code Generation}
 
 Code for chart generation was written by Claude Opus 5.5~\citep{anthropic2026opus55}.
-Our approach was partially based on the work of ChartX~\citep{xia2025chartx}.
+Our approach was partially based on the work of ChartX~\citep{xia2025chartx} and ECDBench~\citep{yang2025ecd}.
 For each data table, code was written for eight distinct charts (200 total).
 As an input, Opus 5.5 was given a schema in place of the data table (including titles, variables, categories for each categorical variable, units for each numerical variable, and how far back the data goes).
 Beyond the request to write Python code for a chart based on the schema, the prompt further specified the following.
@@ -142,11 +153,12 @@ Beyond the request to write Python code for a chart based on the schema, the pro
 There were 24 chart types specified for the LLM to choose from (Appendix~\ref{app:chart-examples} shows an example of each).
 In the end, we obtained a roughly equal proportion of charts for each type (Figure~\ref{fig:chart-types}).
 
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{chart_types}
-  \caption{Number of charts of each of the 24 chart types (200 charts in total). The dashed line marks an equal share across types ($200/24 \approx 8.3$).}
-  \label{fig:chart-types}
+  \includegraphics[width=\columnwidth]{qa_types}
+  \caption{Number of questions of each question type (rows) and answer type (columns), with totals in the margins (2000 questions in total).}
+  \label{fig:qa-types}
 \end{figure}
 
 \subsection{Chart QA Generation}
@@ -154,7 +166,7 @@ In the end, we obtained a roughly equal proportion of charts for each type (Figu
 Like chart code, questions for charts were written by Opus 5.5.
 As inputs, we gave the chart code for a single chart and its corresponding data table schema.
 We gave a list of ten question types, with examples for each type, based on the work of ECDBench~\citep{yang2025ecd}.
-We also gave a list of four answer types, with examples for each type, based on the work of ChartQAPro~\citep{masry2025chartqapro}.
+We also gave a list of four answer types, with examples for each type, based on the work of ChartQAPro~\citep{masry2025chartqapro} and ChartInsights~\citep{wu2024chartinsights}.
 Our prompt for Opus 5.5 specified the following:
 \begin{itemize}[itemsep=1pt, topsep=3pt]
   \item A request to generate one question of each type, with at least two of each answer type over the ten questions.
@@ -165,12 +177,6 @@ This yielded 2000 questions in total.
 The breakdown by question and answer type is given in Figure~\ref{fig:qa-types}, and Appendix~\ref{app:qa-examples} gives an example of each type.
 We note that the question type ``trend'' is slightly underrepresented, since it requires a chart to display data from multiple time periods, which not all charts do.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{qa_types}
-  \caption{Number of questions of each question type (rows) and answer type (columns), with totals in the margins (2000 questions in total).}
-  \label{fig:qa-types}
-\end{figure}
 
 \subsection{Scoring}
 
@@ -182,7 +188,7 @@ If there is no tag, we take the last line of the response, and responses that ca
 Answers are scored by a set of deterministic rules, with no LLM-as-a-judge.
 This makes scoring free, reproducible, and consistent over time, which is necessary for fair comparisons between test sets.
 \begin{itemize}[itemsep=1pt, topsep=3pt]
-  \item \textbf{Numeric}: units are stripped, and the answer is correct if it is within 5\% of the true value.
+  \item \textbf{Numeric}: units are stripped, and the answer is correct if it is within 5\% of the true value, following the relaxed accuracy metric of ChartQA~\citep{masry2022chartqa} and ECDBench~\citep{yang2025ecd}.
   \item \textbf{Multiple choice}: the answer must give the correct letter, or the text of the correct option.
   \item \textbf{Binary}: yes and true are treated the same, as are no and false.
   \item \textbf{Categorical}: labels are matched after normalizing case, punctuation, and abbreviations, and dates are matched in any format. For ``not applicable'' questions, any answer stating that the information is not shown is correct.
@@ -190,14 +196,28 @@ This makes scoring free, reproducible, and consistent over time, which is necess
 Confidence intervals (95\%) are computed by bootstrapping over charts, rather than questions, since questions about the same chart are not independent.
 
 %======================================================================
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{results_main_bars}
+  \caption{Overall accuracy on each test set. Whiskers are 95\% confidence intervals from bootstrapping.}
+  \label{fig:results-main}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{results_chart_type_strip}
+  \caption{Accuracy (\%) per chart type, pooled over TS1--TS3, ordered by mean accuracy across models.}
+  \label{fig:results-chart-type}
+\end{figure*}
+
 \section{Experiments}
 %======================================================================
 
 We sourced the most recent data from Statistics Canada on December 6, 2026 and built the full 200 chart benchmark three times: once using the most recent data (TS1), once using only data available in April 2026 (TS2), and once using only data available in April 2025 (TS3).
 We evaluate two models, both accessed using OpenRouter:
 \begin{itemize}[itemsep=1pt, topsep=3pt]
-  \item GPT-5.6 Luna~\citep{openai2026gpt56} (with a knowledge cutoff date of February 16, 2026)
-  \item Muse Glimmer 30B~\citep{meta2026museglimmer} (with a knowledge cutoff date of January 4, 2026)
+  \item GPT-5.6 Luna~\citep{openai2026gpt56}, with a knowledge cutoff date of February 16, 2026
+  \item Muse Glimmer 30B~\citep{meta2026museglimmer}, with a knowledge cutoff date of January 4, 2026
 \end{itemize}
 Both models are set to high reasoning effort.
 We chose these models to have one open-weight and one closed-weight, both with knowledge cutoff dates shortly before TS2.
@@ -210,13 +230,20 @@ We evaluate these two models over the entire benchmark for all three test sets T
   \begin{itemize}[nosep, before=\vspace{-\parskip}]
     \item Answered by comparing results from TS1 with results from TS2.
   \end{itemize}
-  \item Which models, if any, have trained on Statistics Canada data and benefit from memorized answers?
+  \item Which models, if either, have trained on Statistics Canada data and benefit from memorized answers?
   \begin{itemize}[nosep, before=\vspace{-\parskip}]
     \item Answered by comparing results from TS1 with results from TS3.
   \end{itemize}
 \end{enumerate}
 
 %======================================================================
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{results_question_type}
+  \caption{Accuracy per question type, pooled over TS1--TS3, with 95\% bootstrap intervals. Dashed lines mark each model's overall accuracy.}
+  \label{fig:results-question-type}
+\end{figure}
+
 \section{Results}
 %======================================================================
 
@@ -232,11 +259,12 @@ For Luna, accuracy increased by just 0.1 percentage points from TS3 to TS1.
 For Glimmer, accuracy decreased by just 0.2 percentage points from TS3 to TS1.
 These changes are negligible, and far smaller than the 95\% confidence interval for each test set (about $\pm$2 percentage points for Luna and $\pm$3 for Glimmer).
 
+
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{results_main_bars}
-  \caption{Overall accuracy on each test set. Whiskers are 95\% confidence intervals from bootstrapping.}
-  \label{fig:results-main}
+  \includegraphics[width=\columnwidth]{results_answer_type}
+  \caption{Accuracy per answer type, pooled over TS1--TS3, with 95\% bootstrap intervals. Dashed lines mark each model's overall accuracy.}
+  \label{fig:results-answer-type}
 \end{figure}
 
 \subsection{Results by Chart Type, Question Type, and Answer Type}
@@ -252,12 +280,6 @@ Both models performed well (90\% accuracy or higher) for histograms, waterfall c
 For treemaps, pie charts, and radar charts, Glimmer performed around 40 percentage points worse than Luna: 59\%, 58\%, and 44\% compared to 98\%, 94\%, and 86\%.
 There were two chart types, map and funnel, where Glimmer outperformed Luna: 79\% and 72\% compared to 71\% and 66\%.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{results_chart_type_strip}
-  \caption{Accuracy (\%) per chart type, pooled over TS1--TS3, ordered by mean accuracy across models.}
-  \label{fig:results-chart-type}
-\end{figure*}
 
 In Figure~\ref{fig:results-question-type}, model accuracy is presented by question type.
 Excluding ``not applicable'' questions (discussed below), Luna fluctuates much less with question type (83.4\% to 94.6\%) than Glimmer (64.7\% to 88.3\%).
@@ -270,23 +292,11 @@ In comparison, Luna would often simply make a guess without giving a disclaimer.
 We suspect that if Luna were told it is allowed to answer ``not applicable'' to these questions, it would achieve an accuracy comparable to Glimmer's.
 While it is an interesting result that Glimmer outperforms Luna under the given prompt, we exclude ``not applicable'' questions from all other results, in order to reduce the impact of the prompt as a confounding variable.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{results_question_type}
-  \caption{Accuracy per question type, pooled over TS1--TS3, with 95\% bootstrap intervals. Dashed lines mark each model's overall accuracy.}
-  \label{fig:results-question-type}
-\end{figure}
 
 In Figure~\ref{fig:results-answer-type}, model accuracy is presented by answer type.
 As we might expect, both models perform best for binary answers (94.7\% for Luna and 90.2\% for Glimmer), where flawed reasoning can still yield a correct answer by chance.
 Numeric answers are the hardest for both models, particularly Glimmer (85.8\% for Luna vs.\ 68.5\% for Glimmer), likely because these questions often require reading, and reasoning about, multiple precise values from a chart.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{results_answer_type}
-  \caption{Accuracy per answer type, pooled over TS1--TS3, with 95\% bootstrap intervals. Dashed lines mark each model's overall accuracy.}
-  \label{fig:results-answer-type}
-\end{figure}
 
 %======================================================================
 \section{Lessons Learned}
@@ -330,7 +340,7 @@ However, I do not believe that it does.
 The result is unsurprising for two reasons.
 First, Statistics Canada data is unlikely to be ingested by an autonomous web crawler, since it must be downloaded, unzipped, and then parsed.
 Second, TempoChart questions rarely ask for a single value, and when they do, they refer to ``the most recent month'' rather than a specific date (see Appendix~\ref{app:qa-examples}).
-The greater risk is the benchmark itself: benchmarks become much more likely targets for training data once they are associated with a research paper and hosted on sites like GitHub or Hugging Face.
+The greater risk is the benchmark itself: benchmarks become much more likely targets for training data once they are associated with a research paper and hosted on sites like GitHub or Hugging Face~\citep{chen2025survey, allawati2026position}.
 In the absence of an effective contamination defence, just because the answers are not memorized today does not mean they never will be.
 
 \subsection{Strengths and Weaknesses}
@@ -388,6 +398,7 @@ Chart types where both models scored lower, such as heatmap, funnel, and rose ch
 % Bibliography
 %======================================================================
 
+\newpage
 \bibliography{references}
 
 \appendix
@@ -501,6 +512,7 @@ Figure~\ref{fig:chart-examples} shows one TS1 chart of each of the 24 chart type
   \label{fig:chart-examples}
 \end{figure}
 
+
 \clearpage
 \section{Question and Answer Type Examples}
 \label{app:qa-examples}
@@ -514,6 +526,7 @@ Answers are for TS1; the same questions have different answers in TS2 and TS3.
   \caption{``Unemployment rate of landed immigrants by place of residence'', as rendered for TS1.}
   \label{fig:qa-example-chart}
 \end{figure}
+
 
 \begin{table}[!ht]
   \centering
